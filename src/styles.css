@@ -96,7 +96,7 @@
   --accent-foreground: var(--foreground);
   --gold: oklch(0.76 0.09 85);
   --gold-muted: oklch(0.51 0.055 85);
-  --success: oklch(0.65 0.09 155);
+  --success: oklch(0.76 0.09 85);
   --blood-bright: oklch(0.55 0.17 24);
   --scene-shadow: oklch(0.1 0.01 260 / 90%);
   --scene-clear: oklch(0.1 0.01 260 / 0%);
@@ -613,7 +613,7 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
 }
 
 /* Supplied ornament geometry is nine-sliced, never stretched with the room. */
-:root { --scene-ornament:url('/__l5e/assets-v1/78873ded-2bac-4aa9-8629-925c6ea36a3b/scene-ornament.png'); --portrait-ornament:url('/__l5e/assets-v1/c231e639-8cd5-48b8-8aee-309230515560/portrait-ornament.png'); --panel-glass:oklch(0.16 0.023 230 / 83%); --item-well:oklch(0.21 0.026 225 / 92%); --lamp-light:oklch(0.78 0.13 80 / 16%); --ornate-shadow:inset 0 0 12px var(--scene-shadow),0 2px 7px var(--scene-shadow); }
+:root { --scene-ornament:url('/__l5e/assets-v1/78873ded-2bac-4aa9-8629-925c6ea36a3b/scene-ornament.png'); --portrait-ornament:url('/__l5e/assets-v1/c231e639-8cd5-48b8-8aee-309230515560/portrait-ornament.png'); --panel-glass:oklch(0.16 0 0 / 88%); --item-well:oklch(0.21 0 0 / 94%); --lamp-light:oklch(0.78 0.13 80 / 16%); --ornate-shadow:inset 0 0 12px var(--scene-shadow),0 2px 7px var(--scene-shadow); }
 .reference-world { border:0; }
 .reference-world::after { content:''; position:absolute; inset:0; border:26px solid transparent; border-image:var(--scene-ornament) 45 45 45 45 stretch; pointer-events:none; z-index:40; }
 .reference-world-art { object-fit:cover; object-position:center; }
@@ -1152,7 +1152,7 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
  --ui-title:url("/__l5e/assets-v1/7e03e1ca-e644-424b-bd1a-a32722620f0a/title-trim.png");
  --ui-action:url("/__l5e/assets-v1/92a4b51b-2450-4d2d-9d27-f5aa69db35cd/action-trim.png");
  --ui-socket:url("/src/assets/generated-ui/item-box.png");
- --ui-attribute:url("/__l5e/assets-v1/a93a44c4-87f1-46f7-8edd-aea01160a575/attribute-trim.png");
+ --ui-attribute:url("/src/assets/battle-refresh/duel-frame.png");
 }
 
 .dawn-app .gothic-button { border:9px solid transparent; border-image:var(--ui-action) 30 45 fill stretch; background:none; color:var(--primary-foreground); min-height:44px; box-shadow:none; }
@@ -1234,4 +1234,191 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
  .illustrated-duel .combatant-name>span { font-size:10px; }
  .illustrated-duel .combat-controls { gap:8px; }
  .inventory-attributes .stat-training>div>span { font-size:11px; }
+}
+
+/* Viewport-bound collections: arrows replace scroll, charcoal replaces green. */
+.dawn-app .collection-tabs>button,.dawn-app .attribute-buy,.dawn-app .stat-training,
+.shop-rotation,.dawn-app .sale-confirm,.dawn-app .item-inspector,.dawn-app .dungeon-floors {
+ border-image:var(--ui-duel) 110 140 fill stretch;
+ background:none;
+}
+.reference-content { overflow:hidden; padding:14px; }
+.reference-content:has(.equipment-shop),.reference-content:has(.potion-screen) { inset:14% 30% 13% 3%; display:flex; flex-direction:column; gap:8px; }
+.equipment-shop { display:flex; flex-direction:column; min-height:0; flex:1; padding:0!important; }
+.equipment-shop .section-header { margin-bottom:6px; }
+.equipment-shop .section-header h2 { font-size:15px; }
+.shop-rotation { margin-bottom:4px; min-height:36px; padding:0 6px; }
+.shop-ledger { padding-bottom:4px; gap:8px; }
+.equipment-shop .merchant-layout { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:14px; flex:1; min-height:0; }
+.equipment-shop .merchant-stock { grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:7px; overflow:visible; align-content:start; }
+.equipment-shop .merchant-item { aspect-ratio:auto; min-height:0; height:100%; max-height:150px; }
+.equipment-shop .merchant-item>img { max-height:130px; padding-bottom:14px; }
+.equipment-shop .merchant-layout { flex:0 1 auto; }
+.equipment-shop>.item-pagination { margin-top:8px; }
+.potion-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.potion-screen { flex:1; min-height:0; }
+.reference-world:has(.potion-screen) .npc-dialogue { display:none; }
+.equipment-shop .merchant-inspector { display:flex; flex-direction:column; align-items:center; position:static; margin:0; gap:4px; }
+.equipment-shop .merchant-inspector>img { height:135px; max-height:135px; width:100%; flex-shrink:1; }
+.equipment-shop .merchant-inspector h3 { font-size:14px; margin:0; overflow-wrap:anywhere; }
+.equipment-shop .merchant-inspector p { margin:0; }
+.equipment-shop .gear-comparison { padding:5px 0; margin-top:2px; width:100%; }
+.item-pagination { display:flex; align-items:center; justify-content:center; gap:12px; min-height:36px; flex-shrink:0; color:var(--gold); font-size:12px; }
+.item-pagination button { min-width:36px; height:36px; }
+.magic-shop-tabs { margin:0; flex-shrink:0; }
+.magic-shop-tabs>button { min-height:36px; padding:3px; flex-direction:row; }
+.inventory-view-tabs { display:none; }
+.reference-content:has(.reference-inventory) { inset:13% 3% 12%; }
+.reference-inventory { height:100%; padding:10px; }
+.reference-inventory .equipment-identity { margin-bottom:8px; }
+.inventory-columns { height:calc(100% - 50px); min-height:0; }
+.inventory-backpack-column { min-height:0; padding:10px; }
+.inventory-attributes { margin-top:8px; }
+.inventory-attributes .stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.inventory-attributes .stat-training { min-height:44px; padding:2px; }
+.inventory-attributes .attribute-tools .collection-tabs { margin-bottom:4px; }
+.inventory-attributes .collection-tabs>button { min-height:34px; padding:3px; }
+.reference-inventory .item-inspector { position:absolute; bottom:5px; left:5px; right:5px; background:var(--popover); }
+.inn-gambler-person { position:absolute; z-index:5; left:6%; bottom:15%; height:42%; width:25%; padding:0; display:flex; flex-direction:column; background:none; }
+.inn-gambler-person img { width:100%; height:100%; min-height:0; object-fit:contain; object-position:bottom; }
+.inn-gambler-person span { display:flex; align-items:center; justify-content:center; gap:6px; font-family:var(--font-heading); color:var(--gold); background:var(--panel-glass); width:100%; padding:7px; font-size:12px; }
+.inn-gambler-person span svg { width:16px; }
+.gamble-dialog { position:absolute; z-index:20; left:8%; right:30%; top:17%; bottom:16%; border:14px solid transparent; border-image:var(--ui-duel) 110 140 fill stretch; padding:16px; display:flex; flex-direction:column; align-items:center; gap:12px; color:var(--foreground); }
+.gamble-dialog header { display:flex; align-items:center; justify-content:space-between; width:100%; }
+.gamble-dialog h2 { font-size:20px; color:var(--gold); margin:0; }
+.gamble-dialog p { font-family:var(--font-story); font-size:20px; margin:0; }
+.gamble-terms { display:flex; flex-wrap:wrap; justify-content:center; gap:8px 18px; font-size:12px; color:var(--gold); }
+.guess-cups { display:flex; gap:16px; }
+.guess-cups button { width:72px; height:78px; flex-direction:column; border:7px solid transparent; border-image:var(--ui-duel) 110 140 fill stretch; }
+.guess-cups button[aria-pressed=true] { outline:2px solid var(--gold); }
+.gamble-dialog input { max-width:100%; width:160px; padding:8px; border:1px solid var(--gold-muted); color:var(--foreground); background:var(--input); text-align:center; }
+.stake-presets { display:flex; gap:8px; }
+.gamble-dialog small { color:var(--muted-foreground); font-size:11px; }
+.gamble-dialog label { font-size:12px; color:var(--gold); }
+.dungeon-screen .monster-card>img { height:150px; object-fit:contain; }
+.dungeon-screen .monster-card h3 { font-size:13px; min-height:34px; }
+.dungeon-screen .monster-card>div { padding:7px; }
+.inventory-attributes .stat-training>.attribute-buy { grid-column:4; }
+.reference-content .inventory-attributes .attribute-art { display:block; object-fit:contain; }
+.reference-content:has(.social-screen),.reference-content:has(.arena-screen) { inset:13% 4% 13%; }
+.social-screen { padding:8px; }
+.social-screen .section-header { margin-bottom:8px; }
+.guild-members,.guild-list,.letter-list,.ranking-table,.chat-messages { overflow:hidden; }
+.social-screen .section-header h2 { font-size:17px; }
+.guild-members>div,.guild-list>div { padding:6px; }
+.guild-members img { width:36px; height:42px; }
+.ranking-row { padding:6px; }
+.ranking-row img { width:32px; height:40px; }
+.arena-opponents { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.opponent-portrait { max-width:120px; }
+.arena-opponent { padding:8px; }
+.reference-world:has(.social-screen) .npc-dialogue,.reference-world:has(.arena-screen) .npc-dialogue { display:none; }
+.combat-overlay { overflow:hidden; }
+.reference-content:has(.content-section>.shop-grid) { right:4%; }
+.reference-content .shop-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.reference-content .shop-item .equipment-image { height:110px; }
+.reference-content .active-mission { flex-shrink:0; display:grid; grid-template-columns:24px minmax(0,1fr) auto auto; gap:8px; align-items:center; padding:8px; margin:0 0 8px; }
+.reference-content .active-mission h2 { font-size:13px; margin:0; }
+.reference-content .active-mission .eyebrow { font-size:8px; }
+.reference-content .active-mission .countdown { font-size:18px; }
+.reference-content .active-mission button { min-height:34px; padding:3px 8px; font-size:11px; }
+@media(max-width:1000px) {
+ .reference-content:has(.equipment-shop),.reference-content:has(.potion-screen) { right:4%; }
+ .equipment-shop .merchant-item { max-height:120px; }
+ .inventory-attributes .stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:700px) {
+ .reference-sidebar:not(:has(.reference-creation-links)) { height:138px; }
+ .reference-nav { bottom:4px; }
+ .reference-content { padding:8px; }
+ .reference-content:has(.equipment-shop),.reference-content:has(.potion-screen) { inset:11% 3% 12%; gap:4px; }
+ .equipment-shop .section-header h2 { font-size:12px; }
+ .equipment-shop .merchant-layout { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; }
+ .equipment-shop .merchant-stock { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(3,minmax(0,1fr)); }
+ .equipment-shop .merchant-item { max-height:108px; }
+ .equipment-shop .merchant-item>span { font-size:8px; padding:2px; }
+ .equipment-shop .merchant-inspector>img { height:100px; max-height:100px; }
+ .equipment-shop .merchant-inspector h3 { font-size:12px; }
+ .reference-content:has(.active-mission) .equipment-shop .merchant-item { max-height:82px; }
+ .reference-content:has(.active-mission) .equipment-shop .merchant-item>img { max-height:76px; }
+ .reference-content .active-mission { grid-template-columns:14px minmax(0,1fr) auto; gap:4px; padding:5px; }
+ .reference-content .active-mission .active-icon svg { width:14px; }
+ .reference-content .active-mission .countdown { font-size:14px; }
+ .reference-content .active-mission h2 { font-size:11px; }
+ .reference-content .active-mission button { grid-column:2/4; min-height:28px; font-size:10px; }
+ .reference-content:has(.active-mission) .shop-ledger { padding-bottom:0; }
+ .equipment-shop .merchant-inspector>.gothic-button { padding:3px; }
+ .reference-content:has(.reference-inventory) { inset:8% 3% 10%; }
+ .inventory-view-tabs { display:flex; margin-bottom:6px; }
+ .inventory-view-tabs>button { min-height:32px; flex-direction:row; padding:2px; }
+ .inventory-columns { height:calc(100% - 90px); grid-template-columns:1fr; }
+ .inventory-view-character .inventory-backpack-column,.inventory-view-backpack .inventory-character-column { display:none; }
+ .inventory-backpack-column { min-height:0; border-top:0; }
+ .inventory-doll { grid-template-columns:46px minmax(80px,1fr) 46px; gap:4px; }
+ .inventory-doll .loadout-slot { min-height:40px; }
+ .inventory-side-slots { gap:4px; }
+ .inventory-portrait { height:132px; }
+ .inventory-portrait>img { height:92px; }
+ .inventory-portrait>strong { font-size:12px; }
+ .inventory-portrait>span { font-size:9px; padding-bottom:3px; }
+ .inventory-level { height:20px; }
+ .inventory-bottom-slots { gap:4px; }
+ .inventory-attributes .attribute-art { width:22px; height:22px; }
+ .inventory-attributes .stat-training { grid-template-columns:22px minmax(0,1fr) auto 28px; gap:2px; border-width:5px; }
+ .inventory-attributes .stat-training>div>span { font-size:9px; }
+ .inventory-attributes .stat-training small { display:none; }
+ .inventory-attributes .stat-training>strong { font-size:12px; }
+ .inventory-attributes .stat-training>.attribute-buy { width:28px; min-height:28px; height:28px; }
+ .inventory-attributes .stat-training>.attribute-buy svg { width:12px; }
+ .inventory-attributes .stat-training { min-height:40px; }
+ .inventory-attributes .item-pagination { min-height:32px; }
+ .inventory-attributes .item-pagination button { height:32px; }
+ .inventory-attributes .stat-training .attribute-art { display:block; }
+ .reference-content:has(.social-screen),.reference-content:has(.arena-screen) { inset:10% 3% 12%; }
+ .arena-opponents { grid-template-columns:1fr; gap:6px; }
+ .arena-opponent { grid-template-columns:70px minmax(0,1fr); padding:5px; }
+ .opponent-portrait { width:70px; }
+ .arena-opponent h3 { font-size:12px; }
+ .arena-opponent p,.arena-opponent small { font-size:9px; }
+ .arena-opponent>.gothic-button { min-height:30px; padding:2px; }
+ .social-screen { padding:0; }
+ .social-screen .section-header h2 { font-size:14px; }
+ .ranking-row { min-height:44px; }
+ .letter-compose textarea { height:100px; }
+ .letter-compose textarea { min-height:100px; resize:none; }
+ .letter-detail p { max-height:180px; overflow:hidden; }
+ .mail-layout { gap:6px; }
+ .letter-list button { padding:3px; min-height:32px; }
+ .reference-content:has(.content-section>.shop-grid) { inset:10% 3% 12%; }
+ .reference-content .shop-item .equipment-image { height:76px; }
+ .reference-content .shop-item { padding:5px; }
+ .reference-content .shop-item h3 { margin:2px 0; }
+ .reference-content .shop-item p { font-size:10px; margin:2px 0; }
+ .reference-content .shop-item>.gothic-button { min-height:30px; padding:2px; }
+ .reference-content:has(.content-section>.shop-grid) .section-header { margin-bottom:6px; }
+ .reference-content:has(.content-section>.shop-grid) .section-header h2 { font-size:14px; }
+ .inn-gambler-person { left:4%; width:32%; height:32%; bottom:18%; }
+ .inn-gambler-person span { font-size:10px; padding:4px; }
+ .gamble-dialog { left:3%; right:3%; top:9%; bottom:14%; padding:10px; gap:9px; }
+ .gamble-dialog h2 { font-size:17px; }
+ .gamble-dialog p { font-size:18px; }
+ .guess-cups button { width:62px; height:66px; }
+ .dungeon-screen .monster-grid { grid-template-columns:1fr; gap:6px; }
+ .dungeon-screen .monster-card { display:grid; grid-template-columns:70px minmax(0,1fr); }
+ .dungeon-screen .monster-card>img { height:96px; width:70px; }
+ .dungeon-screen .monster-card h3 { min-height:0; font-size:12px; }
+ .dungeon-screen .monster-card p { margin:2px 0; font-size:9px; }
+ .dungeon-screen .monster-rewards { font-size:9px; margin:2px 0; }
+ .dungeon-screen .gothic-button { min-height:28px; padding:2px; }
+ .dungeon-screen .section-header { margin-bottom:6px; }
+ .dungeon-floors { padding-bottom:4px; }
+ .reference-content:has(.dungeon-screen) { inset:11% 3% 14%; }
+ .reference-world:has(.dungeon-screen) .npc-dialogue { display:none; }
+ .potion-screen { padding:0; }
+ .potion-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+ .potion-card { padding:5px; }
+ .potion-card>img { width:48px; height:60px; }
+ .potion-card h3 { font-size:11px; margin:2px 0; }
+ .potion-card p,.potion-card small { font-size:9px; }
+ .potion-card button { min-height:32px; padding:2px; }
 }

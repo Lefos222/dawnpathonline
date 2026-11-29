@@ -255,6 +255,44 @@ export type Database = {
         }
         Relationships: []
       }
+      gold_guesses: {
+        Row: {
+          character_id: string
+          created_at: string
+          delta: number
+          guess: number
+          request_id: string
+          stake: number
+          won: boolean
+        }
+        Insert: {
+          character_id: string
+          created_at?: string
+          delta: number
+          guess: number
+          request_id: string
+          stake: number
+          won: boolean
+        }
+        Update: {
+          character_id?: string
+          created_at?: string
+          delta?: number
+          guess?: number
+          request_id?: string
+          stake?: number
+          won?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gold_guesses_character_id_fkey"
+            columns: ["character_id"]
+            isOneToOne: false
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       private_letters: {
         Row: {
           body: string
@@ -405,6 +443,7 @@ export type Database = {
         Returns: Json
       }
       dawn_game: { Args: { p_action: string; p_payload?: Json }; Returns: Json }
+      dawn_guess: { Args: { p_payload: Json }; Returns: Json }
       dawn_loadout: {
         Args: { p_action: string; p_payload: Json }
         Returns: Json

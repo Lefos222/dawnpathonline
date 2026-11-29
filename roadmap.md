@@ -1,5 +1,9 @@
 # DAWN PATH
 
+- [x] Add 300 starting Petals, six illustrated monsters, and an authoritative 30%-win Inn Gold guessing game.
+- [x] Remove green coverings and separate Attributes navigation; paginate shops, inventory, potions, Arena, chat, letters, and rankings without scrolling.
+- [x] Verify starting balance, saved bets and retry safety, saved training, real hunt/battle rewards, active-timer shop pages, and phone/ultrawide containment with a temporary test player.
+
 - [x] Replace green inventory attribute frames with charcoal gothic artwork; saved training verified as a temporary test player.
 - [x] Add seven distinct illustrated equipment options per class with authoritative shop support; purchase and reload verified.
 - [x] Generate and verify a new battle interface while retaining projectiles and playback controls; real mission, pause/resume/skip and mobile containment verified.

@@ -9,10 +9,12 @@ import { equipmentSlots, backpackCapacity, potionDefinitions, xpRequired, type C
 
 export function EquipmentInventory({character,busy,act}:{character:Character|null;busy:boolean;act:(action:'equip'|'sell'|'potionuse'|'attribute'|'point',payload:Record<string,string|number|boolean>)=>void}){
  const [selected,setSelected]=useState<GameItem|null>(null);const [sale,setSale]=useState(false);
+ const [view,setView]=useState('character');
  const equipment=character?.equipment??{};const items=character?.inventory??[];
  const chosen=selected?(items.find(i=>i.id===selected.id)??Object.values(equipment).find(i=>i.id===selected.id)??null):null;
- return <section className="equipment-screen reference-inventory">
+ return <section className={`equipment-screen reference-inventory inventory-view-${view}`}>
   <div className="equipment-identity"><div><h2>{character?.name??'Your Inventory'}</h2><p>{character?`${character.race} · ${character.class} · Level ${character.level}`:'A bloodline awaits'}</p></div><span><Shield/>{Object.values(equipment).length} / 10 equipped</span></div>
+  <div className="inventory-view-tabs collection-tabs"><Button variant="ghost" aria-pressed={view==='character'} onClick={()=>setView('character')}><Shield/>Character</Button><Button variant="ghost" aria-pressed={view==='backpack'} onClick={()=>setView('backpack')}><Backpack/>Backpack</Button></div>
   <div className="inventory-columns"><div className="inventory-character-column">
   <div className="inventory-doll"><div className="inventory-side-slots">{equipmentSlots.slice(0,3).map(slot=>renderSlot(slot))}</div><div className="inventory-portrait"><img src={characterPortrait(character?.class??'Shadow Assassin',character?.gender??'Female')} alt={`${character?.gender??'Female'} ${character?.class??'Shadow Assassin'}`}/><strong>{character?.name??'Your character'}</strong><span>{character?.class}</span></div><div className="inventory-side-slots">{equipmentSlots.slice(3,6).map(slot=>renderSlot(slot))}</div><div className="inventory-level"><progress value={character?.xp??0} max={xpRequired(character?.level??1)}/><span>Level {character?.level??1} · {character?.xp??0} / {xpRequired(character?.level??1)} XP</span></div><div className="inventory-bottom-slots">{equipmentSlots.slice(6).map(slot=>renderSlot(slot))}</div></div>
   {character&&<AttributePanel character={character} busy={busy} act={act} compact/>}

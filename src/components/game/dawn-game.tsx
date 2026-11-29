@@ -18,6 +18,7 @@ import { lovable } from '@/integrations/lovable';
 import { ProgressionPanel, DailyReward } from './progression-panels';
 import { playGameSound, setAudioLevels, startAmbientMusic, stopAmbientMusic } from '@/lib/game-audio';
 import { uiArt } from '@/lib/crafted-assets';
+import { InnGambler } from './inn-gambler';
 
 const locations = [
   { name: 'Cathedral', subtitle: 'The heart of the eternal night', icon: Castle },
@@ -119,6 +120,7 @@ export function DawnGame() {
       <WorldPanel location={location} character={character} busy={busy} act={act} userId={user?.id??null} onSignIn={()=>setAuthOpen(true)} now={now+offset} onGo={go}/>
       {location==='Cathedral'&&character&&<DailyReward character={character} busy={busy} onClaim={()=>act('daily')}/>}
     </div>
+    {location==='The Inn'&&!creationOpen&&!board&&character&&!result&&<InnGambler character={character} busy={busy} act={act}/>}
     {!creationOpen&&!['The Coven','Mail','Hall of Fame'].includes(location)&&<WorldChat userId={user?.id??null} onSignIn={()=>setAuthOpen(true)}/>}
     {result&&character&&(result.log?.length?<BattlePanel key={result.title+String(result.maxHp)} result={result} character={character} onClose={()=>setResult(undefined)}/>:<div className="in-frame-result" role="dialog" aria-label={result.title??'Reward'}><h2>{result.title}</h2><div className="result-rewards"><Currency amount={result.gold??0}/><span><Sparkles/>{result.xp??0} XP</span></div><Button className="gothic-button" onClick={()=>setResult(undefined)}>Continue<ChevronRight/></Button></div>)}
     {authOpen&&<div className="in-frame-result auth-modal" role="dialog" aria-label="Sign in"><Button variant="ghost" size="icon" className="result-close" aria-label="Close sign in" onClick={()=>setAuthOpen(false)}><X/></Button><h2>Answer the night’s call</h2><p>Your bloodline. Your character. Your destiny.</p><img src={art.logo} alt="DAWN PATH"/><p className="modal-copy">The cathedral gates await. Enter the eternal night with your Google account.</p><Button className="google-button" disabled={busy} onClick={signIn}>{busy ? <LoaderCircle className="animate-spin"/> : <GoogleMark/>}Continue with Google</Button>{error && <p role="alert" className="text-destructive">{error}</p>}<span className="auth-footnote"><Shield size={13}/> One account. One character. One shared world.</span></div>}

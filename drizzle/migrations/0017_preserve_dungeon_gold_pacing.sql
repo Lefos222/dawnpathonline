@@ -1,0 +1,1 @@
+DO $patch$ DECLARE f text; BEGIN f:=pg_get_functiondef('public.dawn_expand(text,jsonb)'::regprocedure);f:=replace(f,'''gold'',100+floor(c.level*(20+idx*4)','''gold'',floor(c.level*(20+idx*4)');EXECUTE f;END $patch$;

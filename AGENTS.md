@@ -54,3 +54,5 @@ use the editor.
 - Present shop stock as one class-filtered collection without tier navigation; preserve catalog level gates and server purchase checks independently of presentation.
 - Append equipment varieties without changing existing catalog IDs, and synchronize definitions plus rotation bounds with the authoritative catalog; saved items and purchases must remain stable.
 - Apply generated battle and training ornaments as nine-slice frames around live controls, preserving room artwork and authoritative combat playback.
+- Resolve Inn guesses under the existing character lock with unique request records and server-only randomness; retries must never reroll or spend twice.
+- Paginate equipment and compact training, and switch mobile inventory panes, instead of overflowing the viewport; all items and attributes remain reachable without scroll.

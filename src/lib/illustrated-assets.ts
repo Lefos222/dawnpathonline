@@ -48,10 +48,11 @@ import { polishedRooms, classGearArt, extraEnemies } from './polished-assets';
 import { cleanMalePortraits, veteranGearArt } from './crafted-assets';
 import { adventureRooms } from './adventure-assets';
 import { varietyGearArt } from './battle-refresh-assets';
+import { newMonsters } from './inn-expansion-assets';
 
 export const illustratedRooms:Record<string,string>={'The Armory':armory,'The Alchemist':magic,'The Stable':stable,'Blood Arena':arena,'Abyssal Catacombs':catacombs,'The Sanctum':sanctum,'Inventory':inventory,'Night Watch':watch,'The Coven':coven,'Mail':mail,'Hall of Fame':ranking,...polishedRooms,...adventureRooms};
 export const illustratedBorders={scene:sceneBorder.url,portrait:portraitBorder.url};
-export const illustratedMonsters=[{name:'Inquisition Scout',image:scout},{name:'Crypt Wraith',image:wraith},{name:'Vampire Raider',image:raider},{name:'Plague Ghoul',image:ghoul},{name:'Grave Knight',image:knight},{name:'Abyssal Demon',image:demon},...extraEnemies];
+export const illustratedMonsters=[{name:'Inquisition Scout',image:scout},{name:'Crypt Wraith',image:wraith},{name:'Vampire Raider',image:raider},{name:'Plague Ghoul',image:ghoul},{name:'Grave Knight',image:knight},{name:'Abyssal Demon',image:demon},...extraEnemies,...newMonsters];
 export const gearImages:Record<string,string>={blade,staff,scythe,daggers,helmet,chest,gloves,boots,cloak,ring,amulet,relic,talisman,potion,mare,wolf,gargoyle,nightmare,...classGearArt,...varietyGearArt};
 const portraits:Record<string,{Male:string;Female:string}>={
  'Bloodwarrior':{Male:warriorMale.url,Female:warriorFemale},'Necromancer':{Male:necroMale.url,Female:necroFemale},
