@@ -1,5 +1,7 @@
 # DAWN PATH
 
+- [x] Remove shop-tier navigation, restore previous shop scenes, and generate item boxes shared by inventory and both shops without changing purchase rules.
+
 - [x] Generate distinct weapon/magic shop art, shared game interface ornaments, and twelve attribute pictures.
 - [x] Rotate authoritative shop equipment every thirty minutes with visible countdowns; verified expired/unavailable purchase rejection, training and adaptive layouts.
 

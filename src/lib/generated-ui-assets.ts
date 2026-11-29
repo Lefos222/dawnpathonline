@@ -16,6 +16,8 @@ import socket from '@/assets/generated-ui/socket-trim.png.asset.json';
 import attribute from '@/assets/generated-ui/attribute-trim.png.asset.json';
 import weapon from '@/assets/generated-ui/weapon.png.asset.json';
 import magic from '@/assets/generated-ui/magic.png.asset.json';
+import itemBox from '@/assets/generated-ui/item-box.png';
+export const itemBoxArt=itemBox;
 export const attributeArt:Record<string,string> = {str:str.url,agi:agi.url,mag:mag.url,vit:vit.url,lck:lck.url,wis:wis.url,pre:pre.url,spd:spd.url,arm:arm.url,res:res.url,pen:pen.url,lee:lee.url};
 export const generatedUi = {title:title.url,action:action.url,socket:socket.url,attribute:attribute.url};
 export const generatedShops = {"The Armory":weapon.url,"The Alchemist":magic.url};

@@ -1151,7 +1151,7 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
 :root {
  --ui-title:url("/__l5e/assets-v1/7e03e1ca-e644-424b-bd1a-a32722620f0a/title-trim.png");
  --ui-action:url("/__l5e/assets-v1/92a4b51b-2450-4d2d-9d27-f5aa69db35cd/action-trim.png");
- --ui-socket:url("/__l5e/assets-v1/9052d22a-dc9c-4c99-98c1-344e13840a6e/socket-trim.png");
+ --ui-socket:url("/src/assets/generated-ui/item-box.png");
  --ui-attribute:url("/__l5e/assets-v1/a93a44c4-87f1-46f7-8edd-aea01160a575/attribute-trim.png");
 }
 
@@ -1190,7 +1190,7 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
 /* Tight artwork crops retain complete nine-slice corners. */
 .dawn-app .gothic-button { border-image-slice:65 90 fill; }
 .dawn-app .collection-tabs>button,.dawn-app .attribute-buy,.dawn-app .stat-training,.shop-rotation { border-image-slice:40 60 fill; }
-.dawn-app .merchant-item,.dawn-app .loadout-slot,.dawn-app .backpack-cell { border-image-slice:45 fill; }
+.dawn-app .merchant-item,.dawn-app .loadout-slot,.dawn-app .backpack-cell { border-image-slice:150 fill; }
 .reference-content .gothic-button { border-image-slice:65 90 fill; }
 .equipment-shop .merchant-inspector>img { max-height:135px; }
 .equipment-shop .merchant-inspector h3 { margin:5px 0; }

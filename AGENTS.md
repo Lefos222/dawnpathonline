@@ -51,3 +51,4 @@ use the editor.
 - Reuse AttributePanel in compact inventory mode below the ten-position loadout, keeping the independent backpack alongside it; shared controls preserve authoritative training behavior across both views.
 - Derive shop shipments from server-time epochs and validate stock plus purchase epochs under the existing character lock; client clocks cannot bypass rotations or buy expired selections.
 - Use the generated UI manifest for shared ornament art and per-stat pictures, preserving legacy artwork exports; reusable frames keep live controls adaptive without baked-in text.
+- Present shop stock as one class-filtered collection without tier navigation; preserve catalog level gates and server purchase checks independently of presentation.
