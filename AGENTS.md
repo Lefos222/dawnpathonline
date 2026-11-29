@@ -43,3 +43,5 @@ use the editor.
 
 - Keep the class equipment catalog, tier gates and reward formulas aligned between client previews and transactional database actions; deny retired purchase paths so alternate calls cannot bypass pacing.
 - Render shops as class-filtered tier collections with one selected item inspector, and dungeons as paged floors; this keeps the room artwork visible without flooding the frame.
+- Use transparent isolated ornament assets for live titles and controls, never scenery rectangles or baked-in portraits; this prevents duplicate characters and mismatched edges.
+- Keep ambient playback in one browser-only audio instance, unlocked by user interaction and shared across room changes; this prevents overlapping tracks and autoplay failures.

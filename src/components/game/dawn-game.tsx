@@ -15,7 +15,8 @@ import { attributeCost, statDefinitions, classPrimaryStats, instantCost, mission
 import { supabase } from '@/integrations/supabase/client';
 import { lovable } from '@/integrations/lovable';
 import { ProgressionPanel, DailyReward } from './progression-panels';
-import { playGameSound, setAudioLevels } from '@/lib/game-audio';
+import { playGameSound, setAudioLevels, startAmbientMusic, stopAmbientMusic } from '@/lib/game-audio';
+import { uiArt } from '@/lib/crafted-assets';
 
 const locations = [
   { name: 'Cathedral', subtitle: 'The heart of the eternal night', icon: Castle },
@@ -43,6 +44,7 @@ export function DawnGame() {
   const [creationOpen, setCreationOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [sound, setSound] = useState(true);
+  const [musicVolume, setMusicVolume] = useState(35);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [board, setBoard] = useState(false);
@@ -74,7 +76,8 @@ export function DawnGame() {
     const timer = setInterval(() => setNow(Date.now()), 1000); setNow(Date.now());
     return () => { data.subscription.unsubscribe(); clearInterval(timer); };
   }, [qc]);
-  useEffect(()=>{ setAudioLevels({audio:sound,master:60,music:35,effects:60}); },[sound]);
+  useEffect(()=>{ startAmbientMusic(); return stopAmbientMusic; },[]);
+  useEffect(()=>{ setAudioLevels({audio:sound,master:60,music:musicVolume,effects:60}); },[sound,musicVolume]);
   useEffect(() => { if (state.data) { setOffset(Date.parse(state.data.serverTime)-Date.now()); if (!state.data.character && user) setCreationOpen(true); } }, [state.data,user]);
   useEffect(() => {
     if (!turns.length || battleFinished) return;
@@ -124,7 +127,7 @@ export function DawnGame() {
     {result&&<div className="in-frame-result" role="dialog" aria-label={result.title??'Battle'}><Button variant="ghost" size="icon" className="result-close" aria-label="Close battle" onClick={()=>setResult(undefined)}><X/></Button><h2>{battleFinished?result.title:'Blood meets steel'}</h2><p>{battleFinished?'The night has passed judgment.':`Round ${turn?.round??1} · ${turn?.ability??'Drawing blades'}`}</p>{turns.length>0&&<><div className="battle-fighters"><div><img src={characterArt} alt="Your character"/><span>{character?.name}</span><progress max={result.maxHp??100} value={turn?.playerHp??result.maxHp??100}/></div><Swords/><div><img src={result.opponent?characterPortrait(result.opponent.class,result.opponent.gender):monsters[result.monster??0]?.image} alt={result.opponent?.name??monsters[result.monster??0]?.name??'Enemy'}/><span>{result.opponent?.name??monsters[result.monster??0]?.name}</span><progress max={result.enemyMaxHp??100} value={turn?.enemyHp??result.enemyMaxHp??100}/></div></div><div className="battle-action">{turn?<><strong>{turn.damage===0?'DODGE':`−${turn.damage}`}</strong><span>{turn.ability}</span></>:<span>Drawing blades…</span>}</div></>}{battleFinished?<><div className="result-rewards"><span><Coins/>{result.gold??0} Gold</span><span><Sparkles/>{result.xp??0} XP</span>{result.honor!==undefined&&<span>{result.honor>0?'+':''}{result.honor} Honor</span>}</div>{result.loot&&<p>{result.loot.rarity} loot: {result.loot.name}</p>}<Button className="gothic-button" onClick={()=>setResult(undefined)}>Continue<ChevronRight/></Button></>:<Button variant="outline" onClick={()=>setBattleStep(turns.length)}>Skip battle<ChevronRight/></Button>}</div>}
     {authOpen&&<div className="in-frame-result auth-modal" role="dialog" aria-label="Sign in"><Button variant="ghost" size="icon" className="result-close" aria-label="Close sign in" onClick={()=>setAuthOpen(false)}><X/></Button><h2>Answer the night’s call</h2><p>Your bloodline. Your character. Your destiny.</p><img src={art.logo} alt="DAWN PATH"/><p className="modal-copy">The cathedral gates await. Enter the eternal night with your Google account.</p><Button className="google-button" disabled={busy} onClick={signIn}>{busy ? <LoaderCircle className="animate-spin"/> : <GoogleMark/>}Continue with Google</Button>{error && <p role="alert" className="text-destructive">{error}</p>}<span className="auth-footnote"><Shield size={13}/> One account. One character. One shared world.</span></div>}
 
-    {settingsOpen&&<div className="in-frame-result" role="dialog" aria-label="Settings"><Button variant="ghost" size="icon" className="result-close" aria-label="Close settings" onClick={()=>setSettingsOpen(false)}><X/></Button><h2>Settings</h2><p>The sounds of the eternal night.</p><label className="setting-toggle"><span>Audio enabled</span><input type="checkbox" checked={sound} onChange={e=>setSound(e.target.checked)}/></label><p>{user ? 'Signed in with Google' : 'Not signed in'}</p>{user && <Button variant="outline" onClick={async()=>{await qc.cancelQueries();qc.clear();await supabase.auth.signOut();setSettingsOpen(false);setCreationOpen(false);setResult(undefined);setLocation('Cathedral');}}><LogOut/>Sign out</Button>}</div>}
+    {settingsOpen&&<div className="in-frame-result" role="dialog" aria-label="Settings"><Button variant="ghost" size="icon" className="result-close" aria-label="Close settings" onClick={()=>setSettingsOpen(false)}><X/></Button><h2>Settings</h2><p>The sounds of the eternal night.</p><label className="setting-toggle"><span>Audio enabled</span><input type="checkbox" checked={sound} onChange={e=>setSound(e.target.checked)}/></label><label className="music-volume">Ambient music <output>{musicVolume}%</output><input aria-label="Ambient music volume" type="range" min="0" max="100" value={musicVolume} onChange={e=>setMusicVolume(Number(e.target.value))}/></label><p>{user ? 'Signed in with Google' : 'Not signed in'}</p>{user && <Button variant="outline" onClick={async()=>{await qc.cancelQueries();qc.clear();await supabase.auth.signOut();setSettingsOpen(false);setCreationOpen(false);setResult(undefined);setLocation('Cathedral');}}><LogOut/>Sign out</Button>}</div>}
     </ReferenceStage>
 
   </div>;
@@ -137,10 +140,10 @@ function CharacterCreation({busy,error,onCreate}:{busy:boolean;error:string;onCr
   const orderedClasses=[classes[2],classes[0],classes[1],classes[3]];
   const preview=characterPortrait(chosenClass,gender);
   return <form className="reference-character-form" onSubmit={e=>{e.preventDefault();if(validName(name))onCreate({name,race,class:chosenClass,gender});}}>
-    <div className="reference-creation-title"><img src={referenceArt.title} alt=""/><h2>CHOOSE YOUR NAME AND CHARACTER!</h2></div>
+    <div className="reference-creation-title"><img src={uiArt.title} alt=""/><h2>CHOOSE YOUR NAME AND CHARACTER!</h2></div>
     <div className="reference-selections">
       <h3>RACE</h3><div className="reference-choice-grid">{orderedRaces.map(r=><Button key={r.name} variant="ghost" type="button" className={`reference-choice ${race===r.name?'selected':''}`} onClick={()=>setRace(r.name)} aria-pressed={race===r.name}><img src={r.image} alt=""/><span>{r.name}</span></Button>)}</div>
-      <h3>CLASS</h3><div className="reference-choice-grid">{orderedClasses.map(c=><Button key={c.name} variant="ghost" type="button" className={`reference-choice ${chosenClass===c.name?'selected':''}`} onClick={()=>setClass(c.name)} aria-pressed={chosenClass===c.name}><img src={c.image} alt=""/><span>{c.name}</span></Button>)}</div>
+      <h3>CLASS</h3><div className="reference-choice-grid">{orderedClasses.map(c=><Button key={c.name} variant="ghost" type="button" className={`reference-choice ${chosenClass===c.name?'selected':''}`} onClick={()=>setClass(c.name)} aria-pressed={chosenClass===c.name}><img src={characterPortrait(c.name,gender)} alt=""/><span>{c.name}</span></Button>)}</div>
       <div className="reference-class-copy"><strong>{selected.name.toUpperCase()}:</strong><p>{selected.description.toUpperCase()}</p></div>
     </div>
     <div className="reference-character-preview"><h3>YOUR CHARACTER</h3><div className="reference-portrait"><div className="portrait-ornament"/><img className="reference-portrait-face" src={preview} alt={`${gender} ${race} ${chosenClass}`}/><div className="reference-gender">{['Female','Male'].map(g=><Button key={g} variant="ghost" type="button" className={gender===g?'selected':''} aria-label={g} aria-pressed={gender===g} onClick={()=>setGender(g)}>{g==='Female'?'♀':'♂'}</Button>)}</div></div><label htmlFor="character-name">YOUR NAME</label><div className="reference-name"><img src={referenceArt.name} alt=""/><input id="character-name" aria-label="YOUR NAME" value={name} onChange={e=>setName(e.target.value)} minLength={3} maxLength={16} pattern="[A-Za-z0-9]{3,16}" required autoComplete="off"/><Button variant="ghost" type="button" aria-label="Generate character name" onClick={()=>setName(['Nyx','Vesper','Morrigan','Ashborn'][Math.floor(Math.random()*4)]??'Nyx')}><Dices/></Button></div></div>

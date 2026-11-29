@@ -911,3 +911,48 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
  .login-content p { font-size:18px; }
  .item-inspector { position:relative; }
 }
+
+/* Isolated illustrated UI assets: no screenshot scenery or baked-in portraits. */
+:root {
+ --ui-title:url('/__l5e/assets-v1/80d1b4a7-1a54-4349-9250-8a45466be330/ornament-title.png');
+ --ui-action:url('/__l5e/assets-v1/aeb7d4bf-4c35-47de-8cc0-2f41d3536e3e/ornament-action.png');
+ --ui-socket:url('/__l5e/assets-v1/3b01c19a-9ae9-4c16-bf62-353851431e95/ornament-socket.png');
+ --ui-attribute:url('/__l5e/assets-v1/f85c0056-9c36-42d9-8218-ce4df4989a78/ornament-attribute.png');
+ --ui-contract:url('/__l5e/assets-v1/929f2c9e-ad63-4894-9422-7b19a485130e/ornament-contract.png');
+ --ui-arena:url('/__l5e/assets-v1/8fa7eb71-e700-4d13-8ca0-9b69e884dd9f/ornament-arena.png');
+ --ui-potion:url('/__l5e/assets-v1/c871daa7-17e7-4695-a65b-d26b5c0ea4d8/ornament-potion.png');
+ --ui-backpack:url('/__l5e/assets-v1/d586ee97-b82c-401f-a1f0-3ede77f458e5/ornament-backpack.png');
+}
+.location-title,.reference-creation-title { background:none; filter:drop-shadow(0 4px 5px var(--scene-shadow)); }
+.location-title>img,.reference-creation-title>img { width:100%; height:100%; object-fit:contain; }
+.location-title h2 { inset:30% 15% 30%; font-size:18px; line-height:1.2; }
+.reference-creation-title h2 { inset:30% 12% 30%; font-size:16px; line-height:1.25; }
+.reference-player { background:var(--panel-glass)!important; border:9px solid transparent; border-image:var(--portrait-ornament) 36 stretch; }
+.reference-player-face { left:2%; top:6%; width:27%; height:88%; object-fit:cover; object-position:50% 20%; border:1px solid var(--gold-muted); }
+.reference-player-data { left:34%; right:3%; top:8%; height:83%; }
+.reference-portrait-face { object-fit:cover; object-position:50% 12%; }
+.reference-choice>img { object-fit:cover; object-position:50% 18%; }
+.reference-content .gothic-button { border:10px solid transparent; border-image:var(--ui-action) 45 65 fill stretch; background:none; min-height:48px; color:var(--primary-foreground); box-shadow:none; padding:4px 12px; }
+.reference-content .gothic-button:hover:not(:disabled) { filter:brightness(1.16); }
+.merchant-item,.backpack-cell,.loadout-slot { border:7px solid transparent; border-image:var(--ui-socket) 30 fill stretch; background:none; }
+.merchant-item { padding:6px; }
+.merchant-item.selected { outline:1px solid var(--gold); }
+.merchant-item>span { font-size:10px; bottom:3px; background:var(--merchant-glass); }
+.merchant-inspector { padding:8px 10px 12px; border-left:1px solid var(--merchant-line); }
+.merchant-inspector>img { filter:drop-shadow(0 8px 8px var(--scene-shadow)); }
+.collection-tabs>button { border-bottom:2px solid transparent; }
+.collection-tabs>button[aria-selected=true] { background:var(--secondary); border-bottom-color:var(--gold); }
+.stat-training>svg { background-image:var(--ui-attribute); background-size:contain; background-repeat:no-repeat; width:26px; height:26px; padding:5px; }
+.contract-list>button { border-left:3px solid var(--gold-muted); }
+.contract-list>button.selected { background:var(--secondary); border-left-color:var(--gold); }
+.backpack-heading h3::before { content:""; width:27px; height:27px; background:var(--ui-backpack) center/contain no-repeat; }
+.backpack-heading h3>svg { display:none; }
+.arena-heading h2::before { content:""; display:inline-block; width:28px; height:28px; margin-right:8px; vertical-align:middle; background:var(--ui-arena) center/contain no-repeat; }
+.music-volume { display:flex; align-items:center; flex-wrap:wrap; gap:12px; color:var(--gold); margin:20px 0; }
+.music-volume output { margin-left:auto; }
+.music-volume input { width:100%; accent-color:var(--primary); }
+.contract-detail { border:14px solid transparent; border-image:var(--ui-contract) 28 45 stretch; padding:8px; }
+.reference-nav>button[aria-label="The Alchemist"]>img { display:none; }
+.reference-nav>button[aria-label="The Alchemist"]::before { content:""; position:absolute; left:4%; top:9%; width:20%; height:82%; background:var(--ui-potion) center/contain no-repeat; }
+@media(min-width:1700px) { .merchant-layout { grid-template-columns:minmax(220px,.8fr) minmax(200px,1fr); } .merchant-item { width:100%; max-height:180px; } .merchant-stock { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:600px) { .location-title { left:12%; right:12%; height:12%; } .location-title h2 { font-size:13px; } .reference-creation-title h2 { font-size:10px; } .reference-player { border-width:5px; } .reference-player-face { width:24%; } .reference-player-data { left:29%; } .merchant-inspector { padding:5px; } .reference-content .gothic-button { border-width:8px; min-height:44px; padding:4px; } .merchant-item>span { font-size:8px; } }

@@ -45,6 +45,7 @@ import sceneBorder from '@/assets/illustrated/scene-ornament.png.asset.json';
 import portraitBorder from '@/assets/illustrated/portrait-ornament.png.asset.json';
 import type { GameItem } from './game-rules';
 import { polishedRooms, classGearArt, extraEnemies } from './polished-assets';
+import { cleanMalePortraits, veteranGearArt } from './crafted-assets';
 
 export const illustratedRooms:Record<string,string>={'The Armory':armory,'The Alchemist':magic,'The Stable':stable,'Blood Arena':arena,'Abyssal Catacombs':catacombs,'The Sanctum':sanctum,'Inventory':inventory,'Night Watch':watch,'The Coven':coven,'Mail':mail,'Hall of Fame':ranking,...polishedRooms};
 export const illustratedBorders={scene:sceneBorder.url,portrait:portraitBorder.url};
@@ -54,8 +55,9 @@ const portraits:Record<string,{Male:string;Female:string}>={
  'Bloodwarrior':{Male:warriorMale.url,Female:warriorFemale},'Necromancer':{Male:necroMale.url,Female:necroFemale},
  'Plague Bringer':{Male:plagueMale.url,Female:plagueFemale},'Shadow Assassin':{Male:assassinMale.url,Female:assassinFemale.url},
 };
-export function characterPortrait(chosenClass:string,gender:string){const pair=portraits[chosenClass];return pair?.[gender==='Male'?'Male':'Female']??assassinFemale.url;}
-export function equipmentImage(item:Pick<GameItem,'slot'|'stat'|'name'|'art'>){
+export function characterPortrait(chosenClass:string,gender:string){const pair=portraits[chosenClass];return (gender==='Male'?cleanMalePortraits[chosenClass]:pair?.Female)??assassinFemale.url;}
+export function equipmentImage(item:Pick<GameItem,'slot'|'stat'|'name'|'art'> & {tier?:number}){
+ if(item.art&&((item.tier??0)>0||/^(Adept|Elder|Sovereign) /.test(item.name))&&veteranGearArt[item.art])return veteranGearArt[item.art];
  if(item.art&&gearImages[item.art])return gearImages[item.art];
  const slotArt:Record<string,string>={'Head':helmet,'Chest':chest,'Gloves':gloves,'Boots':boots,'Cloak':cloak,'Ring':ring,'Amulet':amulet,'Talisman':talisman,'Off-Hand / Relic':relic};
  return slotArt[item.slot]??(item.stat==='mag'?staff:item.stat==='wis'?scythe:item.stat==='agi'?daggers:blade);

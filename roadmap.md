@@ -1,5 +1,9 @@
 # DAWN PATH
 
+- [x] Clean male portraits and remove baked-in profile/title screenshot layers.
+- [x] Add looping uploaded ambient music with mute and browser-safe playback.
+- [x] Add eight equipment illustrations per class and matching interface ornaments; verify screens and interactions.
+
 - [x] Polish every location, shops, missions, inventory and attribute controls with uncrowded in-frame layouts.
 - [x] Expand illustrated class equipment and enemies; add gold coin and red-petal currency assets.
 - [x] Balance shop prices, unlock levels and experience through authoritative game actions.
