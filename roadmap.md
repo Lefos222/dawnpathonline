@@ -1,5 +1,7 @@
 # DAWN PATH
 
+- [x] Add the bloody-hand cursor and remove mission/adventure completion fees; verified zero-Gold start/completion and full rewards.
+
 - [x] Rebuild animated two-sided combat, larger training controls and paper-doll inventory; polish seven room backgrounds.
 - [x] Add level-scaled potions, two daily 50-Blood refills and a 100-Gold adventure completion cost with authoritative limits.
 - [x] Connect guild membership/upgrades, private mail and shared rankings; require character selection/creation after sign-in.

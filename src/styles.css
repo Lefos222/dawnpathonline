@@ -1087,3 +1087,6 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
 .reference-world:has(.combat-overlay)>.reference-content,.reference-world:has(.combat-overlay)>.npc-dialogue,.reference-world:has(.combat-overlay)>.location-title,.reference-world:has(.combat-overlay)>.reference-blood,.reference-world:has(.combat-overlay)>.blood-refill { visibility:hidden; }
 .combat-overlay { background:var(--popover); }
 .potion-grid .potion-card { background:transparent; }
+
+/* Native game cursor, with the fingertip as its click hotspot. */
+.dawn-app, .dawn-app * { cursor: url("/__l5e/assets-v1/cb1f6cce-7792-4a47-8ca2-923c0a52d376/bloody-hand-cursor.png") 2 2, pointer !important; }

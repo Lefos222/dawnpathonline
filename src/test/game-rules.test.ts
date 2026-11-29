@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { validName, xpRequired, attributeCost, instantCost, regenerateEnergy, missionDefinitions, statDefinitions, classPrimaryStats, equipmentSlots, backpackCapacity, gearCatalog, gearPrice, arenaCooldownSeconds, gearBonus, huntRules,adventureCost,dailyBloodRefills,bloodRefillAmount,refillRemaining,potionPrice,potionBonus } from '@/lib/game-rules';
 describe('DAWN PATH rules', () => {
-  it('charges 100 Gold for adventure completion',()=>expect(adventureCost).toBe(100));
+  it('charges zero Gold for adventure completion',()=>expect(adventureCost).toBe(0));
   it('allows exactly two daily refills',()=>{expect(dailyBloodRefills).toBe(2);expect(refillRemaining(0)).toBe(2);expect(refillRemaining(1)).toBe(1);expect(refillRemaining(2)).toBe(0);});
   it('restores exactly 50 Blood per refill',()=>expect(bloodRefillAmount).toBe(50));
   it('scales potion cost and potency with player level',()=>{expect(potionPrice(1)).toBe(40);expect(potionPrice(10)).toBe(400);expect(potionBonus(1)).toBe(3);expect(potionBonus(10)).toBe(20);});

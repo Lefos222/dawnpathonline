@@ -47,4 +47,4 @@ use the editor.
 - Keep ambient playback in one browser-only audio instance, unlocked by user interaction and shared across room changes; this prevents overlapping tracks and autoplay failures.
 - Render combat from authoritative ordered logs with shared class projectile art; animation speed, pause and skip must never change rewards.
 - Store consumables, finite battle buffs and social mutations under character locks, using participant-only mail reads; this prevents stacked buffs, double spends and private-message leaks.
-- Reserve the completion fee while an adventure is active and keep reward previews aligned with the server, including Coven bonuses; this prevents completion deadlocks and misleading earnings.
+- Keep adventure reward previews aligned with the server, including Coven bonuses; this prevents misleading earnings.

@@ -28,9 +28,9 @@ async def main():
   assert result['unchanged']
   assert result['remaining']==1, 'Two battles must consume two of three potion charges'
   assert result['str']==15, 'Temporary potion must not become permanent training'
-  assert result['delta']==25, '125 reward less 100 completion fee must net 25'
+  assert result['delta']==125, 'The full 125 Gold reward must be credited without a fee'
   assert result['guildLevel']==2
   assert result['ownRank']
-  print('PASS two refill limit, completion fee, no replay reward, temporary potion consumption, invalid potion and self-mail rejection, saved Coven upgrade and ranking')
+  print('PASS two refill limit, no completion fee, no replay reward, temporary potion consumption, invalid potion and self-mail rejection, saved Coven upgrade and ranking')
   await browser.close()
 asyncio.run(main())

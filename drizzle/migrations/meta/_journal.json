@@ -92,6 +92,13 @@
       "when": 1795985595963,
       "tag": "0012_fix_coven_registry_read",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795986118249,
+      "tag": "0013_remove_adventure_completion_fee",
+      "breakpoints": true
     }
   ]
 }
