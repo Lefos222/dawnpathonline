@@ -57,6 +57,13 @@
       "when": 1795982731787,
       "tag": "0007_complete_loadout_catalog_and_monster_identity",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795983792166,
+      "tag": "0008_class_equipment_balanced_adventure",
+      "breakpoints": true
     }
   ]
 }

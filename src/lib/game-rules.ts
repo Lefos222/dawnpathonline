@@ -13,7 +13,7 @@ export const classPrimaryStats:Record<string,string[]> = {'Bloodwarrior':['str',
 export const equipmentSlots=['Head','Chest','Gloves','Boots','Main Hand','Off-Hand / Relic','Amulet','Ring','Talisman','Cloak'] as const;
 export const backpackCapacity=15;
 export const arenaCooldownSeconds=600;
-export const gearCatalog=[
+export const legacyGearCatalog=[
  {name:'Bloodforged Blade',art:'blade',slot:'Main Hand',stat:'str'}, {name:'Soulglass Staff',art:'staff',slot:'Main Hand',stat:'mag'},
  {name:'Pestilent Scythe',art:'scythe',slot:'Main Hand',stat:'wis'}, {name:'Nightfang Daggers',art:'daggers',slot:'Main Hand',stat:'agi'},
  {name:'Gravekeeper Helm',art:'helmet',slot:'Head',stat:'arm'}, {name:'Crimson Cuirass',art:'chest',slot:'Chest',stat:'vit'},
@@ -22,14 +22,27 @@ export const gearCatalog=[
  {name:'Wraith Amulet',art:'amulet',slot:'Amulet',stat:'lee'}, {name:'Whispering Grimoire',art:'relic',slot:'Off-Hand / Relic',stat:'mag'},
  {name:'Moonbound Talisman',art:'talisman',slot:'Talisman',stat:'res'},
 ] as const;
-export const gearPrice=(level:number,index:number)=>level*(30+index*10);
-export const gearRarity=(index:number)=>index===11?'Epic':[5,9,10].includes(index)?'Rare':'Uncommon';
+export type CatalogItem={name:string;art:string;slot:string;stat:string;class:string;requiredLevel:number;shop:string;tier:number};
+const classNames=['Bloodwarrior','Necromancer','Plague Bringer','Shadow Assassin'];
+const setNames=['Bloodforged','Soulbound','Pestilent','Nightfang'];
+const setSlots=['Main Hand','Head','Chest','Gloves','Boots','Off-Hand / Relic','Amulet','Ring','Talisman','Cloak'];
+const pieces=['Weapon','Helm','Armor','Gauntlets','Boots','Relic','Amulet','Signet','Talisman','Mantle'];
+const tierLevels=[1,5,12,25];
+export const gearCatalog:CatalogItem[]=Array.from({length:160},(_,index)=>{
+ const tier=Math.floor(index/40),classIndex=Math.floor(index%40/10),piece=index%10;
+ const primary=['str','mag','wis','agi'][classIndex]??'str';
+ return {name:`${['Initiate','Adept','Elder','Sovereign'][tier]} ${setNames[classIndex]} ${pieces[piece]}`,art:`class-${classIndex}-${piece}`,slot:setSlots[piece]??'Main Hand',stat:[primary,'arm','vit','pre','spd',primary,'lee','lck','res','res'][piece]??primary,class:classNames[classIndex]??'Bloodwarrior',requiredLevel:tierLevels[tier]??1,shop:piece>=5||piece===0&&(classIndex===1||classIndex===2)?'The Alchemist':'The Armory',tier};
+});
+export const gearPrice=(level:number,index:number)=>Math.floor(Math.max(level,gearCatalog[index]?.requiredLevel??1)*(90+(index%10)*15)*(1+(gearCatalog[index]?.tier??0)*0.75));
+export const gearRarity=(index:number)=>['Common','Uncommon','Rare','Epic'][gearCatalog[index]?.tier??0]??'Common';
+export const gearBonus=(level:number,index:number)=>Math.max(level,gearCatalog[index]?.requiredLevel??1)+1+(gearCatalog[index]?.tier??0)*2;
+export const huntRules=(level:number,index:number)=>({requiredLevel:1+Math.floor(index/3)*3,seconds:300+index*45,energy:5+Math.floor(index/3),gold:Math.floor(level*(20+index*4)),xp:level*(6+Math.floor(index/2))});
 export const instantCost = (remainingSeconds: number) => Math.max(0, Math.ceil(remainingSeconds / 300));
 export const regenerateEnergy = (energy: number, elapsedSeconds: number) => Math.min(100, energy + Math.max(0, Math.floor(elapsedSeconds / 300)));
 export const missionDefinitions = [
-  { id: 1, name: 'Hunt the Inquisition Scout', description: 'A silver-cloaked scout watches the cathedral road. Ensure his report never reaches the dawn.', tier: 'Short', minutes: 5, energy: 5, xp: 8, gold: 25, image: 'human' },
-  { id: 2, name: 'Clear the Forgotten Crypt', description: 'Something stirs beneath the old burial ground. Descend into the crypt and silence it.', tier: 'Standard', minutes: 10, energy: 10, xp: 15, gold: 45, image: 'spirit' },
-  { id: 3, name: 'Raid the Alchemist’s Carriage', description: 'Stolen blood is being carried through the blackwood. Intercept the carriage before sunrise.', tier: 'Difficult', minutes: 15, energy: 15, xp: 24, gold: 70, image: 'vampire' },
+  { id: 1, name: 'Hunt the Inquisition Scout', description: 'A silver-cloaked scout watches the cathedral road. Ensure his report never reaches the dawn.', tier: 'Short', minutes: 5, energy: 5, xp: 6, gold: 25, image: 'human' },
+  { id: 2, name: 'Clear the Forgotten Crypt', description: 'Something stirs beneath the old burial ground. Descend into the crypt and silence it.', tier: 'Standard', minutes: 10, energy: 10, xp: 12, gold: 45, image: 'spirit' },
+  { id: 3, name: 'Raid the Alchemist’s Carriage', description: 'Stolen blood is being carried through the blackwood. Intercept the carriage before sunrise.', tier: 'Difficult', minutes: 15, energy: 15, xp: 18, gold: 70, image: 'vampire' },
 ] as const;
 export type BattleTurn = { actor: string; ability: string; damage: number; playerHp: number; enemyHp: number; round: number };
 export type GameItem = { id:string; name:string; rarity:string; slot:string; stat?:string; art?:string; level:number; bonus:number; equipped:boolean; sell:number };

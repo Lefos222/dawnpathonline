@@ -40,3 +40,6 @@ use the editor.
 - Resolve asynchronous player duels under ordered character locks with unique request IDs, cooldowns and pair limits; this makes rewards exactly-once without modifying offline opponents.
 - Centralize gender portraits and item/room artwork in the client-safe illustrated manifest, and use nine-slice supplied ornament borders; this keeps all displays consistent without stretching artwork.
 - Preserve legacy asset-manifest exports when replacing artwork APIs; already-open preview modules must still link successfully during updates.
+
+- Keep the class equipment catalog, tier gates and reward formulas aligned between client previews and transactional database actions; deny retired purchase paths so alternate calls cannot bypass pacing.
+- Render shops as class-filtered tier collections with one selected item inspector, and dungeons as paged floors; this keeps the room artwork visible without flooding the frame.

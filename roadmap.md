@@ -1,5 +1,10 @@
 # DAWN PATH
 
+- [x] Polish every location, shops, missions, inventory and attribute controls with uncrowded in-frame layouts.
+- [x] Expand illustrated class equipment and enemies; add gold coin and red-petal currency assets.
+- [x] Balance shop prices, unlock levels and experience through authoritative game actions.
+- [x] Add a Google login screen before entering, remove duplicate Inn Blood meter, verify mobile/fullscreen/ultrawide and saved gameplay.
+
 - [x] Current correction: supplied-style illustrated rooms, distinct backgrounds, nine-slice ornate borders, ambient candlelight and duplicate control cleanup.
 - [x] Current correction: supplied male portraits and female Assassin retained, matching female variants for other classes; profile picture opens inventory.
 - [x] Current correction: ten equipment positions per class, fifteen separate backpack spaces, illustrated weapons/armor/relics/rings/talisman and mounts.

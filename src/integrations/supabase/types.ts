@@ -166,6 +166,21 @@ export type Database = {
           },
         ]
       }
+      gear_catalog: {
+        Row: {
+          catalog_id: number
+          definition: Json
+        }
+        Insert: {
+          catalog_id: number
+          definition: Json
+        }
+        Update: {
+          catalog_id?: number
+          definition?: Json
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           display_name: string | null
