@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Game architecture
+- Keep all artwork references in a client-safe asset manifest; cropped extracts retain the exact supplied art and can be replaced independently.
+- Use authenticated server functions calling transactional database game actions for every progression mutation; the browser only renders returned state and battle logs.
+- Keep game locations in a single persistent game shell with contextual views so resources and active timers remain visible across locations.
