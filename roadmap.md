@@ -1,5 +1,10 @@
 # DAWN PATH
 
+- [x] Open the realm at the Inn instead of the empty Cathedral; recreate illustrated navigation and compact transparent mission panels.
+- [x] Generate a seated demon Coinkeeper, distant toilet entrance, menu ornaments, and eight additional class equipment choices.
+- [x] Connect mission gear drops and timed toilet guarding to saved, authoritative rewards; verified saved loot, chosen hours/pay, early-collection denial and cancellation.
+- [x] Verify touch navigation, phone/desktop containment, NPC interactions, mobile mission/battle/reward flow, and all 41 unit tests with a temporary test player.
+
 - [x] Add 300 starting Petals, six illustrated monsters, and an authoritative 30%-win Inn Gold guessing game.
 - [x] Remove green coverings and separate Attributes navigation; paginate shops, inventory, potions, Arena, chat, letters, and rankings without scrolling.
 - [x] Verify starting balance, saved bets and retry safety, saved training, real hunt/battle rewards, active-timer shop pages, and phone/ultrawide containment with a temporary test player.

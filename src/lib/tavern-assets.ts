@@ -1,0 +1,14 @@
+import menu from '@/assets/inn-expansion/menu-ornament.png';
+import quest from '@/assets/inn-expansion/quest-ornament.png';
+import demon from '@/assets/inn-expansion/demon-coinkeeper.png';
+import toilet from '@/assets/inn-expansion/toilet-door.png';
+import gear0 from '@/assets/inn-expansion/tavern-gear-0.webp';
+import gear1 from '@/assets/inn-expansion/tavern-gear-1.webp';
+import gear2 from '@/assets/inn-expansion/tavern-gear-2.webp';
+import gear3 from '@/assets/inn-expansion/tavern-gear-3.webp';
+import gear4 from '@/assets/inn-expansion/tavern-gear-4.webp';
+import gear5 from '@/assets/inn-expansion/tavern-gear-5.webp';
+import gear6 from '@/assets/inn-expansion/tavern-gear-6.webp';
+import gear7 from '@/assets/inn-expansion/tavern-gear-7.webp';
+export const tavernArt={menu,quest,demon,toilet};
+export const tavernGearArt:Record<string,string>={'tavern-0':gear0,'tavern-1':gear1,'tavern-2':gear2,'tavern-3':gear3,'tavern-4':gear4,'tavern-5':gear5,'tavern-6':gear6,'tavern-7':gear7};

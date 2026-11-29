@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Game architecture
+- Keep Inn contracts, toilet guarding and new equipment in client-safe modules; reuse transactional watch settlement and class-filtered catalog drops so presentation cannot alter rewards.
 - Keep all artwork references in a client-safe asset manifest; cropped extracts retain the exact supplied art and can be replaced independently.
 - Use authenticated server functions calling transactional database game actions for every progression mutation; the browser only renders returned state and battle logs.
 - Keep game locations in a single persistent game shell with contextual views so resources and active timers remain visible across locations.

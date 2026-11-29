@@ -1,0 +1,18 @@
+INSERT INTO public.gear_catalog(catalog_id,definition) SELECT 188+ord::integer-1,definition FROM jsonb_array_elements('[{"name":"Hearthreaver Axe","art":"tavern-0","class":"Bloodwarrior","slot":"Main Hand","stat":"str","requiredLevel":1,"shop":"The Armory","tier":0},{"name":"Lantern of Lost Souls","art":"tavern-1","class":"Necromancer","slot":"Main Hand","stat":"mag","requiredLevel":1,"shop":"The Alchemist","tier":0},{"name":"Feverchain Censer","art":"tavern-2","class":"Plague Bringer","slot":"Main Hand","stat":"wis","requiredLevel":1,"shop":"The Alchemist","tier":0},{"name":"Moonsteel Crossbow","art":"tavern-3","class":"Shadow Assassin","slot":"Main Hand","stat":"agi","requiredLevel":1,"shop":"The Armory","tier":0},{"name":"Infernal Host Plate","art":"tavern-4","class":"Bloodwarrior","slot":"Chest","stat":"vit","requiredLevel":5,"shop":"The Armory","tier":1},{"name":"Crown of the Last Rite","art":"tavern-5","class":"Necromancer","slot":"Head","stat":"res","requiredLevel":5,"shop":"The Armory","tier":1},{"name":"Viridian Plague Signet","art":"tavern-6","class":"Plague Bringer","slot":"Ring","stat":"lck","requiredLevel":5,"shop":"The Alchemist","tier":1},{"name":"Ravenflight Mantle","art":"tavern-7","class":"Shadow Assassin","slot":"Cloak","stat":"spd","requiredLevel":5,"shop":"The Alchemist","tier":1}]'::jsonb) WITH ORDINALITY AS x(definition,ord);
+ALTER POLICY gear_catalog_read ON public.gear_catalog USING(catalog_id BETWEEN 0 AND 195);
+CREATE OR REPLACE FUNCTION public.dawn_shop_available(p_catalog integer,p_epoch bigint) RETURNS boolean LANGUAGE sql IMMUTABLE SET search_path=public AS $$ SELECT p_catalog BETWEEN 0 AND 195 AND mod(p_catalog%10+p_epoch,2)=0 $$;
+REVOKE ALL ON FUNCTION public.dawn_shop_available(integer,bigint) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.dawn_shop_available(integer,bigint) TO authenticated;
+DO $patch$ DECLARE f text;old text;replacement text;BEGIN
+f:=pg_get_functiondef('public.dawn_core(text,jsonb)'::regprocedure);
+old:=$old$p:=(p_payload->>'hours')::int; IF p<1 OR p>10 THEN RAISE EXCEPTION 'Choose 1 to 10 hours.'; END IF;$old$;
+replacement:=$new$IF coalesce(p_payload->>'hours','') !~ '^(10|[1-9])$' THEN RAISE EXCEPTION 'Choose 1 to 10 whole hours.'; END IF; p:=(p_payload->>'hours')::int; IF coalesce(p_payload->>'post','watch') NOT IN ('watch','toilet') THEN RAISE EXCEPTION 'Unknown guard post.'; END IF;$new$;
+IF position(old IN f)=0 THEN RAISE EXCEPTION 'Guard validation anchor missing';END IF;f:=replace(f,old,replacement);
+old:=$old$'type','watch','name','The Night Watch','ends'$old$;
+replacement:=$new$'type','watch','name',CASE WHEN p_payload->>'post'='toilet' THEN 'Guarding the Inn toilet' ELSE 'The Night Watch' END,'ends'$new$;
+IF position(old IN f)=0 THEN RAISE EXCEPTION 'Guard name anchor missing';END IF;EXECUTE replace(f,old,replacement);
+f:=pg_get_functiondef('public.dawn_battle()'::regprocedure);
+old:=$old$idx:=tier*40+classidx*10+floor(random()*10)::integer;SELECT definition INTO item FROM public.gear_catalog WHERE catalog_id=idx;$old$;
+replacement:=$new$SELECT catalog_id,definition INTO idx,item FROM public.gear_catalog WHERE definition->>'class'=c.class AND (definition->>'requiredLevel')::integer<=c.level AND (definition->>'tier')::integer=tier ORDER BY random() LIMIT 1; IF item IS NULL THEN RAISE EXCEPTION 'No eligible class equipment'; END IF;$new$;
+IF position(old IN f)=0 THEN RAISE EXCEPTION 'Gear drop selection anchor missing';END IF;EXECUTE replace(f,old,replacement);
+END $patch$;

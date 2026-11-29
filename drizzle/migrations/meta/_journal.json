@@ -127,6 +127,13 @@
       "when": 1795988495467,
       "tag": "0017_preserve_dungeon_gold_pacing",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795989218473,
+      "tag": "0018_inn_guarding_and_expanded_gear_drops",
+      "breakpoints": true
     }
   ]
 }

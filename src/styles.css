@@ -1422,3 +1422,169 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
  .potion-card p,.potion-card small { font-size:9px; }
  .potion-card button { min-height:32px; padding:2px; }
 }
+
+/* Generated tavern ornaments: live text and actions remain independent of artwork. */
+.reference-stage:not(.reference-creating) .reference-sidebar { background:var(--card); border-right:2px solid var(--gold-muted); }
+.reference-stage:not(.reference-creating) .reference-sidebar-art { display:none; }
+.reference-stage:not(.reference-creating) .reference-mobile-logo { display:block; width:100%; height:100%; object-fit:contain; }
+.reference-stage:not(.reference-creating) .reference-logo-hit { top:1%; left:6%; width:88%; height:17%; }
+.reference-stage:not(.reference-creating) .reference-player { top:18%; left:5%; width:90%; height:12%; border:1px solid var(--gold-muted); background:var(--background)!important; }
+.reference-stage:not(.reference-creating) .reference-player-face { left:4%; top:8%; width:28%; height:84%; object-fit:contain; }
+.reference-stage:not(.reference-creating) .reference-player-data { left:35%; right:4%; top:12%; height:76%; }
+.reference-stage:not(.reference-creating) .reference-player-data strong { font-size:14px; }
+.reference-stage:not(.reference-creating) .reference-player-data>div { flex-wrap:wrap; gap:5px 12px; }
+.reference-stage:not(.reference-creating) .reference-nav { top:32%; left:2%; right:2%; bottom:3%; justify-content:space-evenly; gap:2px; }
+.reference-nav-button { position:relative; aspect-ratio:5.2; height:clamp(44px,6.4dvh,74px); min-height:44px; flex-shrink:0; }
+.reference-nav-button>img { object-fit:fill; position:absolute; inset:0; }
+.reference-nav-button>span { position:relative; display:flex; align-items:center; justify-content:flex-start; width:75%; gap:10px; color:var(--gold); font-family:var(--font-heading); font-size:13px; text-align:left; white-space:normal; }
+.reference-nav-button>span svg { width:23px; height:23px; flex-shrink:0; }
+.reference-nav-button.selected>span { color:var(--foreground); }
+.touch-menu-toggle { display:none; }
+.reference-content.inn-live-scene { inset:4% 3% 17%; background:transparent; border:0; padding:0; pointer-events:none; overflow:visible; }
+.reference-content.inn-live-scene>* { pointer-events:auto; }
+.reference-content.inn-live-scene .active-mission { max-width:760px; background:var(--panel-glass); border:1px solid var(--gold-muted); margin-bottom:10px; }
+.inn-contracts,.toilet-dialog { border:18px solid transparent; border-image:url('./assets/inn-expansion/quest-ornament.png') 90 stretch; background:color-mix(in oklab,var(--background) 72%,transparent); color:var(--foreground); box-shadow:var(--ui-shadow); padding:14px; }
+.inn-contracts { width:min(540px,62%); max-height:100%; display:flex; flex-direction:column; gap:12px; }
+.inn-contracts header,.toilet-dialog header { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px; }
+.inn-contracts header>div { display:flex; min-width:0; gap:8px; align-items:center; }
+.inn-contracts h2,.toilet-dialog h2 { font-size:17px; color:var(--gold); margin:0; }
+.inn-contracts header svg { flex-shrink:0; width:20px; }
+.inn-contracts button:not(.gothic-button),.toilet-dialog header button { min-width:44px; min-height:44px; }
+.contract-pager { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; text-align:center; color:var(--gold); font-size:12px; }
+.inn-contract-card { display:grid; grid-template-columns:85px minmax(0,1fr); gap:12px; }
+.inn-contract-enemy { width:85px; height:105px; object-fit:cover; border:1px solid var(--gold-muted); }
+.inn-contract-card h3 { font-family:var(--font-heading); font-size:16px; line-height:1.4; margin:0 0 7px; }
+.inn-contract-card p { font-family:var(--font-story); font-size:17px; line-height:1.3; margin:0 0 8px; }
+.contract-duration { display:flex; gap:6px; align-items:center; color:var(--gold); font-size:12px; }
+.contract-duration svg { width:14px; }
+.inn-contracts .mission-rewards { flex-wrap:wrap; margin:10px 0 0; gap:8px 12px; }
+.inn-contracts .mission-rewards>span:last-child { margin-left:0; display:flex; }
+.contract-drop { display:grid; grid-template-columns:48px minmax(0,1fr); align-items:center; gap:8px; border-top:1px solid var(--border); padding-top:8px; color:var(--gold); font-size:12px; }
+.contract-drop>img { height:48px; width:48px; object-fit:contain; }
+.contract-drop>span>svg { width:14px; height:14px; display:inline-block; margin-right:5px; }
+.contract-drop small { display:block; color:var(--muted-foreground); font-size:11px; margin-top:4px; }
+.inn-contracts>.gothic-button,.toilet-dialog>.gothic-button { min-height:44px; width:100%; white-space:normal; }
+.reference-world:has(.inn-contracts) .npc-dialogue { display:none; }
+.inn-gambler-person { left:6%; bottom:18%; width:30%; height:40%; padding:0; z-index:5; overflow:visible; }
+.inn-gambler-person>img { width:100%; height:100%; object-fit:contain; }
+.inn-gambler-person>span,.inn-toilet-door>span { position:absolute; left:10%; right:10%; bottom:0; display:flex; justify-content:center; align-items:center; gap:6px; color:var(--gold); background:var(--panel-glass); border:1px solid var(--gold-muted); padding:7px; font-size:12px; }
+.inn-toilet-door { position:absolute; left:8%; top:23%; width:12%; height:22%; z-index:4; padding:0; background:transparent!important; overflow:visible; }
+.inn-toilet-door>img { width:100%; height:100%; object-fit:contain; }
+.inn-toilet-door>span { font-size:10px; left:-12%; right:-12%; padding:4px; }
+.inn-toilet-door>span svg { width:13px; }
+.toilet-dialog { position:absolute; z-index:21; left:6%; top:17%; width:min(480px,65%); display:flex; flex-direction:column; gap:18px; }
+.toilet-dialog p { font-family:var(--font-story); font-size:19px; margin:0; }
+.toilet-dialog label { display:flex; align-items:center; gap:8px; font-size:14px; }
+.toilet-dialog label strong { margin-left:auto; color:var(--gold); }
+.toilet-dialog label svg { width:18px; }
+.toilet-dialog input { width:100%; min-height:44px; accent-color:var(--gold); }
+.guard-pay { display:flex; flex-direction:column; align-items:center; gap:8px; }
+.guard-pay>span:last-child { font-size:12px; color:var(--muted-foreground); }
+.reference-world:has(.inn-live-scene) .npc-dialogue { width:31%; right:4%; bottom:27%; }
+.reference-world:has(.inn-live-scene) .npc-speak { min-height:48px; }
+.reference-world:has(.inn-live-scene) .npc-dialogue p { font-size:17px; }
+.gamble-dialog { background:color-mix(in oklab,var(--background) 88%,transparent); border-image:url('./assets/inn-expansion/quest-ornament.png') 90 stretch; gap:12px; }
+@media(max-width:600px) {
+ .reference-stage:not(.reference-creating) .reference-sidebar { height:70px; border-right:0; border-bottom:1px solid var(--gold-muted); z-index:25; }
+ .reference-stage:not(.reference-creating) .reference-logo-hit { top:3px; left:2%; width:22%; height:60px; }
+ .reference-stage:not(.reference-creating) .reference-player { top:5px; left:25%; width:54%; height:58px; border:0; }
+ .reference-stage:not(.reference-creating) .reference-player-face { width:27%; }
+ .reference-stage:not(.reference-creating) .reference-player-data { left:31%; top:8%; height:84%; }
+ .reference-stage:not(.reference-creating) .reference-player-data strong { font-size:11px; }
+ .reference-stage:not(.reference-creating) .reference-player-data>div { gap:5px; flex-wrap:nowrap; }
+ .reference-player-data .currency { font-size:11px; }
+ .touch-menu-toggle { display:flex; position:absolute; top:8px; right:2%; width:58px; height:52px; padding:3px; flex-direction:column; gap:2px; z-index:30; color:var(--gold); }
+ .touch-menu-toggle span { font-size:10px; }
+ .reference-stage:not(.reference-creating) .reference-nav { display:none; position:absolute; top:74px; left:5%; right:5%; bottom:auto; padding:8px; background:var(--popover); border:1px solid var(--gold-muted); box-shadow:var(--ui-shadow); }
+ .reference-stage.touch-menu-open:not(.reference-creating) .reference-nav { display:grid; grid-template-columns:1fr; gap:3px; }
+ .reference-nav-button { height:48px; min-height:48px; aspect-ratio:auto; }
+ .reference-nav-button>span { font-size:13px; width:78%; }
+ .reference-nav-button>span svg { width:22px; height:22px; }
+ .reference-content.inn-live-scene { inset:3% 3% 18%; padding:0; }
+ .reference-content.inn-live-scene .active-mission { width:100%; }
+ .inn-contracts { width:100%; border-width:12px; padding:9px; gap:6px; }
+ .inn-contracts h2 { font-size:14px; }
+ .inn-contract-card { grid-template-columns:64px minmax(0,1fr); gap:8px; }
+ .inn-contract-enemy { width:64px; height:90px; }
+ .inn-contract-card h3 { font-size:13px; margin-bottom:5px; }
+ .inn-contract-card p { font-size:15px; }
+ .inn-contracts .mission-rewards { gap:5px 8px; }
+ .inn-contracts .mission-rewards>span { font-size:10px; }
+ .contract-drop { grid-template-columns:38px minmax(0,1fr); font-size:11px; padding-top:5px; }
+ .contract-drop>img { width:38px; height:38px; }
+ .inn-gambler-person { left:3%; bottom:20%; width:48%; height:36%; }
+ .inn-gambler-person>span { font-size:11px; }
+ .inn-toilet-door { left:5%; top:20%; width:21%; height:21%; }
+ .reference-world:has(.inn-live-scene) .npc-dialogue { width:44%; right:3%; bottom:29%; }
+ .reference-world:has(.inn-live-scene) .npc-dialogue p { font-size:14px; }
+ .reference-world:has(.inn-live-scene) .npc-speak { font-size:11px; min-height:44px; }
+ .toilet-dialog { left:3%; right:3%; top:12%; width:auto; border-width:12px; padding:10px; gap:12px; }
+ .toilet-dialog h2 { font-size:15px; }
+ .toilet-dialog p { font-size:17px; }
+ .toilet-dialog label { font-size:12px; }
+ .gamble-dialog { left:3%; right:3%; top:8%; bottom:17%; border-width:12px; }
+ .gamble-dialog .guess-cups button { min-width:55px; min-height:48px; }
+ .reference-tools button { width:32px; min-height:36px; }
+ .reference-tools { bottom:1%; }
+}
+@media(max-height:640px) and (min-width:601px) {
+ .reference-stage:not(.reference-creating) .reference-nav { top:29%; bottom:1%; }
+ .reference-nav-button { height:35px; min-height:35px; }
+ .reference-nav-button>span { font-size:11px; }
+ .reference-stage:not(.reference-creating) .reference-player { height:10%; }
+ .inn-contracts { gap:4px; padding:6px; border-width:10px; }
+ .inn-contract-card p { font-size:14px; }
+ .inn-contracts h2 { font-size:14px; }
+ .contract-drop { padding-top:4px; }
+}
+/* Keep the distant doorway on the rear wall and touch controls in separate rows. */
+.inn-toilet-door { left:31%; top:35%; width:9%; height:17%; }
+.reference-nav-button>span { width:65%; margin-left:8%; }
+@media(max-width:600px) {
+ .inn-toilet-door { left:32%; top:35%; width:17%; height:16%; }
+ .reference-world:has(.inn-live-scene) .reference-blood { bottom:9%; left:13%; width:74%; }
+ .reference-world:has(.inn-live-scene) .blood-refill { bottom:4.5%; left:25%; width:50%; min-height:32px; }
+ .reference-world:has(.inn-live-scene) .world-chat { bottom:1%; left:2%; max-width:30%; }
+ .reference-world:has(.inn-live-scene) .world-chat.is-open { max-width:94%; width:94%; bottom:8%; }
+ .reference-world:has(.inn-live-scene) .chat-toggle { padding:4px 6px; min-height:36px; font-size:10px; }
+ .reference-world:has(.inn-live-scene) .reference-tools { bottom:1%; }
+ .reference-tools { max-width:66%; gap:2px; }
+ .reference-tools button { width:30px; min-width:0; }
+ .reference-nav-button>span { width:65%; margin-left:8%; }
+}
+@media(max-height:600px) and (max-width:600px) {
+ .reference-stage.touch-menu-open:not(.reference-creating) .reference-nav { grid-template-columns:repeat(2,minmax(0,1fr)); left:2%; right:2%; }
+ .reference-nav-button>span { font-size:10px; gap:4px; }
+ .reference-nav-button>span svg { width:14px; height:14px; }
+}
+@media(max-height:600px) and (min-width:601px) and (max-width:1000px) {
+ .reference-stage:not(.reference-creating) .reference-nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:center; top:32%; gap:5px 2px; }
+ .reference-nav-button { height:43px; min-height:43px; }
+ .reference-nav-button>span { font-size:9px; width:68%; margin-left:5%; gap:3px; }
+ .reference-nav-button>span svg { width:12px; height:12px; }
+ .reference-content.inn-live-scene { bottom:12%; }
+ .inn-contracts { width:min(470px,85%); gap:3px; border-width:8px; padding:5px; }
+ .inn-contracts header button,.inn-contracts .contract-pager button { min-height:30px; height:30px; }
+ .inn-contract-enemy { width:55px; height:65px; }
+ .inn-contract-card { grid-template-columns:55px minmax(0,1fr); gap:6px; }
+ .inn-contract-card h3 { font-size:12px; margin:0 0 3px; }
+ .inn-contract-card p { font-size:13px; margin-bottom:3px; }
+ .inn-contracts .mission-rewards { margin-top:3px; }
+ .contract-drop>img { width:30px; height:30px; }
+ .contract-drop { grid-template-columns:30px minmax(0,1fr); }
+ .inn-contracts>.gothic-button { min-height:32px; }
+ .toilet-dialog { top:8%; gap:7px; padding:8px; border-width:10px; }
+ .toilet-dialog p { font-size:15px; }
+ .toilet-dialog h2 { font-size:14px; }
+ .toilet-dialog input { min-height:28px; }
+ .toilet-dialog>.gothic-button { min-height:34px; }
+}
+.innkeeper-scene-hit { position:absolute; right:7%; top:24%; width:32%; height:40%; padding:0; z-index:2; background:transparent!important; border:0; }
+.reference-world:has(.inn-contracts) .innkeeper-scene-hit { pointer-events:none; }
+@media(max-width:600px) { .innkeeper-scene-hit { right:4%; top:23%; width:42%; height:35%; } }
+@media(max-height:600px) and (min-width:601px) and (max-width:1000px) {
+ .reference-world:has(.inn-live-scene) .reference-blood { bottom:11%; height:7%; }
+ .reference-world:has(.inn-live-scene) .blood-refill { bottom:5%; min-height:22px; font-size:10px; }
+ .reference-world:has(.inn-live-scene) .world-chat { bottom:1%; }
+ .reference-world:has(.inn-live-scene) .reference-tools { bottom:1%; }
+}
