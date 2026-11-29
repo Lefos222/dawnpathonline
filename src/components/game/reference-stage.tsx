@@ -1,5 +1,5 @@
 import { Currency } from './currency';
-import { Droplets } from 'lucide-react';
+import { Droplets,Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { referenceArt, referenceNavigation, art, locationArt } from '@/lib/game-assets';
@@ -9,8 +9,8 @@ import { NpcDialogue } from './npc-dialogue';
 import { uiArt } from '@/lib/crafted-assets';
 import { Volume2, VolumeX } from 'lucide-react';
 
-type Props={ location:string; character:Character|null; characterArt:string; creation:boolean; signedIn:boolean; sound:boolean; children?:ReactNode; creationChildren?:ReactNode; onGo:(name:string)=>void; onCreation:()=>void; onSignIn:()=>void; onSettings:()=>void; onSound:()=>void; onBoard:()=>void; onCloseCreation:()=>void };
-export function ReferenceStage({location,character,characterArt,creation,signedIn,sound,children,creationChildren,onGo,onCreation,onSignIn,onSettings,onSound,onBoard,onCloseCreation}:Props) {
+type Props={ location:string; character:Character|null; characterArt:string; creation:boolean; signedIn:boolean; sound:boolean; children?:ReactNode; creationChildren?:ReactNode; onGo:(name:string)=>void; onCreation:()=>void; onSignIn:()=>void; onSettings:()=>void; onSound:()=>void; onBoard:()=>void; onCloseCreation:()=>void;onRefill:()=>void;busy:boolean };
+export function ReferenceStage({location,character,characterArt,creation,signedIn,sound,children,creationChildren,onGo,onCreation,onSignIn,onSettings,onSound,onBoard,onCloseCreation,onRefill,busy}:Props) {
   return <div className={`reference-stage ${creation?'reference-creating':''}`}>
     <aside className="reference-sidebar" aria-label="Game navigation">
       <img className="reference-sidebar-art" src={creation?referenceArt.creationSidebar:referenceArt.sidebar} alt=""/>
@@ -21,6 +21,7 @@ export function ReferenceStage({location,character,characterArt,creation,signedI
           <div className="reference-player-data"><strong>{character?.name ?? 'WANDERER'}{character&&<span> · LV. {character.level}</span>}</strong><div><Currency amount={character?.gold??'—'}/><Currency kind="petals" amount={character?.bloodstones??'—'}/></div></div>
         </Button>
         <nav className="reference-nav">{referenceNavigation.map(n=><Button key={n.name} variant="ghost" className={`reference-nav-button ${location===n.name?'selected':''}`} aria-label={n.name} title={n.name} onClick={()=>onGo(n.name)}><img src={n.image} alt=""/></Button>)}</nav>
+        <Button variant="outline" className="training-navigation" onClick={()=>onGo('The Sanctum')}><Shield/>Attributes<Plus/></Button>
       </>}
     </aside>
     <main className="reference-world">
@@ -28,7 +29,7 @@ export function ReferenceStage({location,character,characterArt,creation,signedI
       <h1 className="sr-only">{creation?'Choose your name and character':location==='Cathedral'?'Choose your destiny':location}</h1>
       {creation ? creationChildren : <>
         {locationArt[location]&&location!=='The Inn'&&<div className="location-title"><img src={uiArt.title} alt=""/><h2>{location==='The Alchemist'?'Magic Shop':location==='The Armory'?'Weapon Shop':location}</h2></div>}
-        {location==='The Inn'&&<div className="reference-blood" aria-label={`Blood Energy ${character?.blood_energy??100} of 100`}><Droplets/><progress value={character?.blood_energy??100} max={100}/><div className="reference-blood-value">BLOOD {character?.blood_energy??100} / 100</div></div>}
+        {location==='The Inn'&&<><div className="reference-blood" aria-label={`Blood Energy ${character?.blood_energy??100} of 100`}><Droplets/><progress value={character?.blood_energy??100} max={100}/><div className="reference-blood-value">BLOOD {character?.blood_energy??100} / 100</div></div><Button variant="outline" className="blood-refill" aria-label="Refill 50 Blood" title="Two free refills reset daily at midnight UTC" disabled={busy||!character||character.blood_energy>50||character.refill_count>=2} onClick={onRefill}><Plus/><Droplets/>50 Blood <span>{Math.max(0,2-(character?.refill_count??0))}/2</span></Button></>}
         {location!=='Inventory'&&<NpcDialogue location={location} {...(location==='The Inn'?{onSpeak:onBoard}:{})}/>}
         {!signedIn&&location==='Cathedral'&&<Button className="reference-login gothic-button" onClick={onSignIn}>Continue with Google</Button>}
       </>}

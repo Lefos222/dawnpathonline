@@ -64,6 +64,34 @@
       "when": 1795983792166,
       "tag": "0008_class_equipment_balanced_adventure",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795985335506,
+      "tag": "0009_long_term_adventures_potions_and_social",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795985527963,
+      "tag": "0010_adventure_reward_pacing_and_coven_bonus",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795985546715,
+      "tag": "0011_align_mission_completion_rewards",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795985595963,
+      "tag": "0012_fix_coven_registry_read",
+      "breakpoints": true
     }
   ]
 }

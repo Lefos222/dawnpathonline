@@ -1,5 +1,10 @@
 # DAWN PATH
 
+- [x] Rebuild animated two-sided combat, larger training controls and paper-doll inventory; polish seven room backgrounds.
+- [x] Add level-scaled potions, two daily 50-Blood refills and a 100-Gold adventure completion cost with authoritative limits.
+- [x] Connect guild membership/upgrades, private mail and shared rankings; require character selection/creation after sign-in.
+- [x] Verify saved gameplay, security boundaries, animations and mobile/ultrawide containment.
+
 - [x] Clean male portraits and remove baked-in profile/title screenshot layers.
 - [x] Add looping uploaded ambient music with mute and browser-safe playback.
 - [x] Add eight equipment illustrations per class and matching interface ornaments; verify screens and interactions.
@@ -27,5 +32,5 @@
 - [x] Progression delivered: attributes, inventory, equipment shops and mounts.
 
 ## Future systems not delivered in this expansion
-- Consumable potions, coven membership/upgrades/wars, private mail and shared rankings. Arena now supports asynchronous player-versus-player fights; Coven/Mail/Hall screens still show shared chat and personal chronicle.
+- Coven wars remain outside this expansion. Potions, membership/upgrades, private mail, shared rankings and player Arena are now connected.
 - Licensed music and comprehensive long-term economy balancing.

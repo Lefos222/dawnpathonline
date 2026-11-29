@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { validName, xpRequired, attributeCost, instantCost, regenerateEnergy, missionDefinitions, statDefinitions, classPrimaryStats, equipmentSlots, backpackCapacity, gearCatalog, gearPrice, arenaCooldownSeconds, gearBonus, huntRules } from '@/lib/game-rules';
+import { validName, xpRequired, attributeCost, instantCost, regenerateEnergy, missionDefinitions, statDefinitions, classPrimaryStats, equipmentSlots, backpackCapacity, gearCatalog, gearPrice, arenaCooldownSeconds, gearBonus, huntRules,adventureCost,dailyBloodRefills,bloodRefillAmount,refillRemaining,potionPrice,potionBonus } from '@/lib/game-rules';
 describe('DAWN PATH rules', () => {
+  it('charges 100 Gold for adventure completion',()=>expect(adventureCost).toBe(100));
+  it('allows exactly two daily refills',()=>{expect(dailyBloodRefills).toBe(2);expect(refillRemaining(0)).toBe(2);expect(refillRemaining(1)).toBe(1);expect(refillRemaining(2)).toBe(0);});
+  it('restores exactly 50 Blood per refill',()=>expect(bloodRefillAmount).toBe(50));
+  it('scales potion cost and potency with player level',()=>{expect(potionPrice(1)).toBe(40);expect(potionPrice(10)).toBe(400);expect(potionBonus(1)).toBe(3);expect(potionBonus(10)).toBe(20);});
   it('gives every class ten equipment positions',()=>{expect(equipmentSlots).toEqual(['Head','Chest','Gloves','Boots','Main Hand','Off-Hand / Relic','Amulet','Ring','Talisman','Cloak']);expect(new Set(equipmentSlots).size).toBe(10);});
   it('keeps fifteen backpack spaces separately from equipment',()=>{expect(backpackCapacity).toBe(15);expect(backpackCapacity).not.toBe(equipmentSlots.length);});
   it('offers weapons armor rings and relics that fit loadout positions',()=>{for(const item of gearCatalog)expect(equipmentSlots.some(slot=>slot===item.slot)).toBe(true);expect(gearPrice(1,0)).toBe(90);expect(gearPrice(2,5)).toBe(330);});
   it('covers every class with ten slots in each of four level-gated tiers',()=>{expect(gearCatalog).toHaveLength(160);for(const name of Object.keys(classPrimaryStats))for(const tier of [0,1,2,3]){const items=gearCatalog.filter(i=>i.class===name&&i.tier===tier);expect(items).toHaveLength(10);expect(new Set(items.map(i=>i.slot)).size).toBe(10);expect(items[0]?.requiredLevel).toBe([1,5,12,25][tier]);}});
   it('paces equipment prices and bonuses',()=>{expect(gearPrice(1,40)).toBe(787);expect(gearPrice(12,80)).toBe(2700);expect(gearBonus(12,80)).toBe(17);});
-  it('paces eighteen dungeon enemies with level gates and five minute minimum hunts',()=>{expect(huntRules(1,0)).toEqual({requiredLevel:1,seconds:300,energy:5,gold:20,xp:6});expect(huntRules(10,17)).toEqual({requiredLevel:16,seconds:1065,energy:10,gold:880,xp:140});});
+  it('paces eighteen dungeon enemies with level gates and five minute minimum hunts',()=>{expect(huntRules(1,0)).toEqual({requiredLevel:1,seconds:300,energy:5,gold:120,xp:6});expect(huntRules(10,17)).toEqual({requiredLevel:16,seconds:1065,energy:10,gold:980,xp:140});});
   it('paces mission XP at six twelve and eighteen per level',()=>{expect(missionDefinitions.map(m=>m.xp)).toEqual([6,12,18]);});
   it('keeps the player Arena cooldown at ten minutes',()=>{expect(arenaCooldownSeconds).toBe(600);});
   it('offers exactly twelve independently trainable stats to every class',()=>{expect(statDefinitions.length).toBe(12);expect(new Set(statDefinitions.map(s=>s.key)).size).toBe(12);for(const keys of Object.values(classPrimaryStats))for(const k of keys)expect(statDefinitions.some(s=>s.key===k)).toBe(true);});

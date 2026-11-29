@@ -13,6 +13,13 @@ export const classPrimaryStats:Record<string,string[]> = {'Bloodwarrior':['str',
 export const equipmentSlots=['Head','Chest','Gloves','Boots','Main Hand','Off-Hand / Relic','Amulet','Ring','Talisman','Cloak'] as const;
 export const backpackCapacity=15;
 export const arenaCooldownSeconds=600;
+export const adventureCost=100;
+export const dailyBloodRefills=2;
+export const bloodRefillAmount=50;
+export const potionDefinitions=[{stat:'str',name:'Bloodfire Elixir'},{stat:'mag',name:'Soulglass Draught'},{stat:'agi',name:'Nightwind Tonic'},{stat:'vit',name:'Golden Revenant'}] as const;
+export const potionPrice=(level:number)=>Math.max(1,level)*40;
+export const potionBonus=(level:number)=>Math.max(3,level*2);
+export const refillRemaining=(count:number)=>Math.max(0,dailyBloodRefills-count);
 export const legacyGearCatalog=[
  {name:'Bloodforged Blade',art:'blade',slot:'Main Hand',stat:'str'}, {name:'Soulglass Staff',art:'staff',slot:'Main Hand',stat:'mag'},
  {name:'Pestilent Scythe',art:'scythe',slot:'Main Hand',stat:'wis'}, {name:'Nightfang Daggers',art:'daggers',slot:'Main Hand',stat:'agi'},
@@ -36,7 +43,7 @@ export const gearCatalog:CatalogItem[]=Array.from({length:160},(_,index)=>{
 export const gearPrice=(level:number,index:number)=>Math.floor(Math.max(level,gearCatalog[index]?.requiredLevel??1)*(90+(index%10)*15)*(1+(gearCatalog[index]?.tier??0)*0.75));
 export const gearRarity=(index:number)=>['Common','Uncommon','Rare','Epic'][gearCatalog[index]?.tier??0]??'Common';
 export const gearBonus=(level:number,index:number)=>Math.max(level,gearCatalog[index]?.requiredLevel??1)+1+(gearCatalog[index]?.tier??0)*2;
-export const huntRules=(level:number,index:number)=>({requiredLevel:1+Math.floor(index/3)*3,seconds:300+index*45,energy:5+Math.floor(index/3),gold:Math.floor(level*(20+index*4)),xp:level*(6+Math.floor(index/2))});
+export const huntRules=(level:number,index:number)=>({requiredLevel:1+Math.floor(index/3)*3,seconds:300+index*45,energy:5+Math.floor(index/3),gold:100+Math.floor(level*(20+index*4)),xp:level*(6+Math.floor(index/2))});
 export const instantCost = (remainingSeconds: number) => Math.max(0, Math.ceil(remainingSeconds / 300));
 export const regenerateEnergy = (energy: number, elapsedSeconds: number) => Math.min(100, energy + Math.max(0, Math.floor(elapsedSeconds / 300)));
 export const missionDefinitions = [
@@ -52,6 +59,7 @@ export type Character = {
   activity: null | { type: string; name: string; ends: string; id?: number; monster?:number; gold: number; xp?: number };
   completed_missions: number; inventory: GameItem[]; mount: null|{name:string;speed:number;expires:string}; daily_streak:number; daily_date:string|null; shop_sold:number[]; refill_count:number;
   equipment:Record<string,GameItem>; honor:number; arena_ready_at:string|null;
+  potion_inventory:Record<string,number>;potion_buffs:Record<string,{bonus:number;remaining:number}>;
 };
 export type ArenaOpponent={id:string;name:string;race:string;class:string;gender:string;level:number;honor:number;rating:number;challengeable:boolean};
-export type GameResponse = { character: Character | null; serverTime: string; result?: { title?: string; victory?: boolean; gold?: number; xp?: number; log?: BattleTurn[]; maxHp?: number; enemyMaxHp?: number; loot?:GameItem; monster?:number;honor?:number;opponent?:{name:string;class:string;gender:string;race:string} } };
+export type GameResponse = { character: Character | null; serverTime: string; result?: { title?: string; victory?: boolean; fee?:number; gold?: number; xp?: number; log?: BattleTurn[]; maxHp?: number; enemyMaxHp?: number; loot?:GameItem; monster?:number;honor?:number;opponent?:{name:string;class:string;gender:string;race:string} } };

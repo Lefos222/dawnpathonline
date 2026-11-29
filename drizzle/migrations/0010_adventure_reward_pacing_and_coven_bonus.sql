@@ -1,0 +1,12 @@
+ALTER TABLE public.covens DROP CONSTRAINT covens_leader_id_fkey;ALTER TABLE public.covens ADD CONSTRAINT covens_leader_id_fkey FOREIGN KEY(leader_id) REFERENCES public.characters(id) ON DELETE CASCADE;
+ALTER TABLE public.coven_members DROP CONSTRAINT coven_members_character_id_fkey;ALTER TABLE public.coven_members ADD CONSTRAINT coven_members_character_id_fkey FOREIGN KEY(character_id) REFERENCES public.characters(id) ON DELETE CASCADE;
+ALTER TABLE public.coven_members DROP CONSTRAINT coven_members_coven_id_fkey;ALTER TABLE public.coven_members ADD CONSTRAINT coven_members_coven_id_fkey FOREIGN KEY(coven_id) REFERENCES public.covens(id) ON DELETE CASCADE;
+ALTER TABLE public.private_letters DROP CONSTRAINT private_letters_sender_id_fkey;ALTER TABLE public.private_letters ADD CONSTRAINT private_letters_sender_id_fkey FOREIGN KEY(sender_id) REFERENCES public.characters(id) ON DELETE CASCADE;
+ALTER TABLE public.private_letters DROP CONSTRAINT private_letters_recipient_id_fkey;ALTER TABLE public.private_letters ADD CONSTRAINT private_letters_recipient_id_fkey FOREIGN KEY(recipient_id) REFERENCES public.characters(id) ON DELETE CASCADE;
+CREATE FUNCTION public.dawn_reserve_completion_fee() RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$ BEGIN IF NEW.activity->>'type'='mission' AND NEW.gold<100 AND (OLD.activity IS NULL OR NEW.gold<OLD.gold) THEN RAISE EXCEPTION 'Keep 100 Gold for adventure completion.';END IF;RETURN NEW;END $$;
+CREATE TRIGGER dawn_completion_fee_reserve BEFORE UPDATE ON public.characters FOR EACH ROW EXECUTE FUNCTION public.dawn_reserve_completion_fee();
+DO $patch$ DECLARE f text;BEGIN
+f:=pg_get_functiondef('public.dawn_core(text,jsonb)'::regprocedure);f:=replace(f,'goldreward:=floor(c.level*gm*5);','goldreward:=100+floor(c.level*gm*5);');EXECUTE f;
+f:=pg_get_functiondef('public.dawn_expand(text,jsonb)'::regprocedure);f:=replace(f,'''gold'',c.level*(20+idx*4)', '''gold'',100+c.level*(20+idx*4)');EXECUTE f;
+f:=pg_get_functiondef('public.dawn_combat()'::regprocedure);f:=replace(f,'rgold:=CASE WHEN victory THEN (c.activity->>''gold'')::int ELSE 0 END;',$new$rgold:=CASE WHEN victory THEN floor((c.activity->>'gold')::numeric*(1+coalesce((SELECT g.level FROM public.coven_members m JOIN public.covens g ON g.id=m.coven_id WHERE m.character_id=c.id),0)*0.02)) ELSE 0 END;$new$);f:=replace(f,'''gold'',rgold,','''gold'',rgold,''fee'',100,');EXECUTE f;
+END $patch$;

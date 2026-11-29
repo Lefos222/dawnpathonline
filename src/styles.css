@@ -954,3 +954,136 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
 .contract-detail { border:14px solid transparent; border-image:var(--ui-contract) 28 45 stretch; padding:8px; }
 @media(min-width:1700px) { .merchant-layout { grid-template-columns:minmax(220px,.8fr) minmax(200px,1fr); } .merchant-item { width:100%; max-height:180px; } .merchant-stock { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media(max-width:600px) { .location-title { left:12%; right:12%; height:12%; } .location-title h2 { font-size:13px; } .reference-creation-title h2 { font-size:10px; } .reference-player { border-width:5px; } .reference-player-face { width:24%; } .reference-player-data { left:29%; } .merchant-inspector { padding:5px; } .reference-content .gothic-button { border-width:8px; min-height:44px; padding:4px; } .merchant-item>span { font-size:8px; } }
+
+/* The world remains the frame; live controls are laid over the artwork. */
+.selection-content { position:relative; z-index:2; width:min(92%,460px); text-align:center; margin:auto; display:flex; flex-direction:column; align-items:center; gap:12px; }
+.selection-content h1 { font-size:24px; color:var(--gold); }
+.selection-content h2 { font-size:26px; color:var(--gold); margin:0; }
+.selection-content p { margin:0 0 8px; color:var(--muted-foreground); }
+.selection-logo { width:130px; max-height:85px; object-fit:contain; }
+.selection-portrait { position:relative; width:210px; aspect-ratio:1; }
+.selection-portrait>img { width:86%; height:86%; margin:7%; object-fit:contain; }
+.training-navigation { position:absolute; bottom:2%; left:10%; right:10%; width:80%; color:var(--gold); background:var(--panel-glass); min-height:42px; font-family:var(--font-heading); gap:8px; }
+.training-navigation svg { width:17px; }
+.blood-refill { position:absolute; z-index:5; bottom:2%; left:38%; height:36px; background:var(--panel-glass); color:var(--gold); gap:6px; font-size:12px; }
+.blood-refill svg { width:15px; }
+.blood-refill>span { color:var(--blood-bright); margin-left:6px; }
+.adventure-fee { display:flex; justify-content:center; gap:12px; align-items:center; color:var(--muted-foreground); font-size:12px; }
+.stat-training { grid-template-columns:26px minmax(0,1fr) auto; grid-template-rows:auto auto; padding:12px; }
+.stat-training>.attribute-buy { grid-column:1/-1; height:42px; min-height:42px; width:100%; justify-content:center; gap:12px; font-size:13px; color:var(--gold); }
+.stat-training>.attribute-buy>svg { width:18px; height:18px; }
+.stat-training .train-label { font-size:13px; color:var(--gold); }
+.active-potion-bonus { color:var(--success); margin-left:4px; }
+.paper-doll { grid-template-columns:70px minmax(110px,220px) 70px; gap:18px; margin:16px auto; }
+.paper-doll .loadout-slots { grid-template-rows:repeat(5,54px); }
+.paper-doll .loadout-slot { height:54px; width:70px; border-radius:4px; }
+.paper-doll .loadout-portrait { aspect-ratio:.8; }
+.paper-doll .loadout-portrait>img { inset:0; width:100%; height:100%; }
+.paper-doll .loadout-portrait>.portrait-ornament { display:none; }
+.paper-doll .loadout-portrait>span { bottom:2%; }
+.equipment-screen .backpack-cell { aspect-ratio:1.4; }
+.inventory-potions { display:flex; gap:8px; padding-top:12px; }
+.inventory-potions>button { min-height:44px; color:var(--gold); }
+.inventory-potions img { width:30px; height:30px; object-fit:contain; }
+.magic-shop-tabs { background:var(--panel-glass); margin:0; }
+.collection-tabs>button[aria-pressed=true] { color:var(--gold); background:var(--item-well); border-bottom:2px solid var(--gold); }
+.potion-screen,.social-screen { background:var(--panel-glass); padding:20px; color:var(--foreground); }
+.potion-screen h2,.social-screen h2 { color:var(--gold); font-size:21px; }
+.potion-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.potion-card { border:1px solid var(--merchant-line); border-radius:4px; padding:12px; text-align:center; background:var(--item-well); display:flex; flex-direction:column; align-items:center; gap:8px; }
+.potion-card>img { width:90px; height:105px; object-fit:contain; }
+.potion-card h3 { color:var(--gold); font-size:16px; margin:0; }
+.potion-card p,.potion-card small { color:var(--muted-foreground); font-size:11px; margin:0; }
+.potion-card button { width:100%; min-height:40px; white-space:normal; }
+.guild-summary { display:flex; flex-wrap:wrap; align-items:center; gap:14px; border-block:1px solid var(--merchant-line); padding:14px 0; }
+.guild-summary>strong { color:var(--gold); font-size:24px; }
+.guild-summary>span { font-size:12px; color:var(--muted-foreground); }
+.guild-members>div,.guild-list>div { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--merchant-line); }
+.guild-members img { width:40px; height:40px; object-fit:contain; }
+.guild-members span { margin-left:auto; font-size:11px; color:var(--muted-foreground); }
+.guild-create { display:flex; flex-wrap:wrap; gap:10px; margin:16px 0; }
+.social-screen input,.social-screen textarea { background:var(--item-well); border:1px solid var(--gold-muted); padding:10px 12px; border-radius:4px; min-height:42px; min-width:0; color:var(--foreground); }
+.guild-create input { flex:1; }
+.guild-list h3 { font-size:16px; color:var(--gold); margin:0; }
+.guild-list small { color:var(--muted-foreground); }
+.guild-list button { margin-left:auto; }
+.mail-layout { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:16px; }
+.letter-list>button { width:100%; text-align:left; min-height:68px; height:auto; justify-content:start; white-space:normal; border-bottom:1px solid var(--merchant-line); }
+.letter-list span { min-width:0; }
+.letter-list small { display:block; overflow:hidden; text-overflow:ellipsis; font-size:11px; }
+.letter-list .selected { background:var(--item-well); }
+.letter-compose { display:flex; flex-direction:column; gap:10px; }
+.letter-compose textarea { min-height:150px; resize:vertical; }
+.letter-compose small { text-align:right; color:var(--muted-foreground); }
+.letter-detail p { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.6; }
+.letter-detail button { margin-top:16px; }
+.letter-detail h3 { font-size:16px; color:var(--gold); }
+.ranking-columns,.ranking-row { display:grid; grid-template-columns:minmax(0,1fr) 48px 58px 64px; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--merchant-line); font-size:12px; }
+.ranking-columns { color:var(--muted-foreground); font-size:10px; }
+.ranking-row>div { display:flex; align-items:center; gap:10px; min-width:0; }
+.ranking-row img { width:35px; height:35px; object-fit:contain; }
+.ranking-row small { display:block; font-size:9px; color:var(--muted-foreground); }
+.ranking-row.is-player { background:var(--item-well); color:var(--gold); }
+.combat-overlay { position:absolute; z-index:30; inset:6% 5% 6% 6%; background:var(--panel-glass); border:1px solid var(--gold-muted); box-shadow:var(--ornate-shadow); display:flex; flex-direction:column; padding:24px; overflow:auto; }
+.combat-header { display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--merchant-line); padding-bottom:16px; }
+.combat-header>svg { width:32px; color:var(--gold); }
+.combat-header h2 { color:var(--gold); margin:0; font-size:24px; }
+.combat-header span { color:var(--muted-foreground); font-size:12px; }
+.combat-header button { margin-left:auto; }
+.combat-stage { display:grid; grid-template-columns:minmax(0,1fr) minmax(70px,.5fr) minmax(0,1fr); gap:12px; align-items:center; flex:1; min-height:0; padding:20px 0; }
+.combatant { min-width:0; text-align:center; }
+.combatant-name h3 { color:var(--gold); font-size:20px; margin:0 0 4px; overflow-wrap:anywhere; }
+.combatant-name>span { color:var(--muted-foreground); font-size:11px; }
+.combat-portrait { position:relative; aspect-ratio:1; width:100%; max-width:260px; margin:16px auto; }
+.combat-portrait>img { position:absolute; inset:7%; width:86%; height:86%; object-fit:contain; }
+.combat-health { position:relative; height:28px; border:1px solid var(--gold-muted); }
+.combat-health progress { width:100%; height:100%; appearance:none; }
+.combat-health progress::-webkit-progress-bar { background:var(--item-well); }
+.combat-health progress::-webkit-progress-value { background:var(--blood-bright); transition:width .3s; }
+.combat-health span { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:12px; text-shadow:var(--ornate-shadow); }
+.combat-lane { position:relative; align-self:stretch; display:flex; align-items:center; justify-content:center; }
+.combat-crossed { width:44px; height:44px; color:var(--gold-muted); opacity:.5; }
+.combat-projectile { position:absolute; width:90px; height:90px; object-fit:contain; z-index:3; top:45%; }
+.projectile-right { animation:attack-right .65s ease-in both; }
+.projectile-left { animation:attack-left .65s ease-in both; }
+.combat-round { position:absolute; left:-60%; right:-60%; bottom:6%; text-align:center; font-size:12px; color:var(--gold); }
+.damage-float { position:absolute; z-index:4; left:0; right:0; top:35%; text-align:center; font-size:32px; color:var(--blood-bright); text-shadow:var(--ornate-shadow); animation:damage-rise .8s both; }
+.combat-hit .combat-portrait { animation:impact .45s; }
+.combat-footer,.combat-controls { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:16px; border-top:1px solid var(--merchant-line); padding-top:16px; }
+.combat-controls>span { color:var(--muted-foreground); font-size:11px; }
+.combat-footer { flex-direction:column; gap:10px; }
+.combat-loot { display:flex; gap:8px; align-items:center; color:var(--gold); font-size:12px; }
+.combat-loot img { width:40px; height:40px; object-fit:contain; }
+@keyframes attack-right { from { transform:translateX(-150%) scale(.6); opacity:0; } 20% { opacity:1; } to { transform:translateX(150%) scale(1.1); opacity:0; } }
+@keyframes attack-left { from { transform:translateX(150%) rotate(180deg) scale(.6); opacity:0; } 20% { opacity:1; } to { transform:translateX(-150%) rotate(180deg) scale(1.1); opacity:0; } }
+@keyframes damage-rise { from { transform:translateY(15px); opacity:1; } to { transform:translateY(-35px); opacity:0; } }
+@keyframes impact { 0%,100% { transform:translateX(0); } 25% { transform:translateX(-5px); } 60% { transform:translateX(4px); } }
+@media(max-width:700px) {
+ .training-navigation { left:5%; right:5%; width:90%; font-size:10px; gap:3px; min-height:34px; bottom:1%; }
+ .training-navigation svg { width:12px; }
+ .paper-doll { grid-template-columns:52px minmax(70px,150px) 52px; gap:8px; }
+ .paper-doll .loadout-slot { width:52px; }
+ .potion-screen,.social-screen { padding:12px; }
+ .potion-grid { gap:8px; }
+ .potion-card { padding:8px; }
+ .potion-card h3 { font-size:13px; }
+ .potion-card>img { width:65px; height:80px; }
+ .mail-layout { grid-template-columns:1fr; }
+ .ranking-columns,.ranking-row { grid-template-columns:minmax(0,1fr) 32px 38px 45px; gap:4px; font-size:10px; }
+ .ranking-columns { font-size:8px; }
+ .ranking-row img { display:none; }
+ .combat-overlay { inset:3%; padding:12px; }
+ .combat-stage { grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr); gap:6px; }
+ .combatant-name h3 { font-size:13px; }
+ .combatant-name>span { font-size:9px; }
+ .combat-header h2 { font-size:18px; }
+ .combat-projectile { width:50px; height:50px; }
+ .combat-round { bottom:14%; font-size:9px; }
+ .combat-health span { font-size:9px; }
+ .blood-refill { font-size:9px; gap:3px; min-height:30px; left:31%; bottom:1%; }
+}
+@media(prefers-reduced-motion:reduce) { .combat-projectile,.damage-float,.combat-hit .combat-portrait { animation:none; } }
+@media(max-width:700px) { .reference-sidebar:not(:has(.reference-creation-links)) { height:170px; } .reference-nav { bottom:36px; } .training-navigation { position:absolute; bottom:1px; left:5px; right:5px; width:calc(100% - 10px); } }
+.reference-world:has(.combat-overlay)>.reference-content,.reference-world:has(.combat-overlay)>.npc-dialogue,.reference-world:has(.combat-overlay)>.location-title,.reference-world:has(.combat-overlay)>.reference-blood,.reference-world:has(.combat-overlay)>.blood-refill { visibility:hidden; }
+.combat-overlay { background:var(--popover); }
+.potion-grid .potion-card { background:transparent; }

@@ -1,0 +1,18 @@
+import arena from '@/assets/adventure/arena.webp.asset.json';
+import stable from '@/assets/adventure/stable.webp.asset.json';
+import dungeons from '@/assets/adventure/dungeons.webp.asset.json';
+import guild from '@/assets/adventure/guild.webp.asset.json';
+import mail from '@/assets/adventure/mail.webp.asset.json';
+import hall from '@/assets/adventure/hall.webp.asset.json';
+import inventory from '@/assets/adventure/inventory.webp.asset.json';
+import blood from '@/assets/adventure/blood.webp.asset.json';
+import soul from '@/assets/adventure/soul.webp.asset.json';
+import plague from '@/assets/adventure/plague.webp.asset.json';
+import dagger from '@/assets/adventure/dagger.webp.asset.json';
+import strength from '@/assets/adventure/strength.webp.asset.json';
+import magic from '@/assets/adventure/magic.webp.asset.json';
+import agility from '@/assets/adventure/agility.webp.asset.json';
+import vitality from '@/assets/adventure/vitality.webp.asset.json';
+export const adventureRooms:Record<string,string>={'Blood Arena':arena.url,'The Stable':stable.url,'Abyssal Catacombs':dungeons.url,'The Coven':guild.url,'Mail':mail.url,'Hall of Fame':hall.url,'Inventory':inventory.url};
+export const projectileArt:Record<string,string>={Bloodwarrior:blood.url,Necromancer:soul.url,'Plague Bringer':plague.url,'Shadow Assassin':dagger.url};
+export const potionArt:Record<string,string>={str:strength.url,mag:magic.url,agi:agility.url,vit:vitality.url};

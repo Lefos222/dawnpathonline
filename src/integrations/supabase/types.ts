@@ -86,6 +86,8 @@ export type Database = {
           level: number
           mount: Json | null
           name: string
+          potion_buffs: Json
+          potion_inventory: Json
           race: string
           refill_count: number
           refill_date: string | null
@@ -117,6 +119,8 @@ export type Database = {
           level?: number
           mount?: Json | null
           name: string
+          potion_buffs?: Json
+          potion_inventory?: Json
           race: string
           refill_count?: number
           refill_date?: string | null
@@ -148,6 +152,8 @@ export type Database = {
           level?: number
           mount?: Json | null
           name?: string
+          potion_buffs?: Json
+          potion_inventory?: Json
           race?: string
           refill_count?: number
           refill_date?: string | null
@@ -166,6 +172,71 @@ export type Database = {
           },
         ]
       }
+      coven_members: {
+        Row: {
+          character_id: string
+          coven_id: string
+          joined_at: string
+        }
+        Insert: {
+          character_id: string
+          coven_id: string
+          joined_at?: string
+        }
+        Update: {
+          character_id?: string
+          coven_id?: string
+          joined_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coven_members_character_id_fkey"
+            columns: ["character_id"]
+            isOneToOne: true
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coven_members_coven_id_fkey"
+            columns: ["coven_id"]
+            isOneToOne: false
+            referencedRelation: "covens"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      covens: {
+        Row: {
+          created_at: string
+          id: string
+          leader_id: string
+          level: number
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          leader_id: string
+          level?: number
+          name: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          leader_id?: string
+          level?: number
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "covens_leader_id_fkey"
+            columns: ["leader_id"]
+            isOneToOne: false
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       gear_catalog: {
         Row: {
           catalog_id: number
@@ -180,6 +251,48 @@ export type Database = {
           definition?: Json
         }
         Relationships: []
+      }
+      private_letters: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          read_at: string | null
+          recipient_id: string
+          sender_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          recipient_id: string
+          sender_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          recipient_id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "private_letters_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "private_letters_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -280,6 +393,10 @@ export type Database = {
       dawn_chat: { Args: { p_body: string }; Returns: Json }
       dawn_combat: { Args: never; Returns: Json }
       dawn_core: { Args: { p_action: string; p_payload?: Json }; Returns: Json }
+      dawn_effective_attributes: {
+        Args: { p_attributes: Json; p_buffs: Json }
+        Returns: Json
+      }
       dawn_expand: {
         Args: { p_action: string; p_payload?: Json }
         Returns: Json
@@ -287,6 +404,14 @@ export type Database = {
       dawn_game: { Args: { p_action: string; p_payload?: Json }; Returns: Json }
       dawn_loadout: {
         Args: { p_action: string; p_payload: Json }
+        Returns: Json
+      }
+      dawn_potion: {
+        Args: { p_action: string; p_payload: Json }
+        Returns: Json
+      }
+      dawn_social: {
+        Args: { p_action: string; p_payload?: Json }
         Returns: Json
       }
     }

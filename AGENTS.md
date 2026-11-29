@@ -45,3 +45,6 @@ use the editor.
 - Render shops as class-filtered tier collections with one selected item inspector, and dungeons as paged floors; this keeps the room artwork visible without flooding the frame.
 - Use transparent isolated ornament assets for live titles and controls, never scenery rectangles or baked-in portraits; this prevents duplicate characters and mismatched edges.
 - Keep ambient playback in one browser-only audio instance, unlocked by user interaction and shared across room changes; this prevents overlapping tracks and autoplay failures.
+- Render combat from authoritative ordered logs with shared class projectile art; animation speed, pause and skip must never change rewards.
+- Store consumables, finite battle buffs and social mutations under character locks, using participant-only mail reads; this prevents stacked buffs, double spends and private-message leaks.
+- Reserve the completion fee while an adventure is active and keep reward previews aligned with the server, including Coven bonuses; this prevents completion deadlocks and misleading earnings.
