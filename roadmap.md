@@ -1,5 +1,9 @@
 # DAWN PATH
 
+- [x] Replace green inventory attribute frames with charcoal gothic artwork; saved training verified as a temporary test player.
+- [x] Add seven distinct illustrated equipment options per class with authoritative shop support; purchase and reload verified.
+- [x] Generate and verify a new battle interface while retaining projectiles and playback controls; real mission, pause/resume/skip and mobile containment verified.
+
 - [x] Remove shop-tier navigation, restore previous shop scenes, and generate item boxes shared by inventory and both shops without changing purchase rules.
 
 - [x] Generate distinct weapon/magic shop art, shared game interface ornaments, and twelve attribute pictures.

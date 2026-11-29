@@ -1,0 +1,8 @@
+/** Append-only additions: existing catalog IDs must never move. */
+export const equipmentVariety = [
+ {class:'Bloodwarrior',names:['Crimson Sawblade','Executioner’s War Axe','Obsidian Plate','Horned Dreadhelm','Thornsteel Gauntlets','Ruby Oath Ring','Iron March Boots'],slots:['Main Hand','Main Hand','Chest','Head','Gloves','Ring','Boots'],stats:['str','pen','vit','arm','pre','lck','spd']},
+ {class:'Necromancer',names:['Ossuary Staff','Ritual Boneknife','Mourning Vestments','Crown of the Departed','Gravecaller Gloves','Amethyst Soul Ring','Saint’s Bone Reliquary'],slots:['Main Hand','Main Hand','Chest','Head','Gloves','Ring','Off-Hand / Relic'],stats:['mag','lee','vit','res','pre','lck','mag']},
+ {class:'Plague Bringer',names:['Rotfang Sickle','Pestilence Censer','Blightwarden Coat','Raven Physician Mask','Alchemist’s Grasp','Amber Beetle Ring','Plagueheart Vessel'],slots:['Main Hand','Main Hand','Chest','Head','Gloves','Ring','Off-Hand / Relic'],stats:['wis','mag','vit','res','pre','lck','wis']},
+ {class:'Shadow Assassin',names:['Widow’s Twin Blades','Silent Recurve','Nightstalker Leathers','Ravenveil Hood','Onyx Claw Gloves','Serpent’s Promise','Wingstep Boots'],slots:['Main Hand','Main Hand','Chest','Head','Gloves','Ring','Boots'],stats:['agi','pen','vit','arm','pre','lck','spd']},
+] as const;
+export const additionalGear=equipmentVariety.flatMap((group,classIndex)=>group.names.map((name,piece)=>({name,art:`variety-${classIndex}-${piece}`,slot:group.slots[piece]??'Main Hand',stat:group.stats[piece]??'vit',class:group.class,requiredLevel:[1,5,5,5,1,12,5][piece]??1,shop:piece===5||piece===6&&(classIndex===1||classIndex===2)||piece<2&&(classIndex===1||classIndex===2)?'The Alchemist':'The Armory',tier:piece===5?2:piece===0||piece===4?0:1})));

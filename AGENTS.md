@@ -52,3 +52,5 @@ use the editor.
 - Derive shop shipments from server-time epochs and validate stock plus purchase epochs under the existing character lock; client clocks cannot bypass rotations or buy expired selections.
 - Use the generated UI manifest for shared ornament art and per-stat pictures, preserving legacy artwork exports; reusable frames keep live controls adaptive without baked-in text.
 - Present shop stock as one class-filtered collection without tier navigation; preserve catalog level gates and server purchase checks independently of presentation.
+- Append equipment varieties without changing existing catalog IDs, and synchronize definitions plus rotation bounds with the authoritative catalog; saved items and purchases must remain stable.
+- Apply generated battle and training ornaments as nine-slice frames around live controls, preserving room artwork and authoritative combat playback.

@@ -1203,3 +1203,35 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
  .equipment-shop .collection-tabs { margin-bottom:10px; }
  .equipment-shop .section-header { margin-bottom:8px; }
 }
+
+/* Generated charcoal-and-ruby frames: no scenery replacements. */
+:root { --ui-duel:url("/src/assets/battle-refresh/duel-frame.png"); }
+.dawn-app .inventory-attributes .stat-training,
+.dawn-app .inventory-attributes .collection-tabs>button,
+.dawn-app .inventory-attributes .attribute-buy {
+ border-image:var(--ui-duel) 110 140 fill stretch;
+ background:none;
+ color:var(--gold);
+}
+.inventory-attributes .stat-training { border-width:7px; min-height:58px; }
+.inventory-attributes .stat-training>div>span { font-size:12px; }
+.inventory-attributes .stat-training small { font-size:9px; }
+.inventory-attributes .attribute-art { width:32px; height:32px; }
+.inventory-attributes .stat-training { grid-template-columns:32px minmax(0,1fr) auto 36px; }
+.illustrated-duel { border:18px solid transparent; border-image:var(--ui-duel) 110 140 fill stretch; background:none; box-shadow:none; padding:22px; }
+.dawn-app .illustrated-duel .combat-header { border:0; border-bottom:1px solid var(--merchant-line); padding:0 0 14px; }
+.illustrated-duel .combat-portrait { border:12px solid transparent; border-image:var(--ui-duel) 110 140 fill stretch; background:none; box-shadow:none; }
+.illustrated-duel .portrait-ornament { display:none; }
+.illustrated-duel .combatant-name h3 { font-size:20px; margin-bottom:4px; overflow-wrap:anywhere; }
+.illustrated-duel .combatant-name>span { color:var(--muted-foreground); }
+.illustrated-duel .combat-health { margin-top:14px; height:26px; border:1px solid var(--gold-muted); }
+.dawn-app .illustrated-duel .combat-controls>button { min-height:44px; min-width:44px; border-image:var(--ui-duel) 110 140 fill stretch; }
+.illustrated-duel .combat-crossed { width:56px; height:56px; }
+@media(max-width:700px) {
+ .illustrated-duel { inset:3% 2%; border-width:10px; padding:10px; }
+ .illustrated-duel .combat-portrait { border-width:7px; }
+ .illustrated-duel .combatant-name h3 { font-size:14px; }
+ .illustrated-duel .combatant-name>span { font-size:10px; }
+ .illustrated-duel .combat-controls { gap:8px; }
+ .inventory-attributes .stat-training>div>span { font-size:11px; }
+}
