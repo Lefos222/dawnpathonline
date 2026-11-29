@@ -10,6 +10,32 @@ import warrior from '@/assets/warrior.webp.asset.json';
 import necromancer from '@/assets/necromancer.webp.asset.json';
 import plague from '@/assets/plague.webp.asset.json';
 import assassin from '@/assets/assassin.webp.asset.json';
+import hubFrame from '@/assets/reference-hub-frame.webp.asset.json';
+import innFrame from '@/assets/reference-inn-frame.webp.asset.json';
+import sidebarFrame from '@/assets/reference-stone-sidebar-clean.webp.asset.json';
+import creationSidebar from '@/assets/reference-stone-sidebar.webp.asset.json';
+import playerFrame from '@/assets/reference-player-live.webp.asset.json';
+import titleFrame from '@/assets/reference-title-clean.webp.asset.json';
+import nameFrame from '@/assets/reference-name-frame.webp.asset.json';
+import saveFrame from '@/assets/reference-save-frame.webp.asset.json';
+import bloodFrame from '@/assets/reference-blood-frame.webp.asset.json';
+import portraitFrame from '@/assets/reference-portrait-frame.webp.asset.json';
+import navInn from '@/assets/reference-nav-inn.webp.asset.json';
+import navArena from '@/assets/reference-nav-arena.webp.asset.json';
+import navArmory from '@/assets/reference-nav-armory.webp.asset.json';
+import navAlchemist from '@/assets/reference-nav-alchemist.webp.asset.json';
+import navStable from '@/assets/reference-nav-stable.webp.asset.json';
+import navDungeons from '@/assets/reference-nav-dungeons.webp.asset.json';
+import navCoven from '@/assets/reference-nav-coven.webp.asset.json';
+import navMail from '@/assets/reference-nav-mail.webp.asset.json';
+import navRanking from '@/assets/reference-nav-ranking.webp.asset.json';
+
+export const referenceArt = { hub:hubFrame.url, inn:innFrame.url, sidebar:sidebarFrame.url, creationSidebar:creationSidebar.url, player:playerFrame.url, title:titleFrame.url, name:nameFrame.url, save:saveFrame.url, blood:bloodFrame.url, portrait:portraitFrame.url };
+export const referenceNavigation = [
+  {name:'The Inn',image:navInn.url}, {name:'Blood Arena',image:navArena.url}, {name:'The Armory',image:navArmory.url},
+  {name:'The Alchemist',image:navAlchemist.url}, {name:'The Stable',image:navStable.url}, {name:'Abyssal Catacombs',image:navDungeons.url},
+  {name:'The Coven',image:navCoven.url}, {name:'Mail',image:navMail.url}, {name:'Hall of Fame',image:navRanking.url},
+];
 
 export const art = { cathedral: cathedral.url, inn: inn.url, logo: logo.url, portrait: portrait.url };
 export const races = [

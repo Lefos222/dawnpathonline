@@ -33,3 +33,4 @@ use the editor.
 - Keep all artwork references in a client-safe asset manifest; cropped extracts retain the exact supplied art and can be replaced independently.
 - Use authenticated server functions calling transactional database game actions for every progression mutation; the browser only renders returned state and battle logs.
 - Keep game locations in a single persistent game shell with contextual views so resources and active timers remain visible across locations.
+- Render reference scenes with aspect-ratio-locked frames and aligned live controls; keep gameplay state outside the presentation frame so restyling cannot change progression.

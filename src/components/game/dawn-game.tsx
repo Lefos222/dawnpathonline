@@ -5,7 +5,8 @@ import type { User } from '@supabase/supabase-js';
 import { Castle, Swords, Wine, Shield, FlaskConical, Skull, Rabbit, Users, Trophy, Backpack, Settings, ChevronRight, ChevronDown, Coins, Gem, Flame, Clock, Sparkles, Crosshair, Moon, Menu, X, Volume2, VolumeX, LogOut, Plus, Dices, Check, ArrowLeft, ScrollText, Eye, LoaderCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { art, races, classes } from '@/lib/game-assets';
+import { art, races, classes, referenceArt } from '@/lib/game-assets';
+import { ReferenceStage } from './reference-stage';
 import { gameAction } from '@/lib/game.functions';
 import { attributeCost, instantCost, missionDefinitions, validName, xpRequired, type Character, type GameResponse } from '@/lib/game-rules';
 import { supabase } from '@/integrations/supabase/client';
@@ -31,7 +32,7 @@ function GoogleMark() { return <svg aria-hidden="true" viewBox="0 0 24 24" class
 
 export function DawnGame() {
   const [user, setUser] = useState<User | null>(null);
-  const [location, setLocation] = useState('The Inn');
+  const [location, setLocation] = useState('Cathedral');
   const [menu, setMenu] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [creationOpen, setCreationOpen] = useState(false);
@@ -39,7 +40,7 @@ export function DawnGame() {
   const [sound, setSound] = useState(true);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [board, setBoard] = useState(true);
+  const [board, setBoard] = useState(false);
   const [now, setNow] = useState(0);
   const [offset, setOffset] = useState(0);
   const [result, setResult] = useState<GameResponse['result']>();
@@ -100,36 +101,10 @@ export function DawnGame() {
   const time = `${Math.floor(remaining/3600) ? `${Math.floor(remaining/3600)}:` : ''}${String(Math.floor(remaining/60)%60).padStart(2,'0')}:${String(remaining%60).padStart(2,'0')}`;
 
   return <div className="dawn-app">
-    {menu && <div className="mobile-scrim" onClick={() => setMenu(false)} />}
-    <aside className={`game-sidebar ${menu ? 'is-open' : ''}`}>
-      <Button variant="ghost" className="brand" onClick={() => go('Cathedral')} aria-label="DAWN PATH Cathedral"><img src={art.logo} alt="DAWN PATH" /></Button>
-      <div className="world-tag"><span className="live-dot"/> THE ETERNAL NIGHT <span>WORLD I</span></div>
-      <div className="sidebar-player">
-        <img src={characterArt} alt={character?.class ?? 'Shadow Assassin'} />
-        <div><h3>{character?.name ?? 'Wanderer'}</h3><p>{character ? `${character.race} · ${character.class}` : 'Your destiny awaits'}</p><span className="level-label">{character ? `LEVEL ${character.level}` : 'NOT YET AWAKENED'}</span></div>
-      </div>
-      <div className="nav-label">THE REALM</div>
-      <nav aria-label="Game locations">{locations.map(({ name,icon: Icon },i) => <Button key={name} variant="ghost" className={`realm-link ${location === name ? 'active' : ''}`} onClick={() => go(name)}><Icon /><span>{name}</span>{location === name ? <ChevronRight className="nav-arrow"/> : i===8 ? <span className="nav-badge">10</span> : null}</Button>)}</nav>
-      <div className="sidebar-bottom"><Button variant="ghost" className="realm-link" onClick={() => go('Inventory')}><Backpack/><span>Inventory</span><span className="nav-badge">{character?.inventory?.length ?? 0} / 15</span></Button><Button variant="ghost" className="realm-link" onClick={() => setSettingsOpen(true)}><Settings/><span>Settings</span></Button></div>
-      <div className="sidebar-footer"><Moon size={13}/><span>The dawn will not save you.</span></div>
-    </aside>
-    <main className="game-main">
-      <header className="resource-header">
-        <div className="breadcrumb"><Button variant="ghost" size="icon" className="mobile-menu" onClick={() => setMenu(true)} aria-label="Open navigation"><Menu/></Button><Castle size={15}/><span>The Realm</span><ChevronRight size={13}/><strong>{location}</strong></div>
-        <div className="resources"><div className="currency"><Coins/><span>{character ? character.gold.toLocaleString() : '—'}</span><small>GOLD</small></div><div className="currency bloodstone"><Gem/><span>{character ? character.bloodstones : '—'}</span><small>BLOODSTONES</small></div><Button variant="ghost" size="icon" title={sound ? 'Mute audio' : 'Enable audio'} aria-label={sound ? 'Mute audio' : 'Enable audio'} onClick={() => setSound(!sound)}>{sound ? <Volume2/> : <VolumeX/>}</Button>{!user && <Button className="enter-button" onClick={() => setAuthOpen(true)}>Enter the realm <ChevronRight/></Button>}</div>
-      </header>
-      <div className="energy-strip"><div className="energy-title"><Flame size={15}/><span>BLOOD ENERGY</span></div><div className="energy-track"><progress value={character?.blood_energy ?? 100} max="100"/><span>{character?.blood_energy ?? 100} / 100</span></div><span className="energy-regen"><Clock size={12}/> +1 every 5 min</span>{character&&<Button variant="ghost" size="icon" className="energy-refill" title={`Restore 50 energy · 5 Bloodstones · ${3-(character.refill_count ?? 0)} refills left today`} aria-label="Refill Blood Energy" disabled={busy||character.blood_energy===100} onClick={()=>act('refill')}><Plus/></Button>}</div>
-      <section className={`location-scene ${location === 'The Inn' ? 'inn-scene' : 'cathedral-scene'}`}>
-        <img className="scene-art" src={location === 'The Inn' ? art.inn : art.cathedral} alt={location === 'The Inn' ? 'The vampire Inn Owner welcomes travelers in a candlelit gothic tavern' : 'The gothic cathedral and its moonlit graveyard'} />
-        <div className="scene-shade"/>
-        <div className="scene-heading"><div className="heading-ornament">◆ <span>DAWN PATH</span> ◆</div><h1>{location}</h1><p>{current?.subtitle ?? 'Treasures carried through the night'}</p><div className="heading-rule"><span/>✦<span/></div></div>
-        <div className="scene-status"><span className="live-dot"/> {location === 'The Inn' ? 'SAFE HAVEN' : 'ETERNAL NIGHT'} <Moon size={13}/></div>
-        {location === 'The Inn' && <>
-          <div className="inn-owner-label"><span>THE INNKEEPER</span><strong>Vlad the Unquenched</strong></div>
-          <div className="inn-dialogue"><div className="dialogue-emblem"><Wine size={26}/></div><div><h2>“Ah, a new face in the night...”</h2><p>Warm yourself by the fire, traveler. There’s coin to be earned...<br className="desktop-break"/> if you’re not afraid of what waits beyond these walls.</p></div><Button className="gothic-button" onClick={() => setBoard(!board)}><ScrollText/>{board ? 'Speak to the Innkeeper' : 'Show me available missions'}<ChevronDown/></Button></div>
-        </>}
-        {location === 'Cathedral' && <div className="hub-actions"><Button className="gothic-button" onClick={() => go('The Inn')}><Wine/> Enter the Inn <ChevronRight/></Button><Button className="gothic-button secondary-gothic" onClick={() => character ? go('The Sanctum') : user ? setCreationOpen(true) : setAuthOpen(true)}><Shield/>{character ? 'Visit the Sanctum' : 'Choose your destiny'}<ChevronRight/></Button></div>}
-      </section>
+    <ReferenceStage location={location} character={character} characterArt={characterArt} creation={creationOpen} signedIn={!!user} sound={sound} onGo={name=>{setCreationOpen(false);go(name);}} onCreation={()=>{setCreationOpen(true);setLocation('Cathedral');}} onSignIn={()=>setAuthOpen(true)} onSettings={()=>setSettingsOpen(true)} onSound={()=>setSound(!sound)} onBoard={()=>{setBoard(!board);}} onCloseCreation={()=>setCreationOpen(false)}>
+      <CharacterCreation busy={busy} error={error} onCreate={payload=>act('create',payload)}/>
+    </ReferenceStage>
+    <main className="reference-content">
       {error && <div role="alert" className="game-error">{error}<Button variant="ghost" size="icon" aria-label="Dismiss error" onClick={() => setError('')}><X/></Button></div>}
       {state.error && <div className="game-error" role="alert">Your character could not be loaded.<Button variant="ghost" onClick={() => state.refetch()}>Try again</Button></div>}
       {character?.activity && <section className="active-mission"><div className="active-icon"><Clock/></div><div><span className="eyebrow">{remaining ? 'ACTIVITY IN PROGRESS' : 'ACTIVITY COMPLETE'}</span><h2>{character.activity.name}</h2></div><strong className="countdown">{time}</strong>{remaining ? character.activity.type==='mission' ? <Button className="gothic-button" disabled={busy} onClick={() => act('instant')}>Finish now <Gem size={14}/>{instantCost(remaining)}</Button> : <Button variant="outline" disabled={busy} onClick={() => act('cancel')}>Abandon shift</Button> : <Button className="gothic-button" disabled={busy} onClick={() => act(character.activity?.type==='mission' ? 'battle' : 'complete')}>{character.activity.type==='mission' ? 'Enter battle' : 'Collect Gold'}<Swords/></Button>}</section>}
@@ -137,19 +112,32 @@ export function DawnGame() {
       {location === 'The Sanctum' && <section className="content-section"><div className="section-header"><div><Shield/><h2>{character?.name ?? 'Your Character'}</h2></div><span>{character?.attribute_points ?? 0} attribute points</span></div>{character ? <div className="sanctum-layout"><div className="character-portrait"><img src={characterArt} alt={character.class}/><h2>{character.name}</h2><p>{character.race} · {character.class}</p><span>LEVEL {character.level}</span><progress max={xpRequired(character.level)} value={character.xp}/><small>{character.xp} / {xpRequired(character.level)} XP</small></div><div className="attributes">{['str','agi','mag','vit','lck'].map((k,i)=><div className="attribute-row" key={k}><div><span>{['Strength','Agility','Magic','Vitality','Luck'][i]}</span><small>{['Physical attack & defense','Finesse damage & evasion','Spell damage & resistance','Maximum health','Critical strike chance'][i]}</small></div><strong>{character.attributes[k]}</strong><Button className="attribute-buy" disabled={busy} onClick={()=>act('attribute',{attribute:k})}><Plus/><Coins/>{attributeCost(character.bought[k] ?? 0)}</Button></div>)}</div></div> : <div className="empty-state"><Shield/><h2>A destiny not yet written</h2><Button className="gothic-button" onClick={()=>user ? setCreationOpen(true) : setAuthOpen(true)}>Create your character<ChevronRight/></Button></div>}</section>}
       {location === 'Night Watch' && <section className="content-section"><div className="section-header"><div><Eye/><h2>Stand watch over the realm</h2></div></div><div className="watch-panel"><Moon size={42}/><h2>Until the morning bells</h2><p>The cathedral needs eyes on the walls. Return at the end of your shift to collect your pay.</p><label htmlFor="watch-hours">Shift duration <strong>{hours} {hours===1?'hour':'hours'}</strong></label><input id="watch-hours" type="range" min="1" max="10" value={hours} onChange={e=>setHours(Number(e.target.value))}/><div className="watch-reward"><Coins/>{(character?.level ?? 1)*35*hours}<span>Gold</span></div><Button className="gothic-button" disabled={busy || !!character?.activity} onClick={()=>act('watch',{hours})}><Eye/>Begin shift</Button></div></section>}
       {['Inventory','The Armory','The Stable'].includes(location)&&<ProgressionPanel location={location} character={character} busy={busy} act={act}/>}
-      {location==='Cathedral'&&<DailyReward character={character} busy={busy} onClaim={()=>act('daily')}/>}
+
       {!['The Inn','Cathedral','The Sanctum','Night Watch','Inventory','The Armory','The Stable'].includes(location) && <section className="content-section"><div className="empty-state"><Skull/><h2>The gates are sealed</h2><p>{location} is not open yet.</p><Button className="gothic-button" onClick={()=>go('The Inn')}><ArrowLeft/>Return to the Inn</Button></div></section>}
-      <footer className="game-footer"><span>DAWN PATH <span>·</span> THE ETERNAL NIGHT</span><span><Shield size={12}/> One world. Countless destinies.</span><span>v0.1 · Foundation</span></footer>
+      
     </main>
     <Dialog open={authOpen} onOpenChange={setAuthOpen}><DialogContent className="game-modal auth-modal"><DialogTitle>Answer the night’s call</DialogTitle><DialogDescription>Your bloodline. Your character. Your destiny.</DialogDescription><img src={art.logo} alt="DAWN PATH"/><p className="modal-copy">The cathedral gates await. Enter the eternal night with your Google account.</p><Button className="google-button" disabled={busy} onClick={signIn}>{busy ? <LoaderCircle className="animate-spin"/> : <GoogleMark/>}Continue with Google</Button>{error && <p role="alert" className="text-destructive">{error}</p>}<span className="auth-footnote"><Shield size={13}/> One account. One character. One shared world.</span></DialogContent></Dialog>
-    <Dialog open={creationOpen} onOpenChange={setCreationOpen}><DialogContent className="game-modal creation-modal"><DialogTitle>Choose your destiny</DialogTitle><DialogDescription>The night remembers the name you choose.</DialogDescription><CharacterCreation busy={busy} error={error} onCreate={payload=>act('create',payload)}/></DialogContent></Dialog>
+
     <Dialog open={!!result} onOpenChange={open=>{if(!open) setResult(undefined);}}><DialogContent className="game-modal battle-modal"><DialogTitle>{battleFinished ? result?.title : 'Blood meets steel'}</DialogTitle><DialogDescription>{battleFinished ? 'The night has passed judgment.' : `Round ${turn?.round ?? 1} · ${turn?.ability ?? 'The battle begins'}`}</DialogDescription>{turns.length>0 && <><div className="battle-fighters"><div><img src={characterArt} alt="Your character"/><span>{character?.name}</span><progress max={result?.maxHp ?? 100} value={turn?.playerHp ?? result?.maxHp ?? 100}/></div><Swords/><div><img src={races[0].image} alt="Mission enemy"/><span>Enemy</span><progress max={result?.enemyMaxHp ?? 100} value={turn?.enemyHp ?? result?.enemyMaxHp ?? 100}/></div></div><div className="battle-action">{turn ? <><strong>{turn.damage===0 ? 'DODGE' : `−${turn.damage}`}</strong><span>{turn.actor==='player' ? character?.name : 'Enemy'} · {turn.ability}</span></> : <span>Drawing blades...</span>}</div></>}{battleFinished ? <><div className="result-rewards"><span><Coins/>{result?.gold ?? 0} Gold</span><span><Sparkles/>{result?.xp ?? 0} XP</span></div><Button className="gothic-button" onClick={()=>setResult(undefined)}>Return to the Inn<ChevronRight/></Button></> : <Button variant="outline" onClick={()=>setBattleStep(turns.length)}>Skip battle<ChevronRight/></Button>}</DialogContent></Dialog>
     <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}><DialogContent className="game-modal"><DialogTitle>Settings</DialogTitle><DialogDescription>The sounds of the eternal night.</DialogDescription><label className="setting-toggle"><span>Audio enabled</span><input type="checkbox" checked={sound} onChange={e=>setSound(e.target.checked)}/></label><p>{user ? 'Signed in with Google' : 'Not signed in'}</p>{user && <Button variant="outline" onClick={async()=>{await supabase.auth.signOut();setSettingsOpen(false);}}><LogOut/>Sign out</Button>}</DialogContent></Dialog>
   </div>;
 }
 
 function CharacterCreation({busy,error,onCreate}:{busy:boolean;error:string;onCreate:(payload:Record<string,string>)=>void}) {
-  const [race,setRace]=useState('Vampire'); const [chosenClass,setClass]=useState('Shadow Assassin'); const [gender,setGender]=useState('Female'); const [name,setName]=useState('');
-  const selected=classes.find(c=>c.name===chosenClass) ?? classes[3];
-  return <form onSubmit={e=>{e.preventDefault(); if(validName(name)) onCreate({name,race,class:chosenClass,gender});}}><div className="creation-layout"><div><h3 className="choice-label">BLOODLINE</h3><div className="choice-grid">{races.map(r=><Button key={r.name} variant="ghost" type="button" className={`character-choice ${race===r.name?'selected':''}`} onClick={()=>setRace(r.name)}><img src={r.image} alt=""/><span>{r.name}</span>{race===r.name&&<Check className="choice-check"/>}</Button>)}</div><p className="racial-passive">{races.find(r=>r.name===race)?.passive}</p><h3 className="choice-label">CLASS</h3><div className="choice-grid">{classes.map(c=><Button key={c.name} variant="ghost" type="button" className={`character-choice ${chosenClass===c.name?'selected':''}`} onClick={()=>setClass(c.name)}><img src={c.image} alt=""/><span>{c.name}</span>{chosenClass===c.name&&<Check className="choice-check"/>}</Button>)}</div><h3 className="class-name">{selected.name}</h3><p className="class-description">{selected.description}</p><small>{selected.passive}</small><div className="class-ability"><Swords/><span>{selected.ability}</span></div></div><div className="creation-preview"><img src={selected.image} alt={selected.name}/><div className="gender-select">{['Female','Male'].map(g=><Button type="button" variant="outline" key={g} className={gender===g?'selected':''} onClick={()=>setGender(g)}>{g==='Female'?'♀':'♂'}<span>{g}</span></Button>)}</div><label htmlFor="character-name">YOUR NAME</label><div className="name-input"><input id="character-name" value={name} onChange={e=>setName(e.target.value)} minLength={3} maxLength={16} pattern="[A-Za-z0-9]{3,16}" required autoComplete="off" placeholder="Name your legend"/><Button variant="ghost" size="icon" type="button" aria-label="Generate character name" onClick={()=>setName(['Nyx','Vesper','Morrigan','Ashborn'][Math.floor(Math.random()*4)] ?? 'Nyx')}><Dices/></Button></div></div></div>{error&&<p className="text-destructive" role="alert">{error}</p>}<Button className="gothic-button create-submit" type="submit" disabled={busy || !validName(name)}>{busy?<LoaderCircle className="animate-spin"/>:<Flame/>}Save & enter<ChevronRight/></Button></form>;
+  const [race,setRace]=useState('Human'); const [chosenClass,setClass]=useState('Plague Bringer'); const [gender,setGender]=useState('Female'); const [name,setName]=useState('');
+  const selected=classes.find(c=>c.name===chosenClass) ?? classes[2];
+  const orderedRaces=[races[0],races[1],races[3],races[2]];
+  const orderedClasses=[classes[2],classes[0],classes[1],classes[3]];
+  const preview=chosenClass==='Shadow Assassin'&&gender==='Male'?selected.image:chosenClass==='Shadow Assassin'||chosenClass==='Plague Bringer'?art.portrait:selected.image;
+  return <form className="reference-character-form" onSubmit={e=>{e.preventDefault();if(validName(name))onCreate({name,race,class:chosenClass,gender});}}>
+    <div className="reference-creation-title"><img src={referenceArt.title} alt=""/><h2>CHOOSE YOUR NAME AND CHARACTER!</h2></div>
+    <div className="reference-selections">
+      <h3>RACE</h3><div className="reference-choice-grid">{orderedRaces.map(r=><Button key={r.name} variant="ghost" type="button" className={`reference-choice ${race===r.name?'selected':''}`} onClick={()=>setRace(r.name)} aria-pressed={race===r.name}><img src={r.image} alt=""/><span>{r.name}</span></Button>)}</div>
+      <h3>CLASS</h3><div className="reference-choice-grid">{orderedClasses.map(c=><Button key={c.name} variant="ghost" type="button" className={`reference-choice ${chosenClass===c.name?'selected':''}`} onClick={()=>setClass(c.name)} aria-pressed={chosenClass===c.name}><img src={c.image} alt=""/><span>{c.name}</span></Button>)}</div>
+      <div className="reference-class-copy"><strong>{selected.name.toUpperCase()}:</strong><p>{selected.description.toUpperCase()}</p></div>
+    </div>
+    <div className="reference-character-preview"><h3>YOUR CHARACTER</h3><div className="reference-portrait"><img className="reference-portrait-frame" src={referenceArt.portrait} alt=""/><img className="reference-portrait-face" src={preview} alt={`${gender} ${race} ${chosenClass}`}/><div className="reference-gender">{['Female','Male'].map(g=><Button key={g} variant="ghost" type="button" className={gender===g?'selected':''} aria-label={g} aria-pressed={gender===g} onClick={()=>setGender(g)}>{g==='Female'?'♀':'♂'}</Button>)}</div></div><label htmlFor="character-name">YOUR NAME</label><div className="reference-name"><img src={referenceArt.name} alt=""/><input id="character-name" aria-label="YOUR NAME" value={name} onChange={e=>setName(e.target.value)} minLength={3} maxLength={16} pattern="[A-Za-z0-9]{3,16}" required autoComplete="off"/><Button variant="ghost" type="button" aria-label="Generate character name" onClick={()=>setName(['Nyx','Vesper','Morrigan','Ashborn'][Math.floor(Math.random()*4)]??'Nyx')}><Dices/></Button></div></div>
+    {error&&<p className="reference-creation-error" role="alert">{error}</p>}
+    <Button variant="ghost" className="reference-save" type="submit" aria-label="Save & enter" disabled={busy||!validName(name)}><img src={referenceArt.save} alt="Save & enter"/></Button>
+  </form>;
 }
