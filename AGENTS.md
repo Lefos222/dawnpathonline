@@ -34,3 +34,5 @@ use the editor.
 - Use authenticated server functions calling transactional database game actions for every progression mutation; the browser only renders returned state and battle logs.
 - Keep game locations in a single persistent game shell with contextual views so resources and active timers remain visible across locations.
 - Render reference scenes with aspect-ratio-locked frames and aligned live controls; keep gameplay state outside the presentation frame so restyling cannot change progression.
+- Mount all contextual panels, activity controls, combat results and world chat inside the viewport-bound reference world; this prevents any menu flow from escaping below the illustrated frame.
+- Extend game mutations through the authenticated transactional expansion RPC and keep world-chat sends rate-limited under a character lock; this preserves authoritative progression and shared-chat safety.

@@ -29,6 +29,31 @@ import navDungeons from '@/assets/reference-nav-dungeons.webp.asset.json';
 import navCoven from '@/assets/reference-nav-coven.webp.asset.json';
 import navMail from '@/assets/reference-nav-mail.webp.asset.json';
 import navRanking from '@/assets/reference-nav-ranking.webp.asset.json';
+import magicShop from '@/assets/magic-shop.jpg';
+import weaponShop from '@/assets/weapon-shop.jpg';
+import sanctum from '@/assets/locations/sanctum.jpg';
+import arena from '@/assets/locations/arena.jpg';
+import stable from '@/assets/locations/stable.jpg';
+import catacombs from '@/assets/locations/catacombs.jpg';
+import coven from '@/assets/locations/coven.jpg';
+import library from '@/assets/locations/library.jpg';
+import graveKnight from '@/assets/monsters/grave-knight.jpg';
+import ghoul from '@/assets/monsters/ghoul.jpg';
+import spider from '@/assets/monsters/spider.jpg';
+import plagueMonster from '@/assets/monsters/plague.jpg';
+import wraith from '@/assets/monsters/wraith.jpg';
+import demon from '@/assets/monsters/demon.jpg';
+import blade from '@/assets/equipment/blade.jpg';
+import staff from '@/assets/equipment/staff.jpg';
+import daggers from '@/assets/equipment/daggers.jpg';
+import armor from '@/assets/equipment/armor.jpg';
+import amulet from '@/assets/equipment/amulet.jpg';
+import potion from '@/assets/equipment/potion.jpg';
+
+export const locationArt:Record<string,string>={'The Armory':weaponShop,'The Alchemist':magicShop,'The Sanctum':sanctum,'Inventory':sanctum,'Blood Arena':arena,'Night Watch':arena,'The Stable':stable,'Abyssal Catacombs':catacombs,'The Coven':coven,'Mail':library,'Hall of Fame':library};
+export const monsters=[{name:'Grave Knight',image:graveKnight},{name:'Ravenous Ghoul',image:ghoul},{name:'Widow of the Crypt',image:spider},{name:'Plague Abomination',image:plagueMonster},{name:'Hollow Wraith',image:wraith},{name:'Crimson Demon',image:demon}];
+export const equipmentArt=[blade,staff,daggers,armor,amulet,potion];
+export function itemArt(stat='str'){return stat==='mag'||stat==='wis'?staff:stat==='agi'||stat==='spd'?daggers:stat==='arm'||stat==='vit'?armor:stat==='res'||stat==='lck'||stat==='lee'?amulet:blade;}
 
 export const referenceArt = { hub:hubFrame.url, inn:innFrame.url, sidebar:sidebarFrame.url, creationSidebar:creationSidebar.url, player:playerFrame.url, title:titleFrame.url, name:nameFrame.url, save:saveFrame.url, blood:bloodFrame.url, portrait:portraitFrame.url };
 export const referenceNavigation = [

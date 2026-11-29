@@ -162,14 +162,51 @@ export type Database = {
           },
         ]
       }
+      world_messages: {
+        Row: {
+          body: string
+          character_name: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          character_name: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          character_name?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "world_messages_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
       dawn_battle: { Args: never; Returns: Json }
+      dawn_chat: { Args: { p_body: string }; Returns: Json }
       dawn_combat: { Args: never; Returns: Json }
       dawn_core: { Args: { p_action: string; p_payload?: Json }; Returns: Json }
+      dawn_expand: {
+        Args: { p_action: string; p_payload?: Json }
+        Returns: Json
+      }
       dawn_game: { Args: { p_action: string; p_payload?: Json }; Returns: Json }
     }
     Enums: {

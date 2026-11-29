@@ -478,3 +478,136 @@ input[type='range'] { accent-color:var(--gold); width:100%; margin:15px 0; }
   .reference-choice>span { font-size:6px; min-height:15px; }
   .reference-tools { top:43px; }
 }
+
+/* Viewport-bound world: no game content may escape the illustrated frame. */
+html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
+.dawn-app { height:100dvh; min-height:0; overflow:hidden; }
+.reference-stage { height:100dvh; aspect-ratio:auto; grid-template-columns:minmax(220px,21.3541667%) minmax(0,1fr); overflow:hidden; }
+.reference-world { overflow:hidden; border:8px ridge var(--gold-muted); }
+.reference-world-art.generated-scene { object-fit:cover; object-position:center; }
+.reference-sidebar-art { object-fit:fill; }
+.reference-nav { bottom:5%; }
+.reference-nav-button { flex:1; min-height:0; aspect-ratio:auto; }
+.reference-nav-button img { object-fit:contain; }
+.reference-content { position:absolute; inset:17% 34% 19% 3%; width:auto; margin:0; overflow-y:auto; overflow-x:hidden; scrollbar-color:var(--gold-muted) var(--background); background:var(--scene-shadow); border:1px solid var(--gold-muted); }
+.reference-content.hidden { display:none; }
+.reference-content.scene-clear { background:none; border:0; pointer-events:none; }
+.reference-content.scene-clear>* { pointer-events:auto; }
+.reference-content:has(.sanctum-layout),.reference-content:has(.inventory-grid),.reference-content:has(.monster-grid),.reference-content:has(.watch-panel) { right:4%; }
+.reference-content .content-section,.reference-content .mission-section { padding:16px; margin:0; }
+.reference-content .section-header { margin-bottom:16px; }
+.reference-content .section-header h2 { font-size:17px; }
+.reference-content .shop-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.reference-content .shop-item { padding:12px; }
+.reference-content .shop-item h3 { font-size:13px; margin:8px 0; }
+.reference-content .shop-item p { font-size:12px; }
+.reference-content .shop-item .gothic-button { width:100%; white-space:normal; height:auto; min-height:36px; font-size:11px; padding:8px; }
+.equipment-image { width:100%; aspect-ratio:1; object-fit:cover; max-height:130px; }
+.inventory-item-icon .equipment-image { width:70px; }
+.reference-content .active-mission { margin:12px; padding:10px; flex-wrap:wrap; }
+.reference-content .mission-grid { grid-template-columns:1fr; }
+.reference-content .mission-card { padding:12px; }
+.reference-content .mission-top h3 { font-size:14px; }
+.reference-content .mission-card>p { min-height:0; }
+.reference-content .sanctum-layout { grid-template-columns:180px minmax(0,1fr); gap:18px; }
+.reference-content .character-portrait { position:sticky; top:0; align-self:start; }
+.reference-content .attributes { min-width:0; }
+.reference-content .attribute-row { gap:8px; padding:9px 0; }
+.reference-content .attribute-row>div { min-width:0; flex:1; }
+.reference-content .attribute-row small { font-size:10px; }
+.reference-content .attribute-row>strong { font-size:18px; }
+.reference-content .attribute-buy { font-size:11px; min-width:80px; }
+.class-affinity>div>span { color:var(--gold); }
+.location-title { position:absolute; left:25%; right:25%; top:2%; height:12%; pointer-events:none; }
+.location-title>img { width:100%; height:100%; }
+.location-title h2 { position:absolute; inset:35% 12% 16%; display:grid; place-items:center; color:var(--gold); font-size:21px; text-align:center; }
+.npc-dialogue { position:absolute; right:4%; bottom:18%; width:28%; z-index:4; }
+.npc-speak { color:var(--gold); background:var(--scene-shadow); border:1px solid var(--gold-muted); width:100%; white-space:normal; }
+.npc-dialogue p { background:var(--scene-shadow); border:1px solid var(--gold-muted); padding:14px; margin:6px 0 0; font-family:var(--font-story); font-size:18px; line-height:1.3; }
+.reference-world:has(.sanctum-layout) .npc-dialogue,.reference-world:has(.monster-grid) .npc-dialogue,.reference-world:has(.inventory-grid) .npc-dialogue,.reference-world:has(.watch-panel) .npc-dialogue { bottom:6%; }
+.reference-tools { z-index:12; right:1%; bottom:1%; }
+.reference-tools button { width:32px; height:32px; }
+.reference-tools svg { width:16px; height:16px; }
+.reference-blood { top:auto; bottom:7%; }
+.world-chat { position:absolute; left:3%; bottom:2%; z-index:11; width:310px; max-width:90%; }
+.chat-toggle { background:var(--scene-shadow); border:1px solid var(--gold-muted); color:var(--gold); }
+.world-chat.is-open { background:var(--popover); border:2px ridge var(--gold-muted); box-shadow:var(--ui-shadow); }
+.world-chat header { display:flex; align-items:center; gap:8px; padding:6px 12px; color:var(--gold); border-bottom:1px solid var(--border); }
+.world-chat header button { margin-left:auto; }
+.chat-messages { height:220px; max-height:30dvh; overflow-y:auto; padding:12px; }
+.chat-messages p { margin:0 0 12px; font-size:13px; overflow-wrap:anywhere; }
+.chat-messages strong { color:var(--gold); }
+.chat-messages time { float:right; font-size:10px; color:var(--muted-foreground); }
+.chat-messages span { display:block; margin-top:3px; }
+.world-chat form { display:flex; padding:8px; gap:6px; border-top:1px solid var(--border); }
+.world-chat input { min-width:0; flex:1; background:var(--background); color:var(--foreground); padding:8px; border:1px solid var(--border); font-size:12px; }
+.chat-error { color:var(--destructive); padding:8px; font-size:12px; }
+.content-section>.world-chat { position:relative; left:auto; bottom:auto; margin-top:16px; }
+.monster-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.monster-card { border:1px solid var(--gold-muted); background:var(--card); }
+.monster-card>img { width:100%; aspect-ratio:1.2; object-fit:cover; }
+.monster-card>div { padding:12px; }
+.monster-card h3 { font-size:14px; margin:0 0 6px; }
+.monster-card p { color:var(--muted-foreground); font-size:12px; }
+.monster-rewards { display:flex; gap:12px; margin:10px 0; font-size:12px; color:var(--gold); }
+.monster-rewards span { display:flex; gap:4px; align-items:center; }
+.monster-rewards svg { width:13px; }
+.monster-card .gothic-button { width:100%; }
+.rarity-Common { border-color:var(--muted-foreground); }
+.rarity-Uncommon { border-color:var(--success); }
+.rarity-Rare { border-color:var(--chart-2); }
+.rarity-Epic { border-color:var(--chart-4); }
+.rarity-Legendary { border-color:var(--gold); }
+.in-frame-result { position:absolute; inset:13% 7% 12%; background:var(--popover); border:4px ridge var(--gold-muted); padding:25px; z-index:20; overflow:auto; text-align:center; box-shadow:var(--ui-shadow); }
+.result-close { position:absolute; right:6px; top:6px; }
+.in-frame-result h2 { color:var(--gold); font-size:24px; }
+.in-frame-result .battle-fighters { justify-content:center; }
+.in-frame-result .battle-fighters img { width:130px; height:160px; object-fit:cover; }
+.reference-content.scene-clear .daily-section { margin-top:0; background:var(--scene-shadow); border:1px solid var(--gold-muted); padding:12px; }
+.reference-content.scene-clear .daily-section h2 { font-size:14px; }
+@media(max-width:1000px) {
+ .reference-stage { grid-template-columns:190px minmax(0,1fr); }
+ .reference-content { right:30%; }
+ .reference-content .sanctum-layout { grid-template-columns:1fr; }
+ .reference-content .character-portrait { display:none; }
+ .monster-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .location-title h2 { font-size:16px; }
+ .npc-dialogue p { font-size:15px; }
+}
+@media(max-width:600px) {
+ .reference-stage { display:flex; flex-direction:column; padding:0; }
+ .reference-sidebar { flex-shrink:0; height:134px; padding:0!important; }
+ .reference-logo-hit { height:54px; width:30%; }
+ .reference-player { height:48px; left:32%; width:66%; top:3px; }
+ .reference-nav { position:absolute; top:54px; bottom:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding:2px; }
+ .reference-nav-button { min-height:0; }
+ .reference-world { flex:1; min-height:0; height:auto; aspect-ratio:auto; border-width:4px; }
+ .reference-world-art { position:absolute; inset:0; }
+ .reference-content,.reference-content:has(.sanctum-layout),.reference-content:has(.inventory-grid),.reference-content:has(.monster-grid),.reference-content:has(.watch-panel) { inset:15% 3% 27%; }
+ .reference-content .content-section,.reference-content .mission-section { padding:10px; }
+ .reference-content .section-header h2 { font-size:13px; }
+ .reference-content .shop-grid { gap:8px; }
+ .equipment-image { max-height:90px; }
+ .npc-dialogue { right:3%; bottom:10%; width:56%; }
+ .npc-dialogue p { padding:8px; font-size:13px; }
+ .npc-speak { font-size:11px; min-height:28px; }
+ .reference-blood { bottom:2%; left:20%; width:60%; height:8%; }
+ .reference-tools { top:auto; bottom:1%; right:2%; gap:3px; }
+ .reference-tools button { width:26px; height:28px; }
+ .reference-tools svg { width:13px; height:13px; }
+ .world-chat { bottom:7%; width:270px; }
+ .chat-toggle { font-size:11px; }
+ .location-title { left:17%; right:17%; height:12%; }
+ .location-title h2 { font-size:13px; }
+ .reference-creating .reference-sidebar { height:54px; }
+ .reference-creating .reference-character-form { overflow-y:auto; }
+ .reference-creating .reference-selections { left:5%; width:44%; }
+ .reference-creating .reference-character-preview { left:54%; width:40%; }
+ .reference-creating .reference-choice>span { font-size:7px; }
+ .reference-creating .reference-creation-title { left:10%; width:80%; }
+ .reference-creating .reference-save { left:30%; width:40%; }
+ .in-frame-result { inset:10% 3% 13%; padding:15px; }
+ .in-frame-result .battle-fighters img { width:90px; height:120px; }
+ .reference-content .attribute-row { gap:4px; }
+ .reference-content .attribute-buy { min-width:66px; padding:4px; }
+}

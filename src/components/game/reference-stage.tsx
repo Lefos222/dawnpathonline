@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
-import { referenceArt, referenceNavigation, art } from '@/lib/game-assets';
+import { referenceArt, referenceNavigation, art, locationArt } from '@/lib/game-assets';
 import type { Character } from '@/lib/game-rules';
-import { Backpack, Castle, Coins, Gem, Settings, Shield, Volume2, VolumeX, X } from 'lucide-react';
+import { Backpack, Castle, Coins, Gem, Settings, Shield, Volume2, VolumeX, Maximize, Eye } from 'lucide-react';
+import { NpcDialogue } from './npc-dialogue';
 
-type Props={ location:string; character:Character|null; characterArt:string; creation:boolean; signedIn:boolean; sound:boolean; children?:ReactNode; onGo:(name:string)=>void; onCreation:()=>void; onSignIn:()=>void; onSettings:()=>void; onSound:()=>void; onBoard:()=>void; onCloseCreation:()=>void };
-export function ReferenceStage({location,character,characterArt,creation,signedIn,sound,children,onGo,onCreation,onSignIn,onSettings,onSound,onBoard,onCloseCreation}:Props) {
+type Props={ location:string; character:Character|null; characterArt:string; creation:boolean; signedIn:boolean; sound:boolean; children?:ReactNode; creationChildren?:ReactNode; onGo:(name:string)=>void; onCreation:()=>void; onSignIn:()=>void; onSettings:()=>void; onSound:()=>void; onBoard:()=>void; onCloseCreation:()=>void };
+export function ReferenceStage({location,character,characterArt,creation,signedIn,sound,children,creationChildren,onGo,onCreation,onSignIn,onSettings,onSound,onBoard,onCloseCreation}:Props) {
   return <div className={`reference-stage ${creation?'reference-creating':''}`}>
     <aside className="reference-sidebar" aria-label="Game navigation">
       <img className="reference-sidebar-art" src={creation?referenceArt.creationSidebar:referenceArt.sidebar} alt=""/>
@@ -20,16 +21,19 @@ export function ReferenceStage({location,character,characterArt,creation,signedI
       </>}
     </aside>
     <main className="reference-world">
-      <img className="reference-world-art" src={location==='The Inn'&&!creation?referenceArt.inn:referenceArt.hub} alt={location==='The Inn'&&!creation?'The Inn — your supplied gothic tavern scene':'Cathedral Hub — your supplied moonlit gothic scene'}/>
+      <img className={`reference-world-art ${locationArt[location]&&!creation?'generated-scene':''}`} src={creation?referenceArt.hub:locationArt[location]??(location==='The Inn'?referenceArt.inn:referenceArt.hub)} alt={`${location} gothic scene`}/>
       <h1 className="sr-only">{creation?'Choose your name and character':location==='Cathedral'?'Choose your destiny':location}</h1>
-      {creation ? children : <>
+      {creation ? creationChildren : <>
+        {locationArt[location]&&<div className="location-title"><img src={referenceArt.title} alt=""/><h2>{location==='The Alchemist'?'Magic Shop':location==='The Armory'?'Weapon Shop':location}</h2></div>}
         {location==='The Inn'&&<Button variant="ghost" className="innkeeper-hotspot" aria-label="Speak to the Innkeeper" title="Speak to the Innkeeper" onClick={onBoard}/>}
         {location==='The Inn'&&<div className="reference-blood" aria-label={`Blood Energy ${character?.blood_energy??100} of 100`}><img src={referenceArt.blood} alt=""/><div className="reference-blood-value">BLOOD {character?.blood_energy??100} / 100</div></div>}
-        {!signedIn&&<Button className="reference-login gothic-button" onClick={onSignIn}>Continue with Google</Button>}
+        <NpcDialogue location={location} {...(location==='The Inn'?{onSpeak:onBoard}:{})}/>
+        {!signedIn&&location==='Cathedral'&&<Button className="reference-login gothic-button" onClick={onSignIn}>Continue with Google</Button>}
       </>}
+      {children}
       <Button variant="ghost" className="reference-close" aria-label={creation?'Close character creation':'Return to Cathedral'} onClick={creation?onCloseCreation:()=>onGo('Cathedral')}/>
     </main>
-    <div className="reference-tools"><Button variant="ghost" size="icon" aria-label="Cathedral" title="Cathedral" onClick={()=>onGo('Cathedral')}><Castle/></Button><Button variant="ghost" size="icon" aria-label="Character creation" title="Character creation" onClick={onCreation}><Shield/></Button><Button variant="ghost" size="icon" aria-label="Inventory" title="Inventory" onClick={()=>onGo('Inventory')}><Backpack/></Button><Button variant="ghost" size="icon" aria-label="Settings" title="Settings" onClick={onSettings}><Settings/></Button><Button variant="ghost" size="icon" aria-label={sound?'Mute audio':'Enable audio'} title={sound?'Mute audio':'Enable audio'} onClick={onSound}>{sound?<Volume2/>:<VolumeX/>}</Button></div>
+    <div className="reference-tools"><Button variant="ghost" size="icon" aria-label="Fullscreen" title="Fullscreen" onClick={async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{ /* Viewport-filling layout remains available. */ }}}><Maximize/></Button><Button variant="ghost" size="icon" aria-label="Cathedral" title="Cathedral" onClick={()=>onGo('Cathedral')}><Castle/></Button><Button variant="ghost" size="icon" aria-label="The Sanctum" title="The Sanctum" onClick={()=>onGo('The Sanctum')}><Shield/></Button><Button variant="ghost" size="icon" aria-label="Night Watch" title="Night Watch" onClick={()=>onGo('Night Watch')}><Eye/></Button><Button variant="ghost" size="icon" aria-label="Inventory" title="Inventory" onClick={()=>onGo('Inventory')}><Backpack/></Button><Button variant="ghost" size="icon" aria-label="Settings" title="Settings" onClick={onSettings}><Settings/></Button><Button variant="ghost" size="icon" aria-label={sound?'Mute audio':'Enable audio'} title={sound?'Mute audio':'Enable audio'} onClick={onSound}>{sound?<Volume2/>:<VolumeX/>}</Button></div>
   </div>;
 }
 function SkullCoin(){return <Coins/>;}
