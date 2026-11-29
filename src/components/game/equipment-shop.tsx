@@ -1,21 +1,27 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useServerFn } from '@tanstack/react-start';
+import { gameAction } from '@/lib/game.functions';
 import { Sword, Sparkles, Lock, ShoppingBag, ArrowUp, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { equipmentImage } from '@/lib/game-assets';
-import { gearCatalog, gearPrice, gearBonus, gearRarity, type Character } from '@/lib/game-rules';
+import { gearCatalog, gearPrice, gearBonus, gearRarity, shopEpoch, shopAvailable, shopSecondsRemaining, type Character } from '@/lib/game-rules';
 import { Currency } from './currency';
 export function EquipmentShop({location,character,busy,act}:{location:string;character:Character|null;busy:boolean;act:(action:'gearbuy',payload:Record<string,number>)=>void}){
  const [tier,setTier]=useState(0);const [selection,setSelection]=useState<number|null>(null);
- const collection=gearCatalog.map((item,index)=>({item,index})).filter(({item})=>item.class===(character?.class??'Bloodwarrior')&&item.shop===location&&item.tier===tier);
+ const [clock,setClock]=useState(0);const [synchronized,setSynchronized]=useState(false);const call=useServerFn(gameAction);
+ useEffect(()=>{let active=true;let offset=0;const sync=async()=>{try{const response=await call({data:{action:'state',payload:{}}});if(active){offset=Date.parse(response.serverTime)-Date.now();setClock(Date.now()+offset);setSynchronized(true);}}catch{if(active)setSynchronized(false);}};void sync();const ticker=setInterval(()=>setClock(Date.now()+offset),1000);const resync=setInterval(()=>void sync(),30000);return()=>{active=false;clearInterval(ticker);clearInterval(resync);};},[call]);
+ const epoch=shopEpoch(clock);const seconds=shopSecondsRemaining(clock);const isSold=(idx:number)=>character?.shop_epoch===epoch&&character.shop_sold.includes(idx);
+ const collection=gearCatalog.map((item,index)=>({item,index})).filter(({item,index})=>item.class===(character?.class??'Bloodwarrior')&&item.shop===location&&item.tier===tier&&shopAvailable(index,epoch));
  const selected=collection.find(({index})=>index===selection)??collection[0];
  const item=selected?.item;const index=selected?.index??0;const level=character?.level??1;const price=gearPrice(level,index);
- const sold=character?.shop_sold.includes(index)??false;const locked=(item?.requiredLevel??1)>level;const full=(character?.inventory.length??0)>=15;
+ const sold=isSold(index);const locked=(item?.requiredLevel??1)>level;const full=(character?.inventory.length??0)>=15;
  const equipped=item?character?.equipment[item.slot]:null;
- return <section className="equipment-shop content-section"><div className="section-header"><div>{location==='The Armory'?<Sword/>:<Sparkles/>}<h2>{location==='The Armory'?'The Graveforger’s Collection':'Vesper’s Enchanted Relics'}</h2></div></div>
+ return <section className={`equipment-shop content-section ${location==='The Armory'?'forge-shop':'arcane-shop'}`}><div className="section-header"><div>{location==='The Armory'?<Sword/>:<Sparkles/>}<h2>{location==='The Armory'?'The Graveforger’s Collection':'Vesper’s Enchanted Relics'}</h2></div></div>
+ <div className="shop-rotation"><span>Next shipment</span><strong>{synchronized?`${Math.floor(seconds/60).toString().padStart(2,'0')}:${(seconds%60).toString().padStart(2,'0')}`:'—:—'}</strong></div>
   <div className="shop-ledger"><span>{character?.class??'Bloodwarrior'}</span><Currency amount={character?.gold??0}/></div>
   <div className="collection-tabs" role="tablist" aria-label="Equipment tier">{['Initiate','Adept','Elder','Sovereign'].map((name,i)=><Button variant="ghost" role="tab" aria-selected={tier===i} key={name} onClick={()=>{setTier(i);setSelection(null);}}>{name}<small>Lv. {[1,5,12,25][i]}</small></Button>)}</div>
-  <div className="merchant-layout"><div className="merchant-stock">{collection.map(({item,index})=><Button variant="ghost" key={index} className={`merchant-item rarity-${gearRarity(index)} ${selected?.index===index?'selected':''}`} aria-label={`Inspect ${item.name}`} onClick={()=>setSelection(index)}><img src={equipmentImage(item)} alt={item.name}/><span>{item.slot==='Off-Hand / Relic'?'Relic':item.slot}</span>{item.requiredLevel>level&&<Lock/>}{character?.shop_sold.includes(index)&&<Check/>}</Button>)}</div>
-  {item&&<div className={`merchant-inspector rarity-${gearRarity(index)}`}><img src={equipmentImage(item)} alt={item.name}/><span className="item-rarity">{gearRarity(index)} · {item.slot}</span><h3>{item.name}</h3><p>Level {item.requiredLevel} · {item.class}</p><div className="gear-comparison"><strong>+{gearBonus(level,index)} {item.stat.toUpperCase()}</strong>{equipped&&<small><ArrowUp/> Equipped: +{equipped.bonus} {(equipped.stat??'str').toUpperCase()}</small>}</div><Button className="gothic-button" disabled={busy||locked||sold||full||!character||price>(character?.gold??0)} onClick={()=>act('gearbuy',{slot:index})}>{locked?<Lock/>:<ShoppingBag/>}{locked?`Level ${item.requiredLevel}`:sold?'Restocks tomorrow':full?'Backpack full':<><Currency amount={price}/>Purchase</>}</Button></div>}
+  <div className="merchant-layout"><div className="merchant-stock">{collection.map(({item,index})=><Button variant="ghost" key={index} className={`merchant-item rarity-${gearRarity(index)} ${selected?.index===index?'selected':''}`} aria-label={`Inspect ${item.name}`} onClick={()=>setSelection(index)}><img src={equipmentImage(item)} alt={item.name}/><span>{item.slot==='Off-Hand / Relic'?'Relic':item.slot}</span>{item.requiredLevel>level&&<Lock/>}{isSold(index)&&<Check/>}</Button>)}</div>
+  {item&&<div className={`merchant-inspector rarity-${gearRarity(index)}`}><img src={equipmentImage(item)} alt={item.name}/><span className="item-rarity">{gearRarity(index)} · {item.slot}</span><h3>{item.name}</h3><p>Level {item.requiredLevel} · {item.class}</p><div className="gear-comparison"><strong>+{gearBonus(level,index)} {item.stat.toUpperCase()}</strong>{equipped&&<small><ArrowUp/> Equipped: +{equipped.bonus} {(equipped.stat??'str').toUpperCase()}</small>}</div><Button className="gothic-button" disabled={!synchronized||busy||locked||sold||full||!character||price>(character?.gold??0)} onClick={()=>act('gearbuy',{slot:index,epoch})}>{locked?<Lock/>:<ShoppingBag/>}{locked?`Level ${item.requiredLevel}`:sold?'Awaiting shipment':full?'Backpack full':<><Currency amount={price}/>Purchase</>}</Button></div>}
   </div>
  </section>;
 }

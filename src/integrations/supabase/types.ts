@@ -92,6 +92,7 @@ export type Database = {
           refill_count: number
           refill_date: string | null
           shop_date: string | null
+          shop_epoch: number
           shop_sold: Json
           user_id: string
           xp: number
@@ -125,6 +126,7 @@ export type Database = {
           refill_count?: number
           refill_date?: string | null
           shop_date?: string | null
+          shop_epoch?: number
           shop_sold?: Json
           user_id: string
           xp?: number
@@ -158,6 +160,7 @@ export type Database = {
           refill_count?: number
           refill_date?: string | null
           shop_date?: string | null
+          shop_epoch?: number
           shop_sold?: Json
           user_id?: string
           xp?: number
@@ -409,6 +412,10 @@ export type Database = {
       dawn_potion: {
         Args: { p_action: string; p_payload: Json }
         Returns: Json
+      }
+      dawn_shop_available: {
+        Args: { p_catalog: number; p_epoch: number }
+        Returns: boolean
       }
       dawn_social: {
         Args: { p_action: string; p_payload?: Json }

@@ -43,5 +43,6 @@ import gear35 from '@/assets/crafted/gear-3-5.webp.asset.json';
 import gear36 from '@/assets/crafted/gear-3-6.webp.asset.json';
 import gear37 from '@/assets/crafted/gear-3-7.webp.asset.json';
 export const cleanMalePortraits: Record<string,string> = {Bloodwarrior:warrior.url,Necromancer:necro.url,'Plague Bringer':plague.url,'Shadow Assassin':assassin.url};
-export const uiArt = {title:title.url,action:action.url,socket:socket.url,attribute:attribute.url,contract:contract.url,arena:arena.url,potion:potion.url,backpack:backpack.url};
+import { generatedUi } from './generated-ui-assets';
+export const uiArt = {contract:contract.url,arena:arena.url,potion:potion.url,backpack:backpack.url,...generatedUi};
 export const veteranGearArt: Record<string,string> = {'class-0-0':gear00.url,'class-0-1':gear01.url,'class-0-2':gear02.url,'class-0-3':gear03.url,'class-0-4':gear04.url,'class-0-5':gear05.url,'class-0-7':gear06.url,'class-0-9':gear07.url,'class-1-0':gear10.url,'class-1-1':gear11.url,'class-1-2':gear12.url,'class-1-3':gear13.url,'class-1-4':gear14.url,'class-1-5':gear15.url,'class-1-7':gear16.url,'class-1-9':gear17.url,'class-2-0':gear20.url,'class-2-1':gear21.url,'class-2-2':gear22.url,'class-2-3':gear23.url,'class-2-4':gear24.url,'class-2-5':gear25.url,'class-2-7':gear26.url,'class-2-9':gear27.url,'class-3-0':gear30.url,'class-3-1':gear31.url,'class-3-2':gear32.url,'class-3-3':gear33.url,'class-3-4':gear34.url,'class-3-5':gear35.url,'class-3-7':gear36.url,'class-3-9':gear37.url};

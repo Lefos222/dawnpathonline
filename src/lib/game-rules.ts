@@ -12,6 +12,10 @@ export const statDefinitions = [
 export const classPrimaryStats:Record<string,string[]> = {'Bloodwarrior':['str','vit','arm'],'Necromancer':['mag','wis','lee'],'Plague Bringer':['mag','wis','res'],'Shadow Assassin':['agi','spd','pre']};
 export const equipmentSlots=['Head','Chest','Gloves','Boots','Main Hand','Off-Hand / Relic','Amulet','Ring','Talisman','Cloak'] as const;
 export const backpackCapacity=15;
+export const shopRefreshSeconds=30*60;
+export const shopEpoch=(milliseconds:number)=>Math.floor(milliseconds/(shopRefreshSeconds*1000));
+export const shopAvailable=(index:number,epoch:number)=>index>=0&&index<160&&(index%10+epoch)%2===0;
+export const shopSecondsRemaining=(milliseconds:number)=>shopRefreshSeconds-Math.floor(milliseconds/1000)%shopRefreshSeconds;
 export const arenaCooldownSeconds=600;
 export const adventureCost=0;
 export const dailyBloodRefills=2;
@@ -58,7 +62,7 @@ export type Character = {
   blood_energy: number; attributes: Record<string, number>; bought: Record<string, number>; attribute_points: number;
   activity: null | { type: string; name: string; ends: string; id?: number; monster?:number; gold: number; xp?: number };
   completed_missions: number; inventory: GameItem[]; mount: null|{name:string;speed:number;expires:string}; daily_streak:number; daily_date:string|null; shop_sold:number[]; refill_count:number;
-  equipment:Record<string,GameItem>; honor:number; arena_ready_at:string|null;
+  equipment:Record<string,GameItem>; honor:number; arena_ready_at:string|null; shop_epoch?:number;
   potion_inventory:Record<string,number>;potion_buffs:Record<string,{bonus:number;remaining:number}>;
 };
 export type ArenaOpponent={id:string;name:string;race:string;class:string;gender:string;level:number;honor:number;rating:number;challengeable:boolean};

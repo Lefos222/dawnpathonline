@@ -1,5 +1,8 @@
 # DAWN PATH
 
+- [x] Generate distinct weapon/magic shop art, shared game interface ornaments, and twelve attribute pictures.
+- [x] Rotate authoritative shop equipment every thirty minutes with visible countdowns; verified expired/unavailable purchase rejection, training and adaptive layouts.
+
 - [x] Recreate reference inventory with ten equipment positions, attributes below the loadout, illustrated backpack workshop and working item/training controls; verified saved training as a temporary test player.
 
 - [x] Add the bloody-hand cursor and remove mission/adventure completion fees; verified zero-Gold start/completion and full rewards.
