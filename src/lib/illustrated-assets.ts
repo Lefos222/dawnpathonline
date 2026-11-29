@@ -5,7 +5,6 @@ import arena from '@/assets/illustrated/rooms/arena.webp';
 import catacombs from '@/assets/illustrated/rooms/catacombs.webp';
 import sanctum from '@/assets/illustrated/rooms/sanctum.webp';
 import inventory from '@/assets/illustrated/rooms/inventory.webp';
-import watch from '@/assets/illustrated/rooms/watch.webp';
 import coven from '@/assets/illustrated/rooms/coven.webp';
 import mail from '@/assets/illustrated/rooms/mail.webp';
 import ranking from '@/assets/illustrated/rooms/ranking.webp';
@@ -51,7 +50,7 @@ import { varietyGearArt } from './battle-refresh-assets';
 import { newMonsters } from './inn-expansion-assets';
 import { tavernGearArt } from './tavern-assets';
 
-export const illustratedRooms:Record<string,string>={'The Armory':armory,'The Alchemist':magic,'The Stable':stable,'Blood Arena':arena,'Abyssal Catacombs':catacombs,'The Sanctum':sanctum,'Inventory':inventory,'Night Watch':watch,'The Coven':coven,'Mail':mail,'Hall of Fame':ranking,...polishedRooms,...adventureRooms};
+export const illustratedRooms:Record<string,string>={'The Armory':armory,'The Alchemist':magic,'The Stable':stable,'Blood Arena':arena,'Abyssal Catacombs':catacombs,'The Sanctum':sanctum,'Inventory':inventory,'The Coven':coven,'Mail':mail,'Hall of Fame':ranking,...polishedRooms,...adventureRooms};
 export const illustratedBorders={scene:sceneBorder.url,portrait:portraitBorder.url};
 export const illustratedMonsters=[{name:'Inquisition Scout',image:scout},{name:'Crypt Wraith',image:wraith},{name:'Vampire Raider',image:raider},{name:'Plague Ghoul',image:ghoul},{name:'Grave Knight',image:knight},{name:'Abyssal Demon',image:demon},...extraEnemies,...newMonsters];
 export const gearImages:Record<string,string>={blade,staff,scythe,daggers,helmet,chest,gloves,boots,cloak,ring,amulet,relic,talisman,potion,mare,wolf,gargoyle,nightmare,...classGearArt,...varietyGearArt,...tavernGearArt};

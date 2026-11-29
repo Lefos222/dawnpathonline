@@ -1,4 +1,7 @@
 import ambientTrack from '@/assets/crafted/ambient.mp3.asset.json';
+import legendTrack from '@/assets/crafted/legend-online-ambient.mp3.asset.json';
+export const ambientTracks = [{id:'legend',name:'Legend Online — Background Music',url:legendTrack.url},{id:'original',name:'Dawn Path — Original Ambient',url:ambientTrack.url}] as const;
+let selectedTrack: string = 'legend';
 type AudioLevels = { audio: boolean; master: number; music: number; effects: number };
 let context: AudioContext | undefined;
 let music: HTMLAudioElement | undefined;
@@ -12,7 +15,7 @@ function syncMusic() {
 }
 export function startAmbientMusic() {
   if (music) return;
-  music = new Audio(ambientTrack.url);
+  music = new Audio((ambientTracks.find(t=>t.id===selectedTrack)??ambientTracks[0]).url);
   music.loop = true;
   music.preload = 'auto';
   music.dataset['dawnAmbient'] = 'true';
@@ -31,6 +34,12 @@ export function stopAmbientMusic() {
 export function setAudioLevels(next: AudioLevels) {
   levels = next;
   syncMusic();
+}
+export function setAmbientTrack(id:string) {
+  const track=ambientTracks.find(t=>t.id===id);
+  if(!track||selectedTrack===id)return;
+  selectedTrack=id;
+  if(music){music.pause();music.src=track.url;music.load();syncMusic();}
 }
 export function playGameSound(kind: 'click' | 'reward' | 'error' | 'battle', location = 'The Inn') {
   if (!levels.audio) return;

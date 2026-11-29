@@ -4,15 +4,14 @@ import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { referenceArt, referenceNavigation, art, locationArt } from '@/lib/game-assets';
 import type { Character } from '@/lib/game-rules';
-import { Castle, Settings, Shield, Maximize, Eye } from 'lucide-react';
+import { Settings } from 'lucide-react';
 import { NpcDialogue } from './npc-dialogue';
 import { uiArt } from '@/lib/crafted-assets';
-import { Volume2, VolumeX } from 'lucide-react';
 import {useState} from 'react';
 import {Menu,X} from 'lucide-react';
 
-type Props={ location:string; character:Character|null; characterArt:string; creation:boolean; signedIn:boolean; sound:boolean; children?:ReactNode; creationChildren?:ReactNode; onGo:(name:string)=>void; onCreation:()=>void; onSignIn:()=>void; onSettings:()=>void; onSound:()=>void; onBoard:()=>void; onCloseCreation:()=>void;onRefill:()=>void;busy:boolean };
-export function ReferenceStage({location,character,characterArt,creation,signedIn,sound,children,creationChildren,onGo,onCreation,onSignIn,onSettings,onSound,onBoard,onCloseCreation,onRefill,busy}:Props) {
+type Props={ location:string; character:Character|null; characterArt:string; creation:boolean; signedIn:boolean; children?:ReactNode; creationChildren?:ReactNode; onGo:(name:string)=>void; onCreation:()=>void; onSignIn:()=>void; onSettings:()=>void; onBoard:()=>void; onCloseCreation:()=>void;onRefill:()=>void;busy:boolean };
+export function ReferenceStage({location,character,characterArt,creation,signedIn,children,creationChildren,onGo,onCreation,onSignIn,onSettings,onBoard,onCloseCreation,onRefill,busy}:Props) {
   const [menuOpen,setMenuOpen]=useState(false);
   const go=(name:string)=>{setMenuOpen(false);onGo(name);};
   return <div className={`reference-stage ${creation?'reference-creating':''} ${menuOpen?'touch-menu-open':''}`}>
@@ -40,6 +39,6 @@ export function ReferenceStage({location,character,characterArt,creation,signedI
       {children}
       <Button variant="ghost" className="reference-close" aria-label={creation?'Close character creation':'Return to Inn'} onClick={creation?onCloseCreation:()=>go('The Inn')}/>
     </main>
-    <div className="reference-tools"><Button variant="ghost" size="icon" aria-label={sound?'Mute audio':'Enable audio'} title={sound?'Mute audio':'Enable audio'} onClick={onSound}>{sound?<Volume2/>:<VolumeX/>}</Button><Button variant="ghost" size="icon" aria-label="Fullscreen" title="Fullscreen" onClick={async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{ /* Viewport-filling layout remains available. */ }}}><Maximize/></Button><Button variant="ghost" size="icon" aria-label="Cathedral" title="Cathedral" onClick={()=>onGo('Cathedral')}><Castle/></Button><Button variant="ghost" size="icon" aria-label="Inventory" title="Inventory and attributes" onClick={()=>onGo('Inventory')}><Shield/></Button><Button variant="ghost" size="icon" aria-label="Night Watch" title="Night Watch" onClick={()=>onGo('Night Watch')}><Eye/></Button><Button variant="ghost" size="icon" aria-label="Settings" title="Settings" onClick={onSettings}><Settings/></Button></div>
+    <div className="reference-tools"><Button variant="ghost" size="icon" aria-label="Settings" title="Settings" onClick={onSettings}><Settings/></Button></div>
   </div>;
 }

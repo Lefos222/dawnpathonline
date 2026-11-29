@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { setAudioLevels, startAmbientMusic, stopAmbientMusic } from '../lib/game-audio';
+import { ambientTracks, setAmbientTrack, setAudioLevels, startAmbientMusic, stopAmbientMusic } from '../lib/game-audio';
 
 describe('ambient playback', () => {
   afterEach(() => { stopAmbientMusic(); vi.unstubAllGlobals(); });
@@ -20,5 +20,13 @@ describe('ambient playback', () => {
     setAudioLevels({audio:true,master:60,music:50,effects:60});
     expect(track.play).toHaveBeenCalledTimes(2);
     expect(track.volume).toBeCloseTo(0.3);
+  });
+  it('switches between the supplied music and original track without creating overlapping players',()=>{
+    const track={src:'',loop:false,preload:'',dataset:{},volume:0,load:vi.fn(),play:vi.fn().mockResolvedValue(undefined),pause:vi.fn()};
+    const AudioMock=vi.fn(function(){return track;});vi.stubGlobal('Audio',AudioMock);
+    setAmbientTrack('legend');startAmbientMusic();document.dispatchEvent(new Event('pointerdown'));
+    expect(AudioMock).toHaveBeenCalledWith(ambientTracks[0].url);
+    setAmbientTrack('original');expect(track.src).toBe(ambientTracks[1].url);expect(track.load).toHaveBeenCalledTimes(1);expect(track.loop).toBe(true);expect(AudioMock).toHaveBeenCalledTimes(1);
+    setAmbientTrack('legend');expect(track.src).toBe(ambientTracks[0].url);
   });
 });

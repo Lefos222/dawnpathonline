@@ -1,5 +1,7 @@
 # DAWN PATH
 
+- [x] Keep only Settings in the bottom tool strip, remove Night Watch, add uploaded music and persistent track/volume choices; verified with a temporary test player and 42 passing tests.
+
 - [x] Open the realm at the Inn instead of the empty Cathedral; recreate illustrated navigation and compact transparent mission panels.
 - [x] Generate a seated demon Coinkeeper, distant toilet entrance, menu ornaments, and eight additional class equipment choices.
 - [x] Connect mission gear drops and timed toilet guarding to saved, authoritative rewards; verified saved loot, chosen hours/pay, early-collection denial and cancellation.

@@ -16,18 +16,18 @@ import { attributeCost, statDefinitions, classPrimaryStats, instantCost, mission
 import { supabase } from '@/integrations/supabase/client';
 import { lovable } from '@/integrations/lovable';
 import { ProgressionPanel, DailyReward } from './progression-panels';
-import { playGameSound, setAudioLevels, startAmbientMusic, stopAmbientMusic } from '@/lib/game-audio';
+import { playGameSound, setAudioLevels, startAmbientMusic, stopAmbientMusic, setAmbientTrack } from '@/lib/game-audio';
 import { uiArt } from '@/lib/crafted-assets';
 import { InnGambler } from './inn-gambler';
 import {InnContracts} from './inn-contracts';
 import {ToiletGuard} from './toilet-guard';
+import { GameSettings, defaultPreferences, type GamePreferences } from './game-settings';
 
 const locations = [
   { name: 'Cathedral', subtitle: 'The heart of the eternal night', icon: Castle },
   { name: 'The Inn', subtitle: 'A warm hearth. A darker bargain.', icon: Wine },
   { name: 'The Sanctum', subtitle: 'Your power, forged in blood', icon: Shield },
   { name: 'Blood Arena', subtitle: 'Only the strong are remembered', icon: Swords },
-  { name: 'Night Watch', subtitle: 'Keep watch until the dawn', icon: Eye },
   { name: 'The Armory', subtitle: 'Steel for the coming darkness', icon: Crosshair },
   { name: 'The Alchemist', subtitle: 'A remedy for every curse', icon: FlaskConical },
   { name: 'The Stable', subtitle: 'Ride beyond the black gates', icon: Rabbit },
@@ -47,8 +47,8 @@ export function DawnGame() {
   const [authOpen, setAuthOpen] = useState(false);
   const [creationOpen, setCreationOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [sound, setSound] = useState(true);
-  const [musicVolume, setMusicVolume] = useState(35);
+  const [preferences,setPreferences]=useState<GamePreferences>(defaultPreferences);
+  const [preferencesReady,setPreferencesReady]=useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [board, setBoard] = useState(false);
@@ -56,7 +56,6 @@ export function DawnGame() {
   const [offset, setOffset] = useState(0);
   const [result, setResult] = useState<GameResponse['result']>();
   const [enteredUser,setEnteredUser]=useState<string|null>(null);
-  const [hours, setHours] = useState(1);
   const call = useServerFn(gameAction);
   const qc = useQueryClient();
   const state = useQuery({ queryKey: ['dawn-character', user?.id], queryFn: () => call({ data: { action: 'state', payload: {} } }), enabled: !!user, refetchInterval: 30000 });
@@ -67,7 +66,6 @@ export function DawnGame() {
 
   useEffect(() => {
     void supabase.auth.getUser().then(({ data }) =>  {setUser(data.user);setAuthReady(true);});
-    void supabase.from('profiles').select('settings').maybeSingle().then(({data})=>{ if(data?.settings && typeof data.settings==='object' && !Array.isArray(data.settings)) setSound(data.settings['audio'] !== false); });
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
         setUser(session?.user ?? null); setAuthOpen(false);if(event==='SIGNED_OUT')setEnteredUser(null);
@@ -78,7 +76,8 @@ export function DawnGame() {
     return () => { data.subscription.unsubscribe(); clearInterval(timer); };
   }, [qc]);
   useEffect(()=>{ startAmbientMusic(); return stopAmbientMusic; },[]);
-  useEffect(()=>{ setAudioLevels({audio:sound,master:60,music:musicVolume,effects:60}); },[sound,musicVolume]);
+  useEffect(()=>{try{const raw=localStorage.getItem('dawn-preferences');if(raw){const saved=JSON.parse(raw);setPreferences({audio:saved.audio!==false,music:typeof saved.music==='number'?Math.max(0,Math.min(100,saved.music)):35,effects:typeof saved.effects==='number'?Math.max(0,Math.min(100,saved.effects)):60,track:saved.track==='original'?'original':'legend'});}}catch{}setPreferencesReady(true);},[]);
+  useEffect(()=>{if(!preferencesReady)return;setAmbientTrack(preferences.track);setAudioLevels({audio:preferences.audio,master:60,music:preferences.music,effects:preferences.effects});try{localStorage.setItem('dawn-preferences',JSON.stringify(preferences));}catch{}},[preferences,preferencesReady]);
   useEffect(() => { if (state.data) { setOffset(Date.parse(state.data.serverTime)-Date.now()); if (!state.data.character && user) setCreationOpen(true); } }, [state.data,user]);
 
 
@@ -109,14 +108,13 @@ export function DawnGame() {
   if(state.isPending)return <div className="dawn-app login-screen"><img className="login-world" src={referenceArt.hub} alt="Moonlit cathedral"/><div className="login-content"><LoaderCircle className="animate-spin"/><h2>Finding your bloodline…</h2></div></div>;
   if(character&&enteredUser!==user.id)return <div className="dawn-app login-screen character-selection"><img className="login-world" src={referenceArt.hub} alt="Moonlit cathedral"/><div className="login-vignette"/><div className="selection-content"><img className="selection-logo" src={art.logo} alt="DAWN PATH"/><h1>Choose your character</h1><div className="selection-portrait"><img src={characterArt} alt={`${character.gender} ${character.class}`}/><div className="portrait-ornament"/></div><h2>{character.name}</h2><p>Level {character.level} · {character.race} · {character.class}</p><Button className="gothic-button" onClick={()=>{setEnteredUser(user.id);setLocation('The Inn');startAmbientMusic();}}>Enter the realm<ChevronRight/></Button><Button variant="ghost" onClick={()=>supabase.auth.signOut()}><LogOut/>Switch account</Button></div></div>;
   return <div className="dawn-app">
-    <ReferenceStage location={location} character={character} characterArt={characterArt} creation={creationOpen} signedIn={!!user} sound={sound} onGo={name=>{if(character){setCreationOpen(false);go(name);}}} onCreation={()=>{setCreationOpen(true);setLocation('Cathedral');}} onSignIn={()=>setAuthOpen(true)} onSettings={()=>setSettingsOpen(true)} onSound={()=>setSound(!sound)} onBoard={()=>{setBoard(!board);}} onCloseCreation={()=>{if(character)setCreationOpen(false);}} onRefill={()=>act('refill')} busy={busy} creationChildren={<CharacterCreation busy={busy} error={error} onCreate={payload=>act('create',payload)}/>}>
+    <ReferenceStage location={location} character={character} characterArt={characterArt} creation={creationOpen} signedIn={!!user} onGo={name=>{if(character){setCreationOpen(false);go(name);}}} onCreation={()=>{setCreationOpen(true);setLocation('Cathedral');}} onSignIn={()=>setAuthOpen(true)} onSettings={()=>setSettingsOpen(true)} onBoard={()=>{setBoard(!board);}} onCloseCreation={()=>{if(character)setCreationOpen(false);}} onRefill={()=>act('refill')} busy={busy} creationChildren={<CharacterCreation busy={busy} error={error} onCreate={payload=>act('create',payload)}/>}>
     <div key={location} className={`reference-content ${creationOpen?'hidden':''} ${location==='The Inn'?'inn-live-scene':location==='Cathedral'?'scene-clear':''}`}>
       {error && <div role="alert" className="game-error">{error}<Button variant="ghost" size="icon" aria-label="Dismiss error" onClick={() => setError('')}><X/></Button></div>}
       {state.error && <div className="game-error" role="alert">Your character could not be loaded.<Button variant="ghost" onClick={() => state.refetch()}>Try again</Button></div>}
       {character?.activity && <section className="active-mission"><div className="active-icon"><Clock/></div><div><span className="eyebrow">{remaining ? 'ACTIVITY IN PROGRESS' : 'ACTIVITY COMPLETE'}</span><h2>{character.activity.name}</h2></div><strong className="countdown">{time}</strong>{remaining ? character.activity.type==='mission' ? <Button className="gothic-button" disabled={busy} onClick={() => act('instant')}>Finish now <Currency kind="petals" amount={instantCost(remaining)}/></Button> : <Button variant="outline" disabled={busy} onClick={() => act('cancel')}>Abandon shift</Button> : <Button className="gothic-button" disabled={busy} onClick={() => act(character.activity?.type==='mission' ? 'battle' : 'complete')}>{character.activity.type==='mission' ? 'Enter battle' : 'Collect Gold'}<Swords/></Button>}</section>}
       {location === 'The Inn' && board && character && <InnContracts character={character} busy={busy} onClose={()=>setBoard(false)} onAccept={id=>{void act('mission',{id});setBoard(false);}}/>}
       {location === 'The Sanctum' && character && <AttributePanel character={character} busy={busy} act={act}/>}
-      {location === 'Night Watch' && <section className="content-section"><div className="section-header"><div><Eye/><h2>Stand watch over the realm</h2></div></div><div className="watch-panel"><Moon size={42}/><h2>Until the morning bells</h2><p>The cathedral needs eyes on the walls. Return at the end of your shift to collect your pay.</p><label htmlFor="watch-hours">Shift duration <strong>{hours} {hours===1?'hour':'hours'}</strong></label><input id="watch-hours" type="range" min="1" max="10" value={hours} onChange={e=>setHours(Number(e.target.value))}/><div className="watch-reward"><Coins/>{(character?.level ?? 1)*35*hours}<span>Gold</span></div><Button className="gothic-button" disabled={busy || !!character?.activity} onClick={()=>act('watch',{hours})}><Eye/>Begin shift</Button></div></section>}
       {['Inventory','The Armory','The Stable'].includes(location)&&<ProgressionPanel location={location} character={character} busy={busy} act={act}/>}
 
       <WorldPanel location={location} character={character} busy={busy} act={act} userId={user?.id??null} onSignIn={()=>setAuthOpen(true)} now={now+offset} onGo={go}/>
@@ -127,7 +125,7 @@ export function DawnGame() {
     {result&&character&&(result.log?.length?<BattlePanel key={result.title+String(result.maxHp)} result={result} character={character} onClose={()=>setResult(undefined)}/>:<div className="in-frame-result" role="dialog" aria-label={result.title??'Reward'}><h2>{result.title}</h2><div className="result-rewards"><Currency amount={result.gold??0}/><span><Sparkles/>{result.xp??0} XP</span></div><Button className="gothic-button" onClick={()=>setResult(undefined)}>Continue<ChevronRight/></Button></div>)}
     {authOpen&&<div className="in-frame-result auth-modal" role="dialog" aria-label="Sign in"><Button variant="ghost" size="icon" className="result-close" aria-label="Close sign in" onClick={()=>setAuthOpen(false)}><X/></Button><h2>Answer the night’s call</h2><p>Your bloodline. Your character. Your destiny.</p><img src={art.logo} alt="DAWN PATH"/><p className="modal-copy">The cathedral gates await. Enter the eternal night with your Google account.</p><Button className="google-button" disabled={busy} onClick={signIn}>{busy ? <LoaderCircle className="animate-spin"/> : <GoogleMark/>}Continue with Google</Button>{error && <p role="alert" className="text-destructive">{error}</p>}<span className="auth-footnote"><Shield size={13}/> One account. One character. One shared world.</span></div>}
 
-    {settingsOpen&&<div className="in-frame-result" role="dialog" aria-label="Settings"><Button variant="ghost" size="icon" className="result-close" aria-label="Close settings" onClick={()=>setSettingsOpen(false)}><X/></Button><h2>Settings</h2><p>The sounds of the eternal night.</p><label className="setting-toggle"><span>Audio enabled</span><input type="checkbox" checked={sound} onChange={e=>setSound(e.target.checked)}/></label><label className="music-volume">Ambient music <output>{musicVolume}%</output><input aria-label="Ambient music volume" type="range" min="0" max="100" value={musicVolume} onChange={e=>setMusicVolume(Number(e.target.value))}/></label><p>{user ? 'Signed in with Google' : 'Not signed in'}</p>{user && <Button variant="outline" onClick={async()=>{await qc.cancelQueries();qc.clear();await supabase.auth.signOut();setSettingsOpen(false);setCreationOpen(false);setResult(undefined);setLocation('Cathedral');}}><LogOut/>Sign out</Button>}</div>}
+    {settingsOpen&&<GameSettings preferences={preferences} onChange={setPreferences} onClose={()=>setSettingsOpen(false)} onSignOut={()=>{void (async()=>{await qc.cancelQueries();qc.clear();await supabase.auth.signOut();setSettingsOpen(false);setCreationOpen(false);setResult(undefined);setLocation('Cathedral');})();}}/>}
     </ReferenceStage>
 
   </div>;
