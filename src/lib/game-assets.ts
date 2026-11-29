@@ -29,7 +29,18 @@ import navDungeons from '@/assets/reference-nav-dungeons.webp.asset.json';
 import navCoven from '@/assets/reference-nav-coven.webp.asset.json';
 import navMail from '@/assets/reference-nav-mail.webp.asset.json';
 import navRanking from '@/assets/reference-nav-ranking.webp.asset.json';
+import { gearImages } from './illustrated-assets';
 export { illustratedRooms as locationArt, illustratedMonsters as monsters, characterPortrait, equipmentImage, gearImages, illustratedBorders } from './illustrated-assets';
+
+// Preserve the export contract for game modules already loaded in an open tab.
+export const equipmentArt = [gearImages['blade'], gearImages['staff'], gearImages['daggers'], gearImages['chest'], gearImages['amulet'], gearImages['potion']];
+export function itemArt(stat = 'str') {
+  const key = stat === 'mag' || stat === 'wis' ? 'staff'
+    : stat === 'agi' || stat === 'spd' ? 'daggers'
+    : stat === 'arm' || stat === 'vit' ? 'chest'
+    : stat === 'res' || stat === 'lck' || stat === 'lee' ? 'amulet' : 'blade';
+  return gearImages[key];
+}
 
 export const referenceArt = { hub:hubFrame.url, inn:innFrame.url, sidebar:sidebarFrame.url, creationSidebar:creationSidebar.url, player:playerFrame.url, title:titleFrame.url, name:nameFrame.url, save:saveFrame.url, blood:bloodFrame.url, portrait:portraitFrame.url };
 export const referenceNavigation = [

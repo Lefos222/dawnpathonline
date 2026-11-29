@@ -39,3 +39,4 @@ use the editor.
 - Keep equipped items in a separate slot-keyed loadout and backpack items in their own list; transactional swaps prevent duplication and preserve independent capacity.
 - Resolve asynchronous player duels under ordered character locks with unique request IDs, cooldowns and pair limits; this makes rewards exactly-once without modifying offline opponents.
 - Centralize gender portraits and item/room artwork in the client-safe illustrated manifest, and use nine-slice supplied ornament borders; this keeps all displays consistent without stretching artwork.
+- Preserve legacy asset-manifest exports when replacing artwork APIs; already-open preview modules must still link successfully during updates.
