@@ -952,7 +952,5 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
 .music-volume output { margin-left:auto; }
 .music-volume input { width:100%; accent-color:var(--primary); }
 .contract-detail { border:14px solid transparent; border-image:var(--ui-contract) 28 45 stretch; padding:8px; }
-.reference-nav>button[aria-label="The Alchemist"]>img { display:none; }
-.reference-nav>button[aria-label="The Alchemist"]::before { content:""; position:absolute; left:4%; top:9%; width:20%; height:82%; background:var(--ui-potion) center/contain no-repeat; }
 @media(min-width:1700px) { .merchant-layout { grid-template-columns:minmax(220px,.8fr) minmax(200px,1fr); } .merchant-item { width:100%; max-height:180px; } .merchant-stock { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media(max-width:600px) { .location-title { left:12%; right:12%; height:12%; } .location-title h2 { font-size:13px; } .reference-creation-title h2 { font-size:10px; } .reference-player { border-width:5px; } .reference-player-face { width:24%; } .reference-player-data { left:29%; } .merchant-inspector { padding:5px; } .reference-content .gothic-button { border-width:8px; min-height:44px; padding:4px; } .merchant-item>span { font-size:8px; } }
