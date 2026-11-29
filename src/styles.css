@@ -1090,3 +1090,59 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
 
 /* Native game cursor, with the fingertip as its click hotspot. */
 .dawn-app, .dawn-app * { cursor: url("/__l5e/assets-v1/cb1f6cce-7792-4a47-8ca2-923c0a52d376/bloody-hand-cursor.png") 2 2, pointer !important; }
+
+/* Reference inventory: equipment and training left, illustrated storage right. */
+.reference-content:has(.reference-inventory) { inset:14% 3% 12%; background:var(--popover); padding:0; }
+.reference-inventory { max-width:none; padding:14px; }
+.inventory-columns { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; }
+.inventory-character-column { min-width:0; }
+.reference-inventory .equipment-identity { margin-bottom:12px; }
+.inventory-doll { display:grid; grid-template-columns:minmax(44px,.7fr) minmax(90px,2fr) minmax(44px,.7fr); gap:7px; }
+.inventory-side-slots { display:grid; grid-template-rows:repeat(3,minmax(0,1fr)); gap:7px; }
+.inventory-doll .loadout-slot { height:auto; width:100%; min-height:44px; aspect-ratio:1; }
+.inventory-portrait { display:flex; flex-direction:column; justify-content:end; align-items:center; min-width:0; border:1px solid var(--gold-muted); background:var(--item-well); overflow:hidden; }
+.inventory-portrait>img { width:100%; min-height:0; flex:1; object-fit:contain; }
+.inventory-portrait>strong { color:var(--gold); font-family:var(--font-heading); font-size:14px; overflow-wrap:anywhere; text-align:center; }
+.inventory-portrait>span { color:var(--muted-foreground); font-size:11px; padding-bottom:8px; }
+.inventory-level { position:relative; grid-column:1/-1; height:24px; border:1px solid var(--gold-muted); }
+.inventory-level>progress { width:100%; height:100%; accent-color:var(--success); }
+.inventory-level>span { position:absolute; inset:0; display:grid; place-items:center; font-size:11px; color:var(--foreground); background:var(--panel-glass); }
+.inventory-bottom-slots { grid-column:1/-1; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; }
+.inventory-attributes { padding:0; margin-top:12px; background:none; }
+.inventory-attributes .attribute-tools .collection-tabs { margin:0 0 8px; }
+.inventory-attributes .stat-grid { gap:6px; }
+.inventory-attributes .stat-training { grid-template-columns:minmax(0,1fr) auto 38px; grid-template-rows:1fr; gap:5px; padding:7px; min-height:48px; border:1px solid var(--merchant-line); }
+.inventory-attributes .stat-training>svg { display:none; }
+.inventory-attributes .stat-training>div>span { font-size:11px; }
+.inventory-attributes .stat-training>strong { font-size:16px; }
+.inventory-attributes .stat-training>.attribute-buy { grid-column:3; grid-row:1; width:38px; min-height:38px; height:38px; padding:0; }
+.inventory-attributes .attribute-buy>.train-label,.inventory-attributes .attribute-buy>.game-currency,.inventory-attributes .attribute-buy>svg:last-child:not(:first-child) { display:none; }
+.inventory-backpack-column { position:relative; min-width:0; isolation:isolate; padding:12px; border-left:1px solid var(--gold-muted); min-height:480px; }
+.inventory-workshop-art { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:70% center; z-index:0; }
+.inventory-backpack-column> :not(.inventory-workshop-art) { position:relative; z-index:1; }
+.reference-content .inventory-attributes.content-section { padding:0; }
+@media(min-width:701px) {
+ .inventory-doll { grid-template-columns:58px minmax(90px,1fr) 58px; }
+ .inventory-doll .inventory-side-slots .loadout-slot { height:58px; }
+ .inventory-doll .inventory-bottom-slots .loadout-slot { height:58px; aspect-ratio:auto; }
+ .inventory-portrait { height:188px; }
+ .inventory-portrait>img { height:140px; }
+}
+.reference-inventory .backpack-heading { border:0; padding:0 0 10px; color:var(--gold); text-shadow:var(--ornate-shadow); }
+.reference-inventory .backpack-heading>span { color:var(--foreground); background:var(--panel-glass); padding:4px 8px; }
+.reference-inventory .backpack-grid { gap:6px; }
+.reference-inventory .backpack-cell { aspect-ratio:1; background:var(--panel-glass); }
+.reference-inventory .inventory-potions { background:var(--panel-glass); padding:8px; margin-top:8px; flex-wrap:wrap; }
+.reference-inventory .item-inspector { position:sticky; bottom:0; z-index:5; flex-wrap:wrap; box-shadow:var(--ornate-shadow); }
+@media(min-width:1700px) { .reference-inventory { max-width:1200px; } .inventory-columns { gap:28px; } }
+@media(max-width:700px) {
+ .reference-content:has(.reference-inventory) { inset:14% 3% 12%; }
+ .reference-inventory { padding:8px; }
+ .inventory-columns { grid-template-columns:minmax(0,1fr); gap:12px; }
+ .inventory-doll { grid-template-columns:minmax(44px,1fr) minmax(90px,2.5fr) minmax(44px,1fr); }
+ .inventory-backpack-column { min-height:360px; border-left:0; border-top:1px solid var(--gold-muted); }
+ .inventory-attributes .stat-training { padding:5px; gap:3px; }
+ .inventory-attributes .stat-training small { font-size:8px; }
+ .inventory-attributes .stat-training>div>span { font-size:10px; }
+ .inventory-attributes .stat-training>strong { font-size:14px; }
+}

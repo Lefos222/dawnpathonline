@@ -1,5 +1,7 @@
 # DAWN PATH
 
+- [x] Recreate reference inventory with ten equipment positions, attributes below the loadout, illustrated backpack workshop and working item/training controls; verified saved training as a temporary test player.
+
 - [x] Add the bloody-hand cursor and remove mission/adventure completion fees; verified zero-Gold start/completion and full rewards.
 
 - [x] Rebuild animated two-sided combat, larger training controls and paper-doll inventory; polish seven room backgrounds.
