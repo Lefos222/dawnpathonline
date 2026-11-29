@@ -8,7 +8,7 @@ const voices:Record<string,{name:string;lines:string[]}>= {
   'The Alchemist':{name:'Mistress Vesper',lines:['Every relic has a price. Some prices are written in blood.','Power can be distilled. Wisdom cannot.','A little soulglass can turn a whisper into a storm.']},
   'The Stable':{name:'The Stablemaster',lines:['These beasts fear neither graves nor the dawn.','Your mount will shorten the road, not the danger.','The pale mare knows the way through the blackwood.']},
   'Abyssal Catacombs':{name:'The Ferryman',lines:['The deeper you go, the louder the dead become.','Another monster waits beyond every victory.','Do not spend your last breath bargaining with the abyss.']},
-  'Blood Arena':{name:'The Marshal',lines:['The dead make patient opponents.','Hone your blade on the creatures of the night.','Armor keeps you standing. Precision ends the fight.']},
+  'Blood Arena':{name:'The Marshal',lines:['Your rivals are flesh and blood. Let their names be remembered.','Challenge another bloodline. The Arena belongs to players.','Armor keeps you standing. Precision ends the fight.']},
   'The Sanctum':{name:'The Bloodwarden',lines:['Train according to your hunger, not another soul’s command.','Twelve paths of power. None are closed to you.','Your class is a beginning, never a cage.']},
   'The Coven':{name:'Elder Draven',lines:['The realm speaks with many voices. Listen.','Blood binds us. Ambition divides us.','A lone wanderer need not remain alone.']},
   'Hall of Fame':{name:'The Archivist',lines:['No final chapter is written for the ambitious.','History favors those who return from the darkness.','Names fade. Deeds remain.']},

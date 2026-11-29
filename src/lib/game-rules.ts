@@ -10,6 +10,20 @@ export const statDefinitions = [
   {key:'pen',name:'Penetration',effect:'Damage multiplier'}, {key:'lee',name:'Lifesteal',effect:'Heal on successful attacks'},
 ] as const;
 export const classPrimaryStats:Record<string,string[]> = {'Bloodwarrior':['str','vit','arm'],'Necromancer':['mag','wis','lee'],'Plague Bringer':['mag','wis','res'],'Shadow Assassin':['agi','spd','pre']};
+export const equipmentSlots=['Head','Chest','Gloves','Boots','Main Hand','Off-Hand / Relic','Amulet','Ring','Talisman','Cloak'] as const;
+export const backpackCapacity=15;
+export const arenaCooldownSeconds=600;
+export const gearCatalog=[
+ {name:'Bloodforged Blade',art:'blade',slot:'Main Hand',stat:'str'}, {name:'Soulglass Staff',art:'staff',slot:'Main Hand',stat:'mag'},
+ {name:'Pestilent Scythe',art:'scythe',slot:'Main Hand',stat:'wis'}, {name:'Nightfang Daggers',art:'daggers',slot:'Main Hand',stat:'agi'},
+ {name:'Gravekeeper Helm',art:'helmet',slot:'Head',stat:'arm'}, {name:'Crimson Cuirass',art:'chest',slot:'Chest',stat:'vit'},
+ {name:'Ironbound Gauntlets',art:'gloves',slot:'Gloves',stat:'pre'}, {name:'Cryptwalker Boots',art:'boots',slot:'Boots',stat:'spd'},
+ {name:'Shadowwoven Cloak',art:'cloak',slot:'Cloak',stat:'res'}, {name:'Crimson Signet',art:'ring',slot:'Ring',stat:'lck'},
+ {name:'Wraith Amulet',art:'amulet',slot:'Amulet',stat:'lee'}, {name:'Whispering Grimoire',art:'relic',slot:'Off-Hand / Relic',stat:'mag'},
+ {name:'Moonbound Talisman',art:'talisman',slot:'Talisman',stat:'res'},
+] as const;
+export const gearPrice=(level:number,index:number)=>level*(30+index*10);
+export const gearRarity=(index:number)=>index===11?'Epic':[5,9,10].includes(index)?'Rare':'Uncommon';
 export const instantCost = (remainingSeconds: number) => Math.max(0, Math.ceil(remainingSeconds / 300));
 export const regenerateEnergy = (energy: number, elapsedSeconds: number) => Math.min(100, energy + Math.max(0, Math.floor(elapsedSeconds / 300)));
 export const missionDefinitions = [
@@ -18,11 +32,13 @@ export const missionDefinitions = [
   { id: 3, name: 'Raid the Alchemist’s Carriage', description: 'Stolen blood is being carried through the blackwood. Intercept the carriage before sunrise.', tier: 'Difficult', minutes: 15, energy: 15, xp: 24, gold: 70, image: 'vampire' },
 ] as const;
 export type BattleTurn = { actor: string; ability: string; damage: number; playerHp: number; enemyHp: number; round: number };
-export type GameItem = { id:string; name:string; rarity:string; slot:string; stat?:string; level:number; bonus:number; equipped:boolean; sell:number };
+export type GameItem = { id:string; name:string; rarity:string; slot:string; stat?:string; art?:string; level:number; bonus:number; equipped:boolean; sell:number };
 export type Character = {
   id: string; name: string; race: string; class: string; gender: string; level: number; xp: number; gold: number; bloodstones: number;
   blood_energy: number; attributes: Record<string, number>; bought: Record<string, number>; attribute_points: number;
   activity: null | { type: string; name: string; ends: string; id?: number; monster?:number; gold: number; xp?: number };
   completed_missions: number; inventory: GameItem[]; mount: null|{name:string;speed:number;expires:string}; daily_streak:number; daily_date:string|null; shop_sold:number[]; refill_count:number;
+  equipment:Record<string,GameItem>; honor:number; arena_ready_at:string|null;
 };
-export type GameResponse = { character: Character | null; serverTime: string; result?: { title?: string; victory?: boolean; gold?: number; xp?: number; log?: BattleTurn[]; maxHp?: number; enemyMaxHp?: number; loot?:GameItem; monster?:number } };
+export type ArenaOpponent={id:string;name:string;race:string;class:string;gender:string;level:number;honor:number;rating:number;challengeable:boolean};
+export type GameResponse = { character: Character | null; serverTime: string; result?: { title?: string; victory?: boolean; gold?: number; xp?: number; log?: BattleTurn[]; maxHp?: number; enemyMaxHp?: number; loot?:GameItem; monster?:number;honor?:number;opponent?:{name:string;class:string;gender:string;race:string} } };

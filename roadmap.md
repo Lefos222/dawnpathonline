@@ -1,5 +1,11 @@
 # DAWN PATH
 
+- [x] Current correction: supplied-style illustrated rooms, distinct backgrounds, nine-slice ornate borders, ambient candlelight and duplicate control cleanup.
+- [x] Current correction: supplied male portraits and female Assassin retained, matching female variants for other classes; profile picture opens inventory.
+- [x] Current correction: ten equipment positions per class, fifteen separate backpack spaces, illustrated weapons/armor/relics/rings/talisman and mounts.
+- [x] Current correction: Arena fights real player characters; six matching monster portraits remain in Catacombs and missions.
+- [x] Verified with a signed-in test player: gender changes for all four classes, gear purchase/equip/reload, distinct room images, real-player duel, saved cooldown, exactly-once reward replay, self-duel and farming denial, desktop and phone inventory containment.
+
 - [x] Current expansion: every location, activity, battle, sign-in, settings and chat inside the browser-filling frame, with fullscreen control.
 - [x] Current expansion: twelve trainable class-weighted stats, uncapped leveling, secure gold and rarity equipment.
 - [x] Current expansion: generated shop, monster and equipment artwork; NPC dialogue and shared world chat.
@@ -12,5 +18,5 @@
 - [x] Progression delivered: attributes, inventory, equipment shops and mounts.
 
 ## Future systems not delivered in this expansion
-- Consumable potions, asynchronous player-versus-player Arena, coven membership/upgrades/wars, private mail and shared rankings. Arena currently offers monster trials; Coven/Mail/Hall screens show shared chat and personal chronicle, not those future systems.
+- Consumable potions, coven membership/upgrades/wars, private mail and shared rankings. Arena now supports asynchronous player-versus-player fights; Coven/Mail/Hall screens still show shared chat and personal chronicle.
 - Licensed music and comprehensive long-term economy balancing.

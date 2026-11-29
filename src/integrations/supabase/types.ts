@@ -14,9 +14,58 @@ export type Database = {
   }
   public: {
     Tables: {
+      arena_duels: {
+        Row: {
+          challenger_id: string
+          created_at: string
+          gold_reward: number
+          honor_delta: number
+          id: string
+          opponent_id: string
+          result: Json
+          victory: boolean
+        }
+        Insert: {
+          challenger_id: string
+          created_at?: string
+          gold_reward: number
+          honor_delta: number
+          id: string
+          opponent_id: string
+          result: Json
+          victory: boolean
+        }
+        Update: {
+          challenger_id?: string
+          created_at?: string
+          gold_reward?: number
+          honor_delta?: number
+          id?: string
+          opponent_id?: string
+          result?: Json
+          victory?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "arena_duels_challenger_id_fkey"
+            columns: ["challenger_id"]
+            isOneToOne: false
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "arena_duels_opponent_id_fkey"
+            columns: ["opponent_id"]
+            isOneToOne: false
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       characters: {
         Row: {
           activity: Json | null
+          arena_ready_at: string | null
           attribute_points: number
           attributes: Json
           blood_energy: number
@@ -28,8 +77,10 @@ export type Database = {
           daily_date: string | null
           daily_streak: number
           energy_updated_at: string
+          equipment: Json
           gender: string
           gold: number
+          honor: number
           id: string
           inventory: Json
           level: number
@@ -45,6 +96,7 @@ export type Database = {
         }
         Insert: {
           activity?: Json | null
+          arena_ready_at?: string | null
           attribute_points?: number
           attributes?: Json
           blood_energy?: number
@@ -56,8 +108,10 @@ export type Database = {
           daily_date?: string | null
           daily_streak?: number
           energy_updated_at?: string
+          equipment?: Json
           gender: string
           gold?: number
+          honor?: number
           id?: string
           inventory?: Json
           level?: number
@@ -73,6 +127,7 @@ export type Database = {
         }
         Update: {
           activity?: Json | null
+          arena_ready_at?: string | null
           attribute_points?: number
           attributes?: Json
           blood_energy?: number
@@ -84,8 +139,10 @@ export type Database = {
           daily_date?: string | null
           daily_streak?: number
           energy_updated_at?: string
+          equipment?: Json
           gender?: string
           gold?: number
+          honor?: number
           id?: string
           inventory?: Json
           level?: number
@@ -199,6 +256,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      dawn_arena: {
+        Args: { p_bypass?: boolean; p_opponent: string; p_request: string }
+        Returns: Json
+      }
+      dawn_arena_opponents: { Args: { p_search?: string }; Returns: Json }
       dawn_battle: { Args: never; Returns: Json }
       dawn_chat: { Args: { p_body: string }; Returns: Json }
       dawn_combat: { Args: never; Returns: Json }
@@ -208,6 +270,10 @@ export type Database = {
         Returns: Json
       }
       dawn_game: { Args: { p_action: string; p_payload?: Json }; Returns: Json }
+      dawn_loadout: {
+        Args: { p_action: string; p_payload: Json }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never

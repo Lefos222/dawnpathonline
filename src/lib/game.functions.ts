@@ -1,18 +1,26 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import type { GameResponse } from './game-rules';
+import type { GameResponse, ArenaOpponent } from './game-rules';
 
 export const gameAction = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ action: z.enum(['state','create','mission','instant','complete','attribute','watch','cancel','battle','refill','point','mount','daily','buy','refresh','equip','sell','settings','magicbuy','hunt']), payload: z.record(z.union([z.string().max(100), z.number().finite(), z.boolean()])).default({}) }))
+  .inputValidator(z.object({ action: z.enum(['state','create','mission','instant','complete','attribute','watch','cancel','battle','refill','point','mount','daily','buy','refresh','equip','sell','settings','magicbuy','hunt','gearbuy','arena']), payload: z.record(z.union([z.string().max(100), z.number().finite(), z.boolean()])).default({}) }))
   .handler(async ({ data, context }): Promise<GameResponse> => {
-    const { data: response, error } = data.action === 'battle'
+    const { data: response, error } = data.action === 'arena'
+      ? await context.supabase.rpc('dawn_arena',{p_opponent:z.string().uuid().parse(data.payload['opponent']),p_request:z.string().uuid().parse(data.payload['request']),p_bypass:data.payload['bypass']===true})
+      : data.action === 'battle'
       ? await context.supabase.rpc('dawn_battle')
       : await context.supabase.rpc('dawn_expand', { p_action: data.action, p_payload: data.payload });
     if (error) throw new Error(error.message);
     return response as unknown as GameResponse;
   });
+
+export const arenaOpponents=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({search:z.string().max(16).default('')})).handler(async({data,context}):Promise<ArenaOpponent[]>=>{
+ const {data:rows,error}=await context.supabase.rpc('dawn_arena_opponents',{p_search:data.search});
+ if(error)throw new Error(error.message);
+ return rows as unknown as ArenaOpponent[];
+});
 
 export const worldMessages = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
   const {data,error}=await context.supabase.from('world_messages').select('id,character_name,body,created_at').order('created_at',{ascending:false}).limit(50);

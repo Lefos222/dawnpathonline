@@ -36,3 +36,6 @@ use the editor.
 - Render reference scenes with aspect-ratio-locked frames and aligned live controls; keep gameplay state outside the presentation frame so restyling cannot change progression.
 - Mount all contextual panels, activity controls, combat results and world chat inside the viewport-bound reference world; this prevents any menu flow from escaping below the illustrated frame.
 - Extend game mutations through the authenticated transactional expansion RPC and keep world-chat sends rate-limited under a character lock; this preserves authoritative progression and shared-chat safety.
+- Keep equipped items in a separate slot-keyed loadout and backpack items in their own list; transactional swaps prevent duplication and preserve independent capacity.
+- Resolve asynchronous player duels under ordered character locks with unique request IDs, cooldowns and pair limits; this makes rewards exactly-once without modifying offline opponents.
+- Centralize gender portraits and item/room artwork in the client-safe illustrated manifest, and use nine-slice supplied ornament borders; this keeps all displays consistent without stretching artwork.
