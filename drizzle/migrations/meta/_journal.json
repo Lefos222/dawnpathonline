@@ -15,6 +15,13 @@
       "when": 1795980755679,
       "tag": "0001_dawn_mission_combat",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795981087666,
+      "tag": "0002_dawn_inventory_mounts_daily",
+      "breakpoints": true
     }
   ]
 }

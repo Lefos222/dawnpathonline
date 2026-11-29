@@ -362,6 +362,37 @@ input[type='range'] { accent-color:var(--gold); width:100%; margin:15px 0; }
 .watch-reward span { font-size:12px; }
 .inventory-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:15px; max-width:620px; margin:25px auto; }
 .inventory-slot { aspect-ratio:1; border:1px solid var(--border); background:var(--card); display:grid; place-items:center; color:var(--border); }
+.shop-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.shop-item { border:1px solid var(--border); border-radius:4px; background:var(--card); text-align:center; padding:22px 15px 18px; }
+.shop-item h3 { color:var(--gold); font-size:13px; margin:10px 0; }
+.shop-item p { color:var(--muted-foreground); font-size:12px; }
+.item-emblem { margin:0 auto 13px; width:70px; height:70px; display:grid; place-items:center; border:1px solid var(--gold-muted); background:var(--background); }
+.item-emblem svg { width:35px; height:35px; color:var(--gold); }
+.shop-price { display:flex; justify-content:center; gap:15px; margin:15px 0; color:var(--gold); font-size:15px; }
+.shop-price span { display:flex; align-items:center; gap:5px; }
+.shop-price svg { width:15px; height:15px; }
+.shop-item>.gothic-button { width:100%; }
+.item-rarity { font-size:9px; color:var(--muted-foreground); }
+.rarity-Crimson { border-color:var(--primary); }
+.rarity-Cursed { border-color:var(--gold); }
+.mount-active { display:flex; align-items:center; gap:9px; font-size:13px; color:var(--success); padding:12px 0 20px; }
+.mount-active span { margin-left:auto; color:var(--muted-foreground); font-size:11px; }
+.inventory-item { border:1px solid var(--border); border-radius:4px; padding:10px; min-width:0; background:var(--card); }
+.inventory-item-icon { display:flex; justify-content:center; color:var(--gold); padding:15px 0; }
+.inventory-item-icon svg { width:25px; height:25px; }
+.inventory-item h3 { font-size:10px; color:var(--gold); margin:8px 0; }
+.inventory-item p { font-size:10px; color:var(--muted-foreground); }
+.inventory-item>div:last-child { display:flex; justify-content:space-between; gap:4px; margin-top:10px; }
+.inventory-item button { padding:0 6px; font-size:10px; }
+.sale-confirm { border:1px solid var(--gold); padding:15px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.sale-confirm p { flex:1; font-size:13px; }
+.daily-section { display:flex; justify-content:space-between; align-items:center; gap:20px; padding:25px 28px; border-bottom:1px solid var(--border); }
+.daily-section>div { display:flex; align-items:center; gap:15px; }
+.daily-section svg { color:var(--gold); }
+.daily-section h2 { color:var(--gold); font-size:15px; }
+.daily-section p { font-family:var(--font-story); color:var(--muted-foreground); margin-top:6px; font-size:14px; }
+.energy-refill { width:23px; height:23px; color:var(--gold); }
+@media(max-width:640px) { .shop-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } .shop-item h3 { font-size:11px; } .shop-item { padding:15px 10px; } .inventory-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; } .daily-section { padding:20px 14px; flex-wrap:wrap; } .daily-section .gothic-button { width:100%; } .mount-active { flex-wrap:wrap; } }
 @media(min-width:1600px) { .location-scene { height:580px; } .game-sidebar { width:258px; } .game-main { margin-left:258px; width:calc(100% - 258px); } .mission-card { padding:20px 20px 0; } }
 @media(max-width:1150px) { .game-sidebar { width:205px; } .game-main { margin-left:205px; width:calc(100% - 205px); } .resource-header,.energy-strip { padding-left:20px; padding-right:20px; } .resources { gap:15px; } .inn-dialogue { gap:14px; padding:15px; } .dialogue-emblem { display:none; } .inn-dialogue h2 { font-size:13px; } .mission-rewards { gap:8px; } .mission-rewards>span:last-child { display:none; } .mission-footer>div { gap:6px; } .mission-top>img { width:43px; height:49px; } .mission-top h3 { font-size:11px; } .mission-section,.content-section { padding-left:20px; padding-right:20px; } .mission-grid { gap:10px; } .mission-card { padding:12px 12px 0; } }
 @media(max-width:900px) { .game-sidebar { width:185px; } .game-main { margin-left:185px; width:calc(100% - 185px); } .realm-link { font-size:11px; gap:9px; padding:0 8px; } .resources { gap:12px; } .currency small { display:none; } .currency { display:flex; align-items:center; } .currency>span { font-size:13px; } .resource-header { padding:0 16px; } .breadcrumb { gap:5px; } .breadcrumb>span { display:none; } .mission-grid { grid-template-columns:1fr; } .mission-card { padding:15px; } .mission-card>p { min-height:0; } .mission-top h3 { font-size:14px; } .mission-rewards>span:last-child { display:flex; } .mission-footer { padding-bottom:0; } .section-aside { display:none; } .inn-dialogue { flex-wrap:wrap; left:20px; right:20px; } .inn-dialogue>.gothic-button { margin-left:0; } .location-scene { height:480px; } .sanctum-layout { grid-template-columns:1fr; } .character-portrait { max-width:220px; margin:0 auto; } }

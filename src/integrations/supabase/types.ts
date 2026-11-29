@@ -25,13 +25,21 @@ export type Database = {
           class: string
           completed_missions: number
           created_at: string
+          daily_date: string | null
+          daily_streak: number
           energy_updated_at: string
           gender: string
           gold: number
           id: string
+          inventory: Json
           level: number
+          mount: Json | null
           name: string
           race: string
+          refill_count: number
+          refill_date: string | null
+          shop_date: string | null
+          shop_sold: Json
           user_id: string
           xp: number
         }
@@ -45,13 +53,21 @@ export type Database = {
           class: string
           completed_missions?: number
           created_at?: string
+          daily_date?: string | null
+          daily_streak?: number
           energy_updated_at?: string
           gender: string
           gold?: number
           id?: string
+          inventory?: Json
           level?: number
+          mount?: Json | null
           name: string
           race: string
+          refill_count?: number
+          refill_date?: string | null
+          shop_date?: string | null
+          shop_sold?: Json
           user_id: string
           xp?: number
         }
@@ -65,13 +81,21 @@ export type Database = {
           class?: string
           completed_missions?: number
           created_at?: string
+          daily_date?: string | null
+          daily_streak?: number
           energy_updated_at?: string
           gender?: string
           gold?: number
           id?: string
+          inventory?: Json
           level?: number
+          mount?: Json | null
           name?: string
           race?: string
+          refill_count?: number
+          refill_date?: string | null
+          shop_date?: string | null
+          shop_sold?: Json
           user_id?: string
           xp?: number
         }
@@ -144,6 +168,8 @@ export type Database = {
     }
     Functions: {
       dawn_battle: { Args: never; Returns: Json }
+      dawn_combat: { Args: never; Returns: Json }
+      dawn_core: { Args: { p_action: string; p_payload?: Json }; Returns: Json }
       dawn_game: { Args: { p_action: string; p_payload?: Json }; Returns: Json }
     }
     Enums: {

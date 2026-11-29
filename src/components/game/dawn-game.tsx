@@ -10,6 +10,8 @@ import { gameAction } from '@/lib/game.functions';
 import { attributeCost, instantCost, missionDefinitions, validName, xpRequired, type Character, type GameResponse } from '@/lib/game-rules';
 import { supabase } from '@/integrations/supabase/client';
 import { lovable } from '@/integrations/lovable';
+import { ProgressionPanel, DailyReward } from './progression-panels';
+import { playGameSound, setAudioLevels } from '@/lib/game-audio';
 
 const locations = [
   { name: 'Cathedral', subtitle: 'The heart of the eternal night', icon: Castle },
@@ -47,7 +49,7 @@ export function DawnGame() {
   const qc = useQueryClient();
   const state = useQuery({ queryKey: ['dawn-character', user?.id], queryFn: () => call({ data: { action: 'state', payload: {} } }), enabled: !!user, refetchInterval: 30000 });
   const character = state.data?.character ?? null;
-  const characterArt = classes.find(c => c.name === character?.class)?.image ?? art.portrait;
+  const characterArt = character?.class === 'Shadow Assassin' && character.gender === 'Female' ? art.portrait : classes.find(c => c.name === character?.class)?.image ?? art.portrait;
   const current = locations.find(l => l.name === location);
   const remaining = character?.activity ? Math.max(0, Math.ceil((Date.parse(character.activity.ends) - now - offset) / 1000)) : 0;
   const turns = result?.log ?? [];
@@ -56,6 +58,7 @@ export function DawnGame() {
 
   useEffect(() => {
     void supabase.auth.getUser().then(({ data }) => setUser(data.user));
+    void supabase.from('profiles').select('settings').maybeSingle().then(({data})=>{ if(data?.settings && typeof data.settings==='object' && !Array.isArray(data.settings)) setSound(data.settings['audio'] !== false); });
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
         setUser(session?.user ?? null); setAuthOpen(false);
@@ -65,6 +68,7 @@ export function DawnGame() {
     const timer = setInterval(() => setNow(Date.now()), 1000); setNow(Date.now());
     return () => { data.subscription.unsubscribe(); clearInterval(timer); };
   }, [qc]);
+  useEffect(()=>{ setAudioLevels({audio:sound,master:60,music:35,effects:60}); },[sound]);
   useEffect(() => { if (state.data) { setOffset(Date.parse(state.data.serverTime)-Date.now()); if (!state.data.character && user) setCreationOpen(true); } }, [state.data,user]);
   useEffect(() => {
     if (!turns.length || battleFinished) return;
@@ -73,6 +77,7 @@ export function DawnGame() {
   }, [turns.length,battleFinished]);
 
   async function act(action: Parameters<typeof call>[0]['data']['action'], payload: Record<string,string|number|boolean> = {}) {
+    playGameSound('click',location);
     if (!user) { setAuthOpen(true); return; }
     if (!character && action !== 'create') { setCreationOpen(true); return; }
     setBusy(true); setError('');
@@ -80,12 +85,12 @@ export function DawnGame() {
       const response = await call({ data: { action, payload } });
       qc.setQueryData(['dawn-character',user.id],response);
       setOffset(Date.parse(response.serverTime)-Date.now());
-      if (response.result?.title) { setResult(response.result); setBattleStep(0); }
+      if (response.result?.title) { setResult(response.result); setBattleStep(0); playGameSound(action==='battle'?'battle':'reward',location); }
       if (action === 'create') { setCreationOpen(false); setLocation('Cathedral'); }
-    } catch (e) { setError(e instanceof Error ? e.message : 'The night is restless. Please try again.'); }
+    } catch (e) { setError(e instanceof Error ? e.message : 'The night is restless. Please try again.'); playGameSound('error',location); }
     finally { setBusy(false); }
   }
-  function go(name: string) { setLocation(name); setMenu(false); setError(''); }
+  function go(name: string) { playGameSound('click',name);setLocation(name); setMenu(false); setError(''); }
   async function signIn() {
     setBusy(true); setError('');
     try { const response = await lovable.auth.signInWithOAuth('google',{ redirect_uri: window.location.origin }); if (response.error) setError(response.error.message); }
@@ -105,7 +110,7 @@ export function DawnGame() {
       </div>
       <div className="nav-label">THE REALM</div>
       <nav aria-label="Game locations">{locations.map(({ name,icon: Icon },i) => <Button key={name} variant="ghost" className={`realm-link ${location === name ? 'active' : ''}`} onClick={() => go(name)}><Icon /><span>{name}</span>{location === name ? <ChevronRight className="nav-arrow"/> : i===8 ? <span className="nav-badge">10</span> : null}</Button>)}</nav>
-      <div className="sidebar-bottom"><Button variant="ghost" className="realm-link" onClick={() => go('Inventory')}><Backpack/><span>Inventory</span><span className="nav-badge">0 / 15</span></Button><Button variant="ghost" className="realm-link" onClick={() => setSettingsOpen(true)}><Settings/><span>Settings</span></Button></div>
+      <div className="sidebar-bottom"><Button variant="ghost" className="realm-link" onClick={() => go('Inventory')}><Backpack/><span>Inventory</span><span className="nav-badge">{character?.inventory?.length ?? 0} / 15</span></Button><Button variant="ghost" className="realm-link" onClick={() => setSettingsOpen(true)}><Settings/><span>Settings</span></Button></div>
       <div className="sidebar-footer"><Moon size={13}/><span>The dawn will not save you.</span></div>
     </aside>
     <main className="game-main">
@@ -113,7 +118,7 @@ export function DawnGame() {
         <div className="breadcrumb"><Button variant="ghost" size="icon" className="mobile-menu" onClick={() => setMenu(true)} aria-label="Open navigation"><Menu/></Button><Castle size={15}/><span>The Realm</span><ChevronRight size={13}/><strong>{location}</strong></div>
         <div className="resources"><div className="currency"><Coins/><span>{character ? character.gold.toLocaleString() : '—'}</span><small>GOLD</small></div><div className="currency bloodstone"><Gem/><span>{character ? character.bloodstones : '—'}</span><small>BLOODSTONES</small></div><Button variant="ghost" size="icon" title={sound ? 'Mute audio' : 'Enable audio'} aria-label={sound ? 'Mute audio' : 'Enable audio'} onClick={() => setSound(!sound)}>{sound ? <Volume2/> : <VolumeX/>}</Button>{!user && <Button className="enter-button" onClick={() => setAuthOpen(true)}>Enter the realm <ChevronRight/></Button>}</div>
       </header>
-      <div className="energy-strip"><div className="energy-title"><Flame size={15}/><span>BLOOD ENERGY</span></div><div className="energy-track"><progress value={character?.blood_energy ?? 100} max="100"/><span>{character?.blood_energy ?? 100} / 100</span></div><span className="energy-regen"><Clock size={12}/> +1 every 5 min</span></div>
+      <div className="energy-strip"><div className="energy-title"><Flame size={15}/><span>BLOOD ENERGY</span></div><div className="energy-track"><progress value={character?.blood_energy ?? 100} max="100"/><span>{character?.blood_energy ?? 100} / 100</span></div><span className="energy-regen"><Clock size={12}/> +1 every 5 min</span>{character&&<Button variant="ghost" size="icon" className="energy-refill" title={`Restore 50 energy · 5 Bloodstones · ${3-(character.refill_count ?? 0)} refills left today`} aria-label="Refill Blood Energy" disabled={busy||character.blood_energy===100} onClick={()=>act('refill')}><Plus/></Button>}</div>
       <section className={`location-scene ${location === 'The Inn' ? 'inn-scene' : 'cathedral-scene'}`}>
         <img className="scene-art" src={location === 'The Inn' ? art.inn : art.cathedral} alt={location === 'The Inn' ? 'The vampire Inn Owner welcomes travelers in a candlelit gothic tavern' : 'The gothic cathedral and its moonlit graveyard'} />
         <div className="scene-shade"/>
@@ -131,8 +136,9 @@ export function DawnGame() {
       {location === 'The Inn' && board && <section className="mission-section"><div className="section-header"><div><ScrollText/><h2>The Mission Board</h2><span className="section-count">3 contracts</span></div><span className="section-aside"><Moon size={13}/> The night rewards the brave</span></div><div className="mission-grid">{missionDefinitions.map((m,i) => <article className="mission-card" key={m.id}><div className="mission-top"><img src={races.find(r=>r.name.toLowerCase()===m.image)?.image} alt={m.image==='spirit' ? 'Crypt spirit' : m.image==='human' ? 'Inquisition scout' : 'Vampire enemy'}/><div><span className={`difficulty difficulty-${i}`}><span/> {m.tier.toUpperCase()}</span><h3>{m.name}</h3></div></div><p>{m.description}</p><div className="mission-rewards"><span title="Guaranteed Gold"><Coins/>{Math.floor(m.gold*(character?.level ?? 1)*(character?.race==='Human' ? 1.03 : 1))}<small>Gold</small></span><span title="Guaranteed XP"><Sparkles/>{m.xp*(character?.level ?? 1)}<small>XP</small></span><span title="Possible equipment drop"><Backpack/><small>Loot chance</small></span></div><div className="mission-footer"><div><span><Clock/>{m.minutes} min</span><span><Flame/>{m.energy} energy</span></div><Button className="mission-accept" disabled={busy || !!character?.activity} onClick={() => act('mission',{id:m.id})}>Accept <ChevronRight/></Button></div></article>)}</div><div className="mission-note"><Shield size={13}/> All contracts are sealed in blood. Energy is spent when a mission begins.</div></section>}
       {location === 'The Sanctum' && <section className="content-section"><div className="section-header"><div><Shield/><h2>{character?.name ?? 'Your Character'}</h2></div><span>{character?.attribute_points ?? 0} attribute points</span></div>{character ? <div className="sanctum-layout"><div className="character-portrait"><img src={characterArt} alt={character.class}/><h2>{character.name}</h2><p>{character.race} · {character.class}</p><span>LEVEL {character.level}</span><progress max={xpRequired(character.level)} value={character.xp}/><small>{character.xp} / {xpRequired(character.level)} XP</small></div><div className="attributes">{['str','agi','mag','vit','lck'].map((k,i)=><div className="attribute-row" key={k}><div><span>{['Strength','Agility','Magic','Vitality','Luck'][i]}</span><small>{['Physical attack & defense','Finesse damage & evasion','Spell damage & resistance','Maximum health','Critical strike chance'][i]}</small></div><strong>{character.attributes[k]}</strong><Button className="attribute-buy" disabled={busy} onClick={()=>act('attribute',{attribute:k})}><Plus/><Coins/>{attributeCost(character.bought[k] ?? 0)}</Button></div>)}</div></div> : <div className="empty-state"><Shield/><h2>A destiny not yet written</h2><Button className="gothic-button" onClick={()=>user ? setCreationOpen(true) : setAuthOpen(true)}>Create your character<ChevronRight/></Button></div>}</section>}
       {location === 'Night Watch' && <section className="content-section"><div className="section-header"><div><Eye/><h2>Stand watch over the realm</h2></div></div><div className="watch-panel"><Moon size={42}/><h2>Until the morning bells</h2><p>The cathedral needs eyes on the walls. Return at the end of your shift to collect your pay.</p><label htmlFor="watch-hours">Shift duration <strong>{hours} {hours===1?'hour':'hours'}</strong></label><input id="watch-hours" type="range" min="1" max="10" value={hours} onChange={e=>setHours(Number(e.target.value))}/><div className="watch-reward"><Coins/>{(character?.level ?? 1)*35*hours}<span>Gold</span></div><Button className="gothic-button" disabled={busy || !!character?.activity} onClick={()=>act('watch',{hours})}><Eye/>Begin shift</Button></div></section>}
-      {location === 'Inventory' && <section className="content-section"><div className="section-header"><div><Backpack/><h2>Your Backpack</h2></div><span>0 / 15 slots</span></div><div className="inventory-grid">{Array.from({length:15},(_,i)=><div className="inventory-slot" key={i}><Plus size={18}/></div>)}</div></section>}
-      {!['The Inn','Cathedral','The Sanctum','Night Watch','Inventory'].includes(location) && <section className="content-section"><div className="empty-state"><Skull/><h2>The gates are sealed</h2><p>{location} is not open yet.</p><Button className="gothic-button" onClick={()=>go('The Inn')}><ArrowLeft/>Return to the Inn</Button></div></section>}
+      {['Inventory','The Armory','The Stable'].includes(location)&&<ProgressionPanel location={location} character={character} busy={busy} act={act}/>}
+      {location==='Cathedral'&&<DailyReward character={character} busy={busy} onClaim={()=>act('daily')}/>}
+      {!['The Inn','Cathedral','The Sanctum','Night Watch','Inventory','The Armory','The Stable'].includes(location) && <section className="content-section"><div className="empty-state"><Skull/><h2>The gates are sealed</h2><p>{location} is not open yet.</p><Button className="gothic-button" onClick={()=>go('The Inn')}><ArrowLeft/>Return to the Inn</Button></div></section>}
       <footer className="game-footer"><span>DAWN PATH <span>·</span> THE ETERNAL NIGHT</span><span><Shield size={12}/> One world. Countless destinies.</span><span>v0.1 · Foundation</span></footer>
     </main>
     <Dialog open={authOpen} onOpenChange={setAuthOpen}><DialogContent className="game-modal auth-modal"><DialogTitle>Answer the night’s call</DialogTitle><DialogDescription>Your bloodline. Your character. Your destiny.</DialogDescription><img src={art.logo} alt="DAWN PATH"/><p className="modal-copy">The cathedral gates await. Enter the eternal night with your Google account.</p><Button className="google-button" disabled={busy} onClick={signIn}>{busy ? <LoaderCircle className="animate-spin"/> : <GoogleMark/>}Continue with Google</Button>{error && <p role="alert" className="text-destructive">{error}</p>}<span className="auth-footnote"><Shield size={13}/> One account. One character. One shared world.</span></DialogContent></Dialog>
