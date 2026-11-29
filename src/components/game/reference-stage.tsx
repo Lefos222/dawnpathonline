@@ -9,10 +9,7 @@ import { NpcDialogue } from './npc-dialogue';
 import { uiArt } from '@/lib/crafted-assets';
 import { Volume2, VolumeX } from 'lucide-react';
 import {useState} from 'react';
-import {Menu,X,Wine,Swords,Crosshair,FlaskConical,Rabbit,Skull,Users,Mail,Trophy} from 'lucide-react';
-import {tavernArt} from '@/lib/tavern-assets';
-const menuIcons=[Wine,Swords,Crosshair,FlaskConical,Rabbit,Skull,Users,Mail,Trophy];
-const menuLabels=['The Inn','Arena','Weapon Shop','Magic Shop','Stable','Dungeons','Guild','Mail','Hall of Blood'];
+import {Menu,X} from 'lucide-react';
 
 type Props={ location:string; character:Character|null; characterArt:string; creation:boolean; signedIn:boolean; sound:boolean; children?:ReactNode; creationChildren?:ReactNode; onGo:(name:string)=>void; onCreation:()=>void; onSignIn:()=>void; onSettings:()=>void; onSound:()=>void; onBoard:()=>void; onCloseCreation:()=>void;onRefill:()=>void;busy:boolean };
 export function ReferenceStage({location,character,characterArt,creation,signedIn,sound,children,creationChildren,onGo,onCreation,onSignIn,onSettings,onSound,onBoard,onCloseCreation,onRefill,busy}:Props) {
@@ -28,7 +25,7 @@ export function ReferenceStage({location,character,characterArt,creation,signedI
           <img className="reference-player-face" src={characterArt} alt={character?.class ?? 'Your character'}/>
           <div className="reference-player-data"><strong>{character?.name ?? 'WANDERER'}{character&&<span> · LV. {character.level}</span>}</strong><div><Currency amount={character?.gold??'—'}/><Currency kind="petals" amount={character?.bloodstones??'—'}/></div></div>
         </Button>
-        <nav className="reference-nav">{referenceNavigation.map((n,i)=>{const Icon=menuIcons[i]??Castle;return <Button key={n.name} variant="ghost" className={`reference-nav-button ${location===n.name?'selected':''}`} aria-label={n.name} title={n.name} onClick={()=>go(n.name)}><img src={tavernArt.menu} alt=""/><span><Icon/>{menuLabels[i]}</span></Button>;})}</nav>
+        <nav className="reference-nav">{referenceNavigation.map(n=><Button key={n.name} variant="ghost" className={`reference-nav-button ${location===n.name?'selected':''}`} aria-label={n.name} title={n.name} onClick={()=>go(n.name)}><img src={n.image} alt=""/></Button>)}</nav>
       </>}
     </aside>
     <main className="reference-world">
