@@ -3,6 +3,8 @@ import { Droplets,Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { referenceArt, referenceNavigation, art, locationArt } from '@/lib/game-assets';
+import { innScene } from '@/lib/inn-scene-assets';
+import { InnBloodBar } from './inn-blood-bar';
 import type { Character } from '@/lib/game-rules';
 import { Settings } from 'lucide-react';
 import { NpcDialogue } from './npc-dialogue';
@@ -28,12 +30,12 @@ export function ReferenceStage({location,character,characterArt,creation,signedI
       </>}
     </aside>
     <main className="reference-world">
-      <img key={creation?'creation':location} className={`reference-world-art ${locationArt[location]&&!creation?'generated-scene':''}`} src={creation?referenceArt.hub:locationArt[location]??(location==='The Inn'?referenceArt.inn:referenceArt.hub)} alt={`${location} gothic scene`}/>
+      <img key={creation?'creation':location} className={`reference-world-art ${locationArt[location]&&!creation?'generated-scene':''} ${location==='The Inn'&&!creation?'inn-hall-art':''}`} src={creation?referenceArt.hub:location==='The Inn'?innScene.hall:locationArt[location]??referenceArt.hub} alt={`${location} gothic scene`}/>
       <h1 className="sr-only">{creation?'Choose your name and character':location==='Cathedral'?'Choose your destiny':location}</h1>
       {!creation&&worldLayer}
       {creation ? creationChildren : <>
         {locationArt[location]&&location!=='The Inn'&&<div className="location-title"><img src={uiArt.title} alt=""/><h2>{location==='The Alchemist'?'Magic Shop':location==='The Armory'?'Weapon Shop':location}</h2></div>}
-        {location==='The Inn'&&<><Button variant="ghost" className="innkeeper-scene-hit" aria-label="Ask the Innkeeper for missions" onClick={onBoard}/><div className="reference-blood" aria-label={`Blood Energy ${character?.blood_energy??100} of 100`}><img className="reference-blood-frame" src={referenceArt.blood} alt=""/><progress value={character?.blood_energy??100} max={100}/><div className="reference-blood-value">BLOOD {character?.blood_energy??100} / 100</div></div><Button variant="outline" className="blood-refill" aria-label="Refill 50 Blood" title="Two free refills reset daily at midnight UTC" disabled={busy||!character||character.blood_energy>50||character.refill_count>=2} onClick={onRefill}><Plus/><Droplets/>50 Blood <span>{Math.max(0,2-(character?.refill_count??0))}/2</span></Button></>}
+        {location==='The Inn'&&<><Button variant="ghost" className="innkeeper-scene-hit" aria-label="Ask the Innkeeper for missions" onClick={onBoard}/><InnBloodBar value={character?.blood_energy??100}/><Button variant="outline" className="blood-refill" aria-label="Refill 50 Blood" title="Two free refills reset daily at midnight UTC" disabled={busy||!character||character.blood_energy>50||character.refill_count>=2} onClick={onRefill}><Plus/><Droplets/>50 Blood <span>{Math.max(0,2-(character?.refill_count??0))}/2</span></Button></>}
         {location!=='Inventory'&&<NpcDialogue location={location} {...(location==='The Inn'?{onSpeak:onBoard}:{})}/>}
         {!signedIn&&location==='Cathedral'&&<Button className="reference-login gothic-button" onClick={onSignIn}>Continue with Google</Button>}
       </>}
