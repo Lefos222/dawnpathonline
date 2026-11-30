@@ -1,5 +1,8 @@
 import { createServerFn } from '@tanstack/react-start';
-import { z } from 'zod';
+// zod's default export is the `z` namespace itself. Importing it this way keeps the
+// validator working in the app bundle and in the Vitest transform, which drops the
+// `z` named re-export.
+import z from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import type { GameResponse, ArenaOpponent } from './game-rules';
 import type { SocialState } from './social-types';

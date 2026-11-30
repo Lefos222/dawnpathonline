@@ -41,14 +41,20 @@ export function setAmbientTrack(id:string) {
   selectedTrack=id;
   if(music){music.pause();music.src=track.url;music.load();syncMusic();}
 }
+/** A blocked or unsupported AudioContext must never interrupt a game action. */
+function audioContext() {
+  if (context) return context;
+  try { context = new AudioContext(); } catch { context = undefined; }
+  return context;
+}
 export function playGameSound(kind: 'click' | 'reward' | 'error' | 'battle', location = 'The Inn') {
   if (!levels.audio) return;
-  context ??= new AudioContext();
-  void context.resume();
+  const audio = audioContext();
+  if (!audio) return;
+  void audio.resume().catch(() => {});
   const frequencies = kind==='reward' ? [261.63,329.63,392] : kind==='error' ? [110,92] : kind==='battle' ? [82,164,55] : [location==='The Inn' ? 220 : 196];
   frequencies.forEach((hz,i)=>{
-    if (!context) return;
-    const oscillator=context.createOscillator(); const gain=context.createGain(); const start=context.currentTime+i*.09;
-    oscillator.type=kind==='battle'?'triangle':'sine'; oscillator.frequency.setValueAtTime(hz,start); gain.gain.setValueAtTime(0,start); gain.gain.linearRampToValueAtTime(levels.master*levels.effects/120000,start+.008); gain.gain.exponentialRampToValueAtTime(.0001,start+.25); oscillator.connect(gain);gain.connect(context.destination);oscillator.start(start);oscillator.stop(start+.28);
+    const oscillator=audio.createOscillator(); const gain=audio.createGain(); const start=audio.currentTime+i*.09;
+    oscillator.type=kind==='battle'?'triangle':'sine'; oscillator.frequency.setValueAtTime(hz,start); gain.gain.setValueAtTime(0,start); gain.gain.linearRampToValueAtTime(levels.master*levels.effects/120000,start+.008); gain.gain.exponentialRampToValueAtTime(.0001,start+.25); oscillator.connect(gain);gain.connect(audio.destination);oscillator.start(start);oscillator.stop(start+.28);
   });
 }

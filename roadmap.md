@@ -1,5 +1,8 @@
 # DAWN PATH
 
+- [x] Add the Hall of Blood deeds ledger with fifteen title-awarding deeds, a worn title above the hero name, and a twenty-four creature bestiary with field notes in the Abyss; verified the panels with fixture data and 52 passing tests.
+- [x] Stabilise the night: a failed character load offers a retry instead of an endless wait, blocked audio can no longer break an action, repeated Coinkeeper bets are fresh wagers, the daily offering reports itself claimed, and battle health stays inside its bar.
+
 - [x] Keep only Settings in the bottom tool strip, remove Night Watch, add uploaded music and persistent track/volume choices; verified with a temporary test player and 42 passing tests.
 
 - [x] Open the realm at the Inn instead of the empty Cathedral; recreate illustrated navigation and compact transparent mission panels.
