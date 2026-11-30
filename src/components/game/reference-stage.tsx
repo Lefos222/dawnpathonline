@@ -10,8 +10,8 @@ import { uiArt } from '@/lib/crafted-assets';
 import {useState} from 'react';
 import {Menu,X} from 'lucide-react';
 
-type Props={ location:string; character:Character|null; characterArt:string; creation:boolean; signedIn:boolean; children?:ReactNode; creationChildren?:ReactNode; onGo:(name:string)=>void; onCreation:()=>void; onSignIn:()=>void; onSettings:()=>void; onBoard:()=>void; onCloseCreation:()=>void;onRefill:()=>void;busy:boolean };
-export function ReferenceStage({location,character,characterArt,creation,signedIn,children,creationChildren,onGo,onCreation,onSignIn,onSettings,onBoard,onCloseCreation,onRefill,busy}:Props) {
+type Props={ location:string; character:Character|null; characterArt:string; creation:boolean; signedIn:boolean; children?:ReactNode; creationChildren?:ReactNode; onGo:(name:string)=>void; onCreation:()=>void; onSignIn:()=>void; onSettings:()=>void; onBoard:()=>void; onCloseCreation:()=>void;onRefill:()=>void;busy:boolean;title?:string };
+export function ReferenceStage({location,character,characterArt,creation,signedIn,children,creationChildren,onGo,onCreation,onSignIn,onSettings,onBoard,onCloseCreation,onRefill,busy,title}:Props) {
   const [menuOpen,setMenuOpen]=useState(false);
   const go=(name:string)=>{setMenuOpen(false);onGo(name);};
   return <div className={`reference-stage ${creation?'reference-creating':''} ${menuOpen?'touch-menu-open':''}`}>
@@ -22,7 +22,7 @@ export function ReferenceStage({location,character,characterArt,creation,signedI
       {creation ? <div className="reference-creation-links"><Button variant="ghost" aria-label="Character creation" onClick={onCreation}/><Button variant="ghost" aria-label="Characters" onClick={()=>onGo('The Sanctum')}/></div> : <>
         <Button variant="ghost" className="reference-player" onClick={()=>character?onGo('Inventory'):onCreation()} aria-label={character?`Character ${character.name}`:'Character creation'}>
           <img className="reference-player-face" src={characterArt} alt={character?.class ?? 'Your character'}/>
-          <div className="reference-player-data"><strong>{character?.name ?? 'WANDERER'}{character&&<span> · LV. {character.level}</span>}</strong><div><Currency amount={character?.gold??'—'}/><Currency kind="petals" amount={character?.bloodstones??'—'}/></div></div>
+          <div className="reference-player-data"><strong>{character?.name ?? 'WANDERER'}{character&&<span> · LV. {character.level}</span>}</strong>{character&&title&&<span className="reference-title">{title}</span>}<div><Currency amount={character?.gold??'—'}/><Currency kind="petals" amount={character?.bloodstones??'—'}/></div></div>
         </Button>
         <nav className="reference-nav">{referenceNavigation.map(n=><Button key={n.name} variant="ghost" className={`reference-nav-button ${location===n.name?'selected':''}`} aria-label={n.name} title={n.name} onClick={()=>go(n.name)}><img src={n.image} alt=""/></Button>)}</nav>
       </>}

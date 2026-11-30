@@ -11,7 +11,7 @@ export function EquipmentShop({location,character,busy,act}:{location:string;cha
  const [page,setPage]=useState(0);const [unlockedOnly,setUnlockedOnly]=useState(false);
  const [clock,setClock]=useState(0);const [synchronized,setSynchronized]=useState(false);const call=useServerFn(gameAction);
  useEffect(()=>{let active=true;let offset=0;const sync=async()=>{try{const response=await call({data:{action:'state',payload:{}}});if(active){offset=Date.parse(response.serverTime)-Date.now();setClock(Date.now()+offset);setSynchronized(true);}}catch{if(active)setSynchronized(false);}};void sync();const ticker=setInterval(()=>setClock(Date.now()+offset),1000);const resync=setInterval(()=>void sync(),30000);return()=>{active=false;clearInterval(ticker);clearInterval(resync);};},[call]);
- const epoch=shopEpoch(clock);const seconds=shopSecondsRemaining(clock);const isSold=(idx:number)=>character?.shop_epoch===epoch&&character.shop_sold.includes(idx);
+ const epoch=shopEpoch(clock);const seconds=shopSecondsRemaining(clock);const isSold=(idx:number)=>character?.shop_epoch===epoch&&(character?.shop_sold??[]).includes(idx);
  const collection=gearCatalog.map((item,index)=>({item,index})).filter(({item,index})=>item.class===(character?.class??'Bloodwarrior')&&item.shop===location&&shopAvailable(index,epoch)&&(!unlockedOnly||item.requiredLevel<=(character?.level??1)));
  const pages=Math.max(1,Math.ceil(collection.length/6));const currentPage=Math.min(page,pages-1);const visible=collection.slice(currentPage*6,currentPage*6+6);
  const selected=visible.find(({index})=>index===selection)??visible[0];

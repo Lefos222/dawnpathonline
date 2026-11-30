@@ -1575,3 +1575,44 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
 .settings-track>label svg { width:18px; }
 .settings-track>button { width:100%; min-width:0; }
 @media(max-height:600px) { .game-settings { gap:8px; padding:14px 24px; } .game-settings h2 { margin:0; font-size:18px; } .game-settings>button:not(.result-close) { min-height:30px; height:30px; } }
+/* Deeds and titles in the Hall of Blood. */
+.reference-title { font-family:var(--font-story); font-style:italic; font-size:12px; line-height:1.1; color:var(--muted-foreground); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.deeds-panel { display:flex; flex-direction:column; gap:14px; }
+.deeds-summary { display:flex; align-items:center; gap:14px; padding:14px 16px; border:1px solid var(--gold-muted); background:var(--card); }
+.deeds-summary>svg { width:26px; height:26px; flex-shrink:0; color:var(--gold); }
+.deeds-summary>div { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.deeds-summary strong { color:var(--gold); font-size:14px; }
+.deeds-summary span { font-size:12px; color:var(--muted-foreground); }
+.deeds-summary>button { margin-left:auto; }
+.deed-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.deed-card { display:flex; flex-direction:column; align-items:center; gap:6px; padding:14px 12px; text-align:center; border:1px solid var(--border); background:var(--card); }
+.deed-card.is-unlocked { border-color:var(--gold-muted); }
+.deed-card.is-locked { opacity:.72; }
+.deed-mark { display:flex; align-items:center; justify-content:center; width:38px; height:38px; border:1px solid var(--gold-muted); border-radius:50%; color:var(--gold); }
+.deed-mark svg { width:18px; height:18px; }
+.deed-card h3 { color:var(--gold); font-family:var(--font-heading); font-size:12px; }
+.deed-card p { font-family:var(--font-story); font-size:13px; color:var(--muted-foreground); min-height:34px; }
+.deed-card progress { width:100%; height:6px; accent-color:var(--gold); }
+.deed-card small { font-size:10px; color:var(--muted-foreground); }
+.deed-card em { font-family:var(--font-story); font-size:12px; color:var(--gold-muted); }
+.deed-card button { width:100%; min-height:32px; height:auto; font-size:10px; }
+/* Bestiary of the Abyss. */
+.bestiary-panel { display:flex; flex-direction:column; gap:12px; }
+.bestiary-grid { display:flex; flex-direction:column; gap:12px; }
+.bestiary-card { display:grid; grid-template-columns:120px minmax(0,1fr); gap:14px; padding:12px; border:1px solid var(--gold-muted); background:var(--card); }
+.bestiary-card>img { width:120px; height:140px; object-fit:cover; border:1px solid var(--border); }
+.bestiary-body { display:flex; flex-direction:column; gap:6px; min-width:0; }
+.bestiary-body h3 { color:var(--gold); font-family:var(--font-heading); font-size:14px; }
+.bestiary-lore { font-family:var(--font-story); font-size:14px; color:var(--muted-foreground); }
+.bestiary-body .monster-rewards { display:flex; flex-wrap:wrap; gap:10px; font-size:11px; color:var(--gold); }
+.bestiary-body>.gothic-button { align-self:flex-start; min-width:120px; }
+@media(max-width:900px) { .deed-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:600px) {
+ .deed-grid { grid-template-columns:1fr; }
+ .deed-card p { min-height:0; }
+ .deeds-summary>button { margin-left:0; }
+ .bestiary-card { grid-template-columns:78px minmax(0,1fr); gap:10px; }
+ .bestiary-card>img { width:78px; height:100px; }
+ .bestiary-lore { font-size:13px; }
+ .reference-title { display:none; }
+}

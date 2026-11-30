@@ -14,6 +14,6 @@ export function ProgressionPanel({location,character,busy,act}:{location:string;
   return null;
 }
 function Chevron(){return <Plus size={14}/>;}
-export function DailyReward({character,busy,onClaim}:{character:Character|null;busy:boolean;onClaim:()=>void}){
-  return <section className="daily-section"><div><Gift/><div><h2>The gifts of eternal night</h2><p>Day {(character?.daily_streak ?? 0)+1} · Your next offering awaits.</p></div></div><Button className="gothic-button" disabled={busy} onClick={onClaim}>Claim daily reward<Sparkles/></Button></section>;
+export function DailyReward({character,busy,onClaim,claimable}:{character:Character|null;busy:boolean;onClaim:()=>void;claimable:boolean}){
+  return <section className="daily-section"><div><Gift/><div><h2>The gifts of eternal night</h2><p>{claimable?`Day ${(character?.daily_streak ?? 0)+1} · Your next offering awaits.`:'Today’s offering has been claimed. Return tomorrow.'}</p></div></div><Button className="gothic-button" disabled={busy||!claimable} onClick={onClaim}>{claimable?<>Claim daily reward<Sparkles/></>:'Claimed today'}</Button></section>;
 }
