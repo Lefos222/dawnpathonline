@@ -1616,3 +1616,39 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
  .bestiary-lore { font-size:13px; }
  .reference-title { display:none; }
 }
+/* Inn scene overhaul: the Coinkeeper, the toilet sign and the ornate blood bar are placed
+   against the illustrated world itself (percentages resolve inside .reference-world). */
+.reference-world>.inn-gambler-person { left:1.5%; bottom:10%; width:30%; height:52%; }
+.inn-gambler-person>span { border:1px solid var(--gold-muted); box-shadow:0 2px 12px rgba(0,0,0,.6); letter-spacing:.05em; }
+.reference-world>.inn-toilet-sign { position:absolute; left:6%; top:15%; z-index:4; display:flex; align-items:center; gap:6px; padding:5px 11px 5px 8px; background:var(--scene-shadow); border:1px solid var(--gold-muted); border-radius:2px; color:var(--gold); font-family:var(--font-heading); font-size:11px; letter-spacing:.08em; box-shadow:0 2px 10px rgba(0,0,0,.55); }
+.inn-toilet-sign svg { width:14px; height:14px; }
+.reference-world:has(.inn-contracts) .inn-toilet-sign { display:none; }
+.reference-world>.reference-blood,.reference-world:has(.inn-live-scene)>.reference-blood { left:24.5%; width:51%; bottom:5%; height:auto; aspect-ratio:742/86; border:0; background:none; box-shadow:none; z-index:6; }
+.reference-blood-frame { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; }
+.reference-blood>progress { position:absolute; left:8%; right:8%; top:27%; height:46%; width:auto; border:0; appearance:none; -webkit-appearance:none; background:#1b0505; }
+.reference-blood>progress::-webkit-progress-bar { background:#1b0505; }
+.reference-blood>progress::-webkit-progress-value { background:linear-gradient(90deg,#3d0000,#a80f0f 65%,#d81f1f); }
+.reference-blood>progress::-moz-progress-bar { background:#a80f0f; }
+.reference-blood-value { position:absolute; inset:27% 10%; background:none; color:var(--gold); font-size:12px; font-weight:700; letter-spacing:.09em; text-shadow:0 1px 2px #000,0 0 7px rgba(0,0,0,.85); }
+.reference-world:has(.inn-live-scene)>.blood-refill { bottom:1%; left:36%; height:30px; font-size:11px; }
+@media(max-width:600px) {
+ .reference-world>.inn-gambler-person { left:0; bottom:13%; width:44%; height:40%; }
+ .reference-world>.inn-toilet-sign { left:5%; top:11%; font-size:10px; padding:4px 8px 4px 6px; }
+ .reference-world:has(.inn-live-scene)>.reference-blood { left:11%; width:78%; bottom:7%; }
+ .reference-blood-value { font-size:10px; }
+ .reference-world:has(.inn-live-scene)>.blood-refill { bottom:1%; left:26%; width:48%; height:26px; font-size:10px; }
+}
+@media(max-height:600px) and (min-width:601px) {
+ .reference-world:has(.inn-live-scene)>.reference-blood { bottom:6%; height:auto; }
+ .reference-world:has(.inn-live-scene)>.blood-refill { bottom:1%; min-height:24px; font-size:10px; }
+}
+/* Inn scene polish: the Coinkeeper is seated in the room with his own candlelight, and the
+   Innkeeper speaks from a gold-edged plaque like the reference scene. */
+.reference-world>.inn-gambler-person { display:flex; flex-direction:column; }
+.reference-world>.inn-gambler-person>img { flex:1; min-height:0; object-position:center bottom; }
+.reference-world>.inn-gambler-person>span { position:static; left:auto; right:auto; bottom:auto; }
+.reference-world>.inn-gambler-person::before { content:''; position:absolute; left:4%; right:4%; bottom:8%; height:64%; border-radius:50%; background:radial-gradient(closest-side,rgba(255,146,54,.22),rgba(255,146,54,0) 72%); pointer-events:none; z-index:-1; }
+.reference-world:has(.inn-live-scene) .npc-speak { border:1px solid var(--gold-muted); border-bottom:0; background:color-mix(in oklab,var(--background) 80%,transparent); }
+.reference-world:has(.inn-live-scene) .npc-dialogue p { border:1px solid var(--gold-muted); background:color-mix(in oklab,var(--background) 80%,transparent); }
+.reference-world>.inn-gambler-person { bottom:13.5%; }
+@media(max-width:600px) { .reference-world>.inn-gambler-person { bottom:16%; } }
