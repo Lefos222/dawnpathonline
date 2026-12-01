@@ -11,7 +11,6 @@ import necromancer from '@/assets/necromancer.webp.asset.json';
 import plague from '@/assets/plague.webp.asset.json';
 import assassin from '@/assets/assassin.webp.asset.json';
 import hubFrame from '@/assets/reference-hub-frame.webp.asset.json';
-import hubScene from '@/assets/hub-dawn.svg';
 import innFrame from '@/assets/reference-inn-frame.webp.asset.json';
 import sidebarFrame from '@/assets/menu-dark/sidebar.webp.asset.json';
 import creationSidebar from '@/assets/menu-dark/sidebar-creation.webp.asset.json';
@@ -47,7 +46,7 @@ export function itemArt(stat = 'str') {
   return gearImages[key];
 }
 
-export const referenceArt = { hub:hubScene, legacyHub:hubFrame.url, inn:innScene.url, innMobile:innMobile.url, innTitle:innTitle.url, legacyInn:innFrame.url, sidebar:sidebarFrame.url, creationSidebar:creationSidebar.url, player:playerFrame.url, title:titleFrame.url, name:nameFrame.url, save:saveFrame.url, blood:innBlood.url, legacyBlood:bloodFrame.url, portrait:portraitFrame.url };
+export const referenceArt = { hub:hubFrame.url, inn:innScene.url, innMobile:innMobile.url, innTitle:innTitle.url, legacyInn:innFrame.url, sidebar:sidebarFrame.url, creationSidebar:creationSidebar.url, player:playerFrame.url, title:titleFrame.url, name:nameFrame.url, save:saveFrame.url, blood:innBlood.url, legacyBlood:bloodFrame.url, portrait:portraitFrame.url };
 export const referenceNavigation = [
   {name:'The Inn',image:navInn.url}, {name:'Blood Arena',image:navArena.url}, {name:'The Armory',image:navArmory.url},
   {name:'The Alchemist',image:navAlchemist.url}, {name:'The Stable',image:navStable.url}, {name:'Abyssal Catacombs',image:navDungeons.url},
