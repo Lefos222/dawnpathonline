@@ -47,14 +47,22 @@ function audioContext() {
   try { context = new AudioContext(); } catch { context = undefined; }
   return context;
 }
-export function playGameSound(kind: 'click' | 'reward' | 'error' | 'battle', location = 'The Inn') {
+export type GameSound = 'click' | 'reward' | 'error' | 'battle' | 'levelup' | 'purchase' | 'loot' | 'unlock' | 'defeat';
+export function playGameSound(kind: GameSound, location = 'The Inn') {
   if (!levels.audio) return;
   const audio = audioContext();
   if (!audio) return;
   void audio.resume().catch(() => {});
-  const frequencies = kind==='reward' ? [261.63,329.63,392] : kind==='error' ? [110,92] : kind==='battle' ? [82,164,55] : [location==='The Inn' ? 220 : 196];
+  const frequencies = kind==='reward' ? [261.63,329.63,392]
+    : kind==='levelup' ? [261.63,329.63,392,523.25,659.25]
+    : kind==='unlock' ? [392,523.25,659.25,783.99]
+    : kind==='purchase' ? [440,587.33]
+    : kind==='loot' ? [523.25,659.25,880]
+    : kind==='defeat' ? [130.81,98,73.42]
+    : kind==='error' ? [110,92]
+    : kind==='battle' ? [82,164,55] : [location==='The Inn' ? 220 : 196];
   frequencies.forEach((hz,i)=>{
     const oscillator=audio.createOscillator(); const gain=audio.createGain(); const start=audio.currentTime+i*.09;
-    oscillator.type=kind==='battle'?'triangle':'sine'; oscillator.frequency.setValueAtTime(hz,start); gain.gain.setValueAtTime(0,start); gain.gain.linearRampToValueAtTime(levels.master*levels.effects/120000,start+.008); gain.gain.exponentialRampToValueAtTime(.0001,start+.25); oscillator.connect(gain);gain.connect(audio.destination);oscillator.start(start);oscillator.stop(start+.28);
+    oscillator.type=kind==='battle'||kind==='levelup'||kind==='unlock'||kind==='loot'?'triangle':'sine'; oscillator.frequency.setValueAtTime(hz,start); gain.gain.setValueAtTime(0,start); gain.gain.linearRampToValueAtTime(levels.master*levels.effects/120000,start+.008); gain.gain.exponentialRampToValueAtTime(.0001,start+.25); oscillator.connect(gain);gain.connect(audio.destination);oscillator.start(start);oscillator.stop(start+.28);
   });
 }
