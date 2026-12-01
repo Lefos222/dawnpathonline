@@ -11,26 +11,12 @@ function stage(level: number) {
   return render(<ReferenceStage location="The Inn" character={character(level)} characterArt="portrait.png" creation={false} signedIn worldLayer={undefined} onGo={() => {}} onCreation={() => {}} onSignIn={() => {}} onSettings={() => {}} onBoard={() => {}} onCloseCreation={() => {}} onRefill={() => {}} busy={false} />);
 }
 
-describe('level-gated navigation', () => {
-  it('locks every location except the tavern below level six', () => {
+describe('navigation availability', () => {
+  it('keeps every tab available from level one', () => {
     stage(1);
-    expect(screen.getByLabelText('The Inn')).toBeInTheDocument();
-    for (const [name, unlock] of [['The Armory', 6], ['The Alchemist', 6], ['The Stable', 6], ['Blood Arena', 12], ['Abyssal Catacombs', 12], ['The Coven', 12], ['Mail', 12], ['Hall of Fame', 12]] as const) {
-      expect(screen.getByLabelText(`${name} — unlocks at level ${unlock}`)).toBeInTheDocument();
-    }
-  });
-
-  it('opens the shops at level six and everything else at level twelve', () => {
-    stage(6);
-    expect(screen.queryByLabelText(/The Armory — unlocks/)).not.toBeInTheDocument();
-    expect(screen.getByLabelText('The Armory')).toBeInTheDocument();
-    expect(screen.getByLabelText('Blood Arena — unlocks at level 12')).toBeInTheDocument();
-  });
-
-  it('unlocks every tab at level twelve', () => {
-    stage(12);
     for (const name of ['The Inn', 'Blood Arena', 'The Armory', 'The Alchemist', 'The Stable', 'Abyssal Catacombs', 'The Coven', 'Mail', 'Hall of Fame']) {
       expect(screen.getByLabelText(name)).toBeInTheDocument();
     }
+    expect(screen.queryByLabelText(/unlocks at level/)).not.toBeInTheDocument();
   });
 });

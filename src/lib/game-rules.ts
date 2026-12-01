@@ -2,15 +2,6 @@ import { additionalGear } from './equipment-variety';
 import { tavernGear } from './tavern-rules';
 export const validName = (name: string) => /^[A-Za-z0-9]{3,16}$/.test(name);
 export const xpRequired = (level: number) => Math.floor(40 * level ** 1.4);
-export const shopUnlockLevel = 6;
-export const fullUnlockLevel = 12;
-export const locationUnlockLevels: Record<string, number> = {
-  'The Inn': 1, 'The Armory': shopUnlockLevel, 'The Alchemist': shopUnlockLevel, 'The Stable': shopUnlockLevel,
-  'Cathedral': fullUnlockLevel, 'The Sanctum': fullUnlockLevel, 'Blood Arena': fullUnlockLevel,
-  'Abyssal Catacombs': fullUnlockLevel, 'The Coven': fullUnlockLevel, 'Mail': fullUnlockLevel, 'Hall of Fame': fullUnlockLevel,
-};
-export const locationUnlockLevel = (name: string) => locationUnlockLevels[name] ?? 1;
-export const locationLocked = (name: string, level: number) => level < locationUnlockLevel(name);
 export const attributeCost = (purchased: number) => Math.min(100000000, Math.floor(5 * 1.12 ** Math.min(purchased,130)) + purchased * 2);
 export const statDefinitions = [
   {key:'str',name:'Strength',effect:'Physical attack'}, {key:'agi',name:'Agility',effect:'Finesse attack & evasion'},

@@ -12,7 +12,7 @@ import { ReferenceStage } from './reference-stage';
 import { WorldPanel } from './world-panels';
 import { WorldChat } from './world-chat';
 import { gameAction } from '@/lib/game.functions';
-import { attributeCost, statDefinitions, classPrimaryStats, instantCost, missionDefinitions, validName, xpRequired, locationLocked, locationUnlockLevel, type Character, type GameResponse } from '@/lib/game-rules';
+import { attributeCost, statDefinitions, classPrimaryStats, instantCost, missionDefinitions, validName, xpRequired, type Character, type GameResponse } from '@/lib/game-rules';
 import { supabase } from '@/integrations/supabase/client';
 import { lovable } from '@/integrations/lovable';
 import { ProgressionPanel, DailyReward } from './progression-panels';
@@ -97,7 +97,7 @@ export function DawnGame() {
       if (response.result?.title) { setResult(response.result); playGameSound(response.result.victory===false?'defeat':action==='battle'||action==='arena'?'battle':'reward',location); }
       const beforeLevel = state.data?.character?.level ?? 1;
       const afterLevel = response.character?.level ?? beforeLevel;
-      if (afterLevel > beforeLevel) playGameSound((beforeLevel<6&&afterLevel>=6)||(beforeLevel<12&&afterLevel>=12)?'unlock':'levelup',location);
+      if (afterLevel > beforeLevel) playGameSound('levelup',location);
       else if (['gearbuy','potionbuy','mount'].includes(action)) playGameSound('purchase',location);
       else if (response.result?.loot) playGameSound('loot',location);
       if (action === 'create') { setCreationOpen(false);setEnteredUser(user.id); setLocation('The Inn'); }
@@ -105,7 +105,6 @@ export function DawnGame() {
     finally { setBusy(false); }
   }
   function go(name: string) {
-    if (character && locationLocked(name, character.level)) { playGameSound('error',location); setError(`${name} unlocks at level ${locationUnlockLevel(name)}.`); setMenu(false); return; }
     playGameSound('click',name);setLocation(name); setMenu(false); setError('');
   }
   function wearTitle(next: string) { setWornTitle(next); writeWornTitle(next); }
