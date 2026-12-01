@@ -12,7 +12,7 @@ import { ReferenceStage } from './reference-stage';
 import { WorldPanel } from './world-panels';
 import { WorldChat } from './world-chat';
 import { gameAction } from '@/lib/game.functions';
-import { attributeCost, statDefinitions, classPrimaryStats, instantCost, missionDefinitions, validName, xpRequired, type Character, type GameResponse } from '@/lib/game-rules';
+import { attributeCost, statDefinitions, classPrimaryStats, instantCost, missionDefinitions, validName, xpRequired, locationLocked, locationUnlockLevel, type Character, type GameResponse } from '@/lib/game-rules';
 import { supabase } from '@/integrations/supabase/client';
 import { lovable } from '@/integrations/lovable';
 import { ProgressionPanel, DailyReward } from './progression-panels';
@@ -94,12 +94,20 @@ export function DawnGame() {
       const response = await call({ data: { action, payload } });
       qc.setQueryData(['dawn-character',user.id],response);
       setOffset(Date.parse(response.serverTime)-Date.now());
-      if (response.result?.title) { setResult(response.result); playGameSound(action==='battle'||action==='arena'?'battle':'reward',location); }
+      if (response.result?.title) { setResult(response.result); playGameSound(response.result.victory===false?'defeat':action==='battle'||action==='arena'?'battle':'reward',location); }
+      const beforeLevel = state.data?.character?.level ?? 1;
+      const afterLevel = response.character?.level ?? beforeLevel;
+      if (afterLevel > beforeLevel) playGameSound((beforeLevel<6&&afterLevel>=6)||(beforeLevel<12&&afterLevel>=12)?'unlock':'levelup',location);
+      else if (['gearbuy','potionbuy','mount'].includes(action)) playGameSound('purchase',location);
+      else if (response.result?.loot) playGameSound('loot',location);
       if (action === 'create') { setCreationOpen(false);setEnteredUser(user.id); setLocation('The Inn'); }
     } catch (e) { setError(e instanceof Error ? e.message : 'The night is restless. Please try again.'); playGameSound('error',location); }
     finally { setBusy(false); }
   }
-  function go(name: string) { playGameSound('click',name);setLocation(name); setMenu(false); setError(''); }
+  function go(name: string) {
+    if (character && locationLocked(name, character.level)) { playGameSound('error',location); setError(`${name} unlocks at level ${locationUnlockLevel(name)}.`); setMenu(false); return; }
+    playGameSound('click',name);setLocation(name); setMenu(false); setError('');
+  }
   function wearTitle(next: string) { setWornTitle(next); writeWornTitle(next); }
   async function signIn() {
     setBusy(true); setError('');
@@ -114,7 +122,7 @@ export function DawnGame() {
   if(state.isError&&!character)return <div className="dawn-app login-screen"><img className="login-world" src={referenceArt.hub} alt="Moonlit cathedral"/><div className="login-vignette"/><div className="login-content"><h1>DAWN PATH</h1><h2>The realm did not answer</h2><p role="alert">Your character could not be loaded. The night may be restless.</p><Button className="gothic-button" disabled={state.isFetching} onClick={()=>void state.refetch()}>{state.isFetching?<LoaderCircle className="animate-spin"/>:<ChevronRight/>}Try again</Button><Button variant="ghost" onClick={()=>void supabase.auth.signOut()}><LogOut/>Sign out</Button></div></div>;
   if(character&&enteredUser!==user.id)return <div className="dawn-app login-screen character-selection"><img className="login-world" src={referenceArt.hub} alt="Moonlit cathedral"/><div className="login-vignette"/><div className="selection-content"><img className="selection-logo" src={art.logo} alt="DAWN PATH"/><h1>Choose your character</h1><div className="selection-portrait"><img src={characterArt} alt={`${character.gender} ${character.class}`}/><div className="portrait-ornament"/></div><h2>{character.name}</h2><p>Level {character.level} · {character.race} · {character.class}</p><Button className="gothic-button" onClick={()=>{setEnteredUser(user.id);setLocation('The Inn');startAmbientMusic();}}>Enter the realm<ChevronRight/></Button><Button variant="ghost" onClick={()=>supabase.auth.signOut()}><LogOut/>Switch account</Button></div></div>;
   return <div className="dawn-app">
-    <ReferenceStage location={location} character={character} characterArt={characterArt} creation={creationOpen} signedIn={!!user} onGo={name=>{if(character){setCreationOpen(false);go(name);}}} onCreation={()=>{setCreationOpen(true);setLocation('Cathedral');}} onSignIn={()=>setAuthOpen(true)} onSettings={()=>setSettingsOpen(true)} onBoard={()=>{setBoard(!board);}} onCloseCreation={()=>{if(character)setCreationOpen(false);}} onRefill={()=>act('refill')} busy={busy} title={wornTitle} worldLayer={location==='The Inn'&&!creationOpen&&!board&&character&&!result?<><InnGambler character={character} busy={busy} act={act}/><ToiletGuard character={character} busy={busy} act={act}/></>:undefined} creationChildren={<CharacterCreation busy={busy} error={error} onCreate={payload=>act('create',payload)}/>}>
+    <ReferenceStage location={location} character={character} characterArt={characterArt} creation={creationOpen} signedIn={!!user} onGo={name=>{if(character){setCreationOpen(false);go(name);}}} onCreation={()=>setCreationOpen(true)} onSignIn={()=>setAuthOpen(true)} onSettings={()=>setSettingsOpen(true)} onBoard={()=>{setBoard(!board);}} onCloseCreation={()=>{if(character)setCreationOpen(false);}} onRefill={()=>act('refill')} busy={busy} title={wornTitle} worldLayer={location==='The Inn'&&!creationOpen&&!board&&character&&!result?<><InnGambler character={character} busy={busy} act={act}/><ToiletGuard character={character} busy={busy} act={act}/></>:undefined} creationChildren={<CharacterCreation busy={busy} error={error} onCreate={payload=>act('create',payload)}/>}>
     <div key={location} className={`reference-content ${creationOpen?'hidden':''} ${location==='The Inn'?'inn-live-scene':location==='Cathedral'?'scene-clear':''}`}>
       {error && <div role="alert" className="game-error">{error}<Button variant="ghost" size="icon" aria-label="Dismiss error" onClick={() => setError('')}><X/></Button></div>}
       {state.error && <div className="game-error" role="alert">Your character could not be loaded.<Button variant="ghost" onClick={() => state.refetch()}>Try again</Button></div>}

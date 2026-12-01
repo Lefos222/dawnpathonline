@@ -58,3 +58,5 @@ use the editor.
 - Apply generated battle and training ornaments as nine-slice frames around live controls, preserving room artwork and authoritative combat playback.
 - Resolve Inn guesses under the existing character lock with unique request records and server-only randomness; retries must never reroll or spend twice.
 - Paginate equipment and compact training, and switch mobile inventory panes, instead of overflowing the viewport; all items and attributes remain reachable without scroll.
+- Read location level gates from the shared `locationUnlockLevels` table in game rules (tavern from level 1, shops at 6, everything else at 12) and keep the matching server checks in the same migration so the client cannot unlock a locked location.
+- Keep the equipment catalog class-free: any class buys, equips and drops any catalog item, and the `class` field only picks artwork. Do not reintroduce class filters in shops, loadout swaps or victory drops.

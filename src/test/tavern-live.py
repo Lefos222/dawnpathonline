@@ -20,7 +20,7 @@ async def main():
     await action('mission',{id:1});await action('instant');const fight=await supabase.rpc('dawn_battle');if(fight.error)throw Error(fight.error.message);battles++;victory ||= fight.data.result.victory;loot=fight.data.result.loot??null;
    }
    if(!victory||!loot)throw Error('No victory gear drop after fifteen test battles');
-   const saved=await action('state');if(!saved.character.inventory.some(item=>item.id===loot.id))throw Error('Loot not saved');if(loot.class!==saved.character.class)throw Error('Wrong class drop');
+   const saved=await action('state');if(!saved.character.inventory.some(item=>item.id===loot.id))throw Error('Loot not saved');
    const replay=await supabase.rpc('dawn_battle');if(!replay.error)throw Error('Battle replay accepted');
    return {battles,loot:loot.name,class:loot.class,savedLoot:true,guardGold:shift.character.activity.gold,earlyDenied:true,cancelNoGold:true,newGearCount:catalog.length};
   }""")

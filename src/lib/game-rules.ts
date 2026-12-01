@@ -1,7 +1,16 @@
 import { additionalGear } from './equipment-variety';
 import { tavernGear } from './tavern-rules';
 export const validName = (name: string) => /^[A-Za-z0-9]{3,16}$/.test(name);
-export const xpRequired = (level: number) => Math.floor(100 * level ** 1.35);
+export const xpRequired = (level: number) => Math.floor(40 * level ** 1.4);
+export const shopUnlockLevel = 6;
+export const fullUnlockLevel = 12;
+export const locationUnlockLevels: Record<string, number> = {
+  'The Inn': 1, 'The Armory': shopUnlockLevel, 'The Alchemist': shopUnlockLevel, 'The Stable': shopUnlockLevel,
+  'Cathedral': fullUnlockLevel, 'The Sanctum': fullUnlockLevel, 'Blood Arena': fullUnlockLevel,
+  'Abyssal Catacombs': fullUnlockLevel, 'The Coven': fullUnlockLevel, 'Mail': fullUnlockLevel, 'Hall of Fame': fullUnlockLevel,
+};
+export const locationUnlockLevel = (name: string) => locationUnlockLevels[name] ?? 1;
+export const locationLocked = (name: string, level: number) => level < locationUnlockLevel(name);
 export const attributeCost = (purchased: number) => Math.min(100000000, Math.floor(5 * 1.12 ** Math.min(purchased,130)) + purchased * 2);
 export const statDefinitions = [
   {key:'str',name:'Strength',effect:'Physical attack'}, {key:'agi',name:'Agility',effect:'Finesse attack & evasion'},
@@ -52,10 +61,11 @@ export const gearBonus=(level:number,index:number)=>Math.max(level,gearCatalog[i
 export const huntRules=(level:number,index:number)=>({requiredLevel:1+Math.floor(index/3)*3,seconds:300+index*45,energy:5+Math.floor(index/3),gold:Math.floor(level*(20+index*4)),xp:level*(6+Math.floor(index/2))});
 export const instantCost = (remainingSeconds: number) => Math.max(0, Math.ceil(remainingSeconds / 300));
 export const regenerateEnergy = (energy: number, elapsedSeconds: number) => Math.min(100, energy + Math.max(0, Math.floor(elapsedSeconds / 300)));
+export const missionGoldBase = 20;
 export const missionDefinitions = [
-  { id: 1, name: 'Hunt the Inquisition Scout', description: 'A silver-cloaked scout watches the cathedral road. Ensure his report never reaches the dawn.', tier: 'Short', minutes: 5, energy: 5, xp: 6, gold: 25, image: 'human' },
-  { id: 2, name: 'Clear the Forgotten Crypt', description: 'Something stirs beneath the old burial ground. Descend into the crypt and silence it.', tier: 'Standard', minutes: 10, energy: 10, xp: 12, gold: 45, image: 'spirit' },
-  { id: 3, name: 'Raid the Alchemist’s Carriage', description: 'Stolen blood is being carried through the blackwood. Intercept the carriage before sunrise.', tier: 'Difficult', minutes: 15, energy: 15, xp: 18, gold: 70, image: 'vampire' },
+  { id: 1, name: 'Hunt the Inquisition Scout', description: 'A silver-cloaked scout watches the cathedral road. Ensure his report never reaches the dawn.', tier: 'Short', minutes: 5, energy: 5, xp: 12, gold: 30, image: 'human' },
+  { id: 2, name: 'Clear the Forgotten Crypt', description: 'Something stirs beneath the old burial ground. Descend into the crypt and silence it.', tier: 'Standard', minutes: 10, energy: 10, xp: 20, gold: 55, image: 'spirit' },
+  { id: 3, name: 'Raid the Alchemist’s Carriage', description: 'Stolen blood is being carried through the blackwood. Intercept the carriage before sunrise.', tier: 'Difficult', minutes: 15, energy: 15, xp: 32, gold: 85, image: 'vampire' },
 ] as const;
 export type BattleTurn = { actor: string; ability: string; damage: number; playerHp: number; enemyHp: number; round: number };
 export type GameItem = { id:string; name:string; rarity:string; slot:string; stat?:string; art?:string; level:number; bonus:number; equipped:boolean; sell:number };
