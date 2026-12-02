@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ambientTracks, setAmbientTrack, setAudioLevels, startAmbientMusic, stopAmbientMusic } from '../lib/game-audio';
+import { ambientTracks, playGameSound, setAmbientTrack, setAudioLevels, startAmbientMusic, stopAmbientMusic } from '../lib/game-audio';
 
 describe('ambient playback', () => {
   afterEach(() => { stopAmbientMusic(); vi.unstubAllGlobals(); });
@@ -28,5 +28,16 @@ describe('ambient playback', () => {
     expect(AudioMock).toHaveBeenCalledWith(ambientTracks[0].url);
     setAmbientTrack('original');expect(track.src).toBe(ambientTracks[1].url);expect(track.load).toHaveBeenCalledTimes(1);expect(track.loop).toBe(true);expect(AudioMock).toHaveBeenCalledTimes(1);
     setAmbientTrack('legend');expect(track.src).toBe(ambientTracks[0].url);
+  });
+  it('plays synthesized sound effects for levelup, coin, equip, potion, locked, victory, and unlock without throwing', () => {
+    const osc = { type: 'sine', frequency: { setValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() }, connect: vi.fn(), start: vi.fn(), stop: vi.fn() };
+    const gain = { gain: { setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() }, connect: vi.fn() };
+    const ctx = { currentTime: 0, destination: {}, resume: vi.fn().mockResolvedValue(undefined), createOscillator: vi.fn(() => osc), createGain: vi.fn(() => gain) };
+    vi.stubGlobal('AudioContext', vi.fn(function () { return ctx; }));
+    setAudioLevels({ audio: true, master: 60, music: 35, effects: 60 });
+    for (const kind of ['click','reward','error','locked','battle','victory','defeat','levelup','coin','equip','potion','unlock'] as const) {
+      expect(() => playGameSound(kind, 'The Inn')).not.toThrow();
+    }
+    expect(ctx.createOscillator).toHaveBeenCalled();
   });
 });

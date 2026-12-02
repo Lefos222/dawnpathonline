@@ -1,7 +1,14 @@
 import { additionalGear } from './equipment-variety';
 import { tavernGear } from './tavern-rules';
 export const validName = (name: string) => /^[A-Za-z0-9]{3,16}$/.test(name);
-export const xpRequired = (level: number) => Math.floor(100 * level ** 1.35);
+export const xpRequired = (level: number) => Math.floor(40 * level ** 1.55);
+export const menuUnlockLevels: Record<string, number> = {
+  'The Inn': 1, 'The Armory': 6, 'The Alchemist': 6,
+  'Blood Arena': 12, 'The Stable': 12, 'Abyssal Catacombs': 12, 'The Coven': 12, 'Mail': 12, 'Hall of Fame': 12,
+};
+export const menuUnlockLevel = (location: string) => menuUnlockLevels[location] ?? 1;
+export const isMenuTabUnlocked = (location: string, level: number) => level >= menuUnlockLevel(location);
+export const missionGold = (level: number, baseGold: number, isHuman = false) => 50 + Math.floor(baseGold * level * (isHuman ? 1.03 : 1));
 export const attributeCost = (purchased: number) => Math.min(100000000, Math.floor(5 * 1.12 ** Math.min(purchased,130)) + purchased * 2);
 export const statDefinitions = [
   {key:'str',name:'Strength',effect:'Physical attack'}, {key:'agi',name:'Agility',effect:'Finesse attack & evasion'},
@@ -49,13 +56,13 @@ export const gearCatalog:CatalogItem[]=Array.from({length:160},(_,index)=>{
 export const gearPrice=(level:number,index:number)=>Math.floor(Math.max(level,gearCatalog[index]?.requiredLevel??1)*(90+(index%10)*15)*(1+(gearCatalog[index]?.tier??0)*0.75));
 export const gearRarity=(index:number)=>['Common','Uncommon','Rare','Epic'][gearCatalog[index]?.tier??0]??'Common';
 export const gearBonus=(level:number,index:number)=>Math.max(level,gearCatalog[index]?.requiredLevel??1)+1+(gearCatalog[index]?.tier??0)*2;
-export const huntRules=(level:number,index:number)=>({requiredLevel:1+Math.floor(index/3)*3,seconds:300+index*45,energy:5+Math.floor(index/3),gold:Math.floor(level*(20+index*4)),xp:level*(6+Math.floor(index/2))});
+export const huntRules=(level:number,index:number)=>({requiredLevel:1+Math.floor(index/3)*3,seconds:300+index*45,energy:5+Math.floor(index/3),gold:Math.floor(level*(35+index*7)),xp:level*(15+Math.floor(index*1.5))});
 export const instantCost = (remainingSeconds: number) => Math.max(0, Math.ceil(remainingSeconds / 300));
 export const regenerateEnergy = (energy: number, elapsedSeconds: number) => Math.min(100, energy + Math.max(0, Math.floor(elapsedSeconds / 300)));
 export const missionDefinitions = [
-  { id: 1, name: 'Hunt the Inquisition Scout', description: 'A silver-cloaked scout watches the cathedral road. Ensure his report never reaches the dawn.', tier: 'Short', minutes: 5, energy: 5, xp: 6, gold: 25, image: 'human' },
-  { id: 2, name: 'Clear the Forgotten Crypt', description: 'Something stirs beneath the old burial ground. Descend into the crypt and silence it.', tier: 'Standard', minutes: 10, energy: 10, xp: 12, gold: 45, image: 'spirit' },
-  { id: 3, name: 'Raid the Alchemist’s Carriage', description: 'Stolen blood is being carried through the blackwood. Intercept the carriage before sunrise.', tier: 'Difficult', minutes: 15, energy: 15, xp: 18, gold: 70, image: 'vampire' },
+  { id: 1, name: 'Hunt the Inquisition Scout', description: 'A silver-cloaked scout watches the cathedral road. Ensure his report never reaches the dawn.', tier: 'Short', minutes: 5, energy: 5, xp: 14, gold: 35, image: 'human' },
+  { id: 2, name: 'Clear the Forgotten Crypt', description: 'Something stirs beneath the old burial ground. Descend into the crypt and silence it.', tier: 'Standard', minutes: 10, energy: 10, xp: 24, gold: 65, image: 'spirit' },
+  { id: 3, name: 'Raid the Alchemist’s Carriage', description: 'Stolen blood is being carried through the blackwood. Intercept the carriage before sunrise.', tier: 'Difficult', minutes: 15, energy: 15, xp: 36, gold: 100, image: 'vampire' },
 ] as const;
 export type BattleTurn = { actor: string; ability: string; damage: number; playerHp: number; enemyHp: number; round: number };
 export type GameItem = { id:string; name:string; rarity:string; slot:string; stat?:string; art?:string; level:number; bonus:number; equipped:boolean; sell:number };

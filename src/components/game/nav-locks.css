@@ -1,0 +1,25 @@
+/* Level-gated sidebar navigation tabs */
+.reference-nav-button { position: relative; }
+.reference-nav-button.locked { cursor: not-allowed; }
+.reference-nav-button.locked img { filter: grayscale(0.92) brightness(0.45); opacity: 0.72; }
+.reference-nav-button.locked:hover img { filter: grayscale(0.85) brightness(0.55); }
+.nav-lock-badge {
+  position: absolute;
+  right: 8%;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: var(--scene-shadow);
+  border: 1px solid var(--gold-muted);
+  color: var(--gold);
+  font-family: var(--font-heading);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+.nav-lock-badge svg { width: 11px; height: 11px; }

@@ -1,14 +1,15 @@
+import './nav-locks.css';
 import { Currency } from './currency';
 import { Droplets,Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { referenceArt, referenceNavigation, art, locationArt } from '@/lib/game-assets';
-import type { Character } from '@/lib/game-rules';
+import { isMenuTabUnlocked, menuUnlockLevel, type Character } from '@/lib/game-rules';
 import { Settings } from 'lucide-react';
 import { NpcDialogue } from './npc-dialogue';
 import { uiArt } from '@/lib/crafted-assets';
 import {useState} from 'react';
-import {Menu,X} from 'lucide-react';
+import {Menu,X,Lock} from 'lucide-react';
 
 type Props={ location:string; character:Character|null; characterArt:string; creation:boolean; signedIn:boolean; children?:ReactNode; creationChildren?:ReactNode; worldLayer?:ReactNode; onGo:(name:string)=>void; onCreation:()=>void; onSignIn:()=>void; onSettings:()=>void; onBoard:()=>void; onCloseCreation:()=>void;onRefill:()=>void;busy:boolean;title?:string };
 export function ReferenceStage({location,character,characterArt,creation,signedIn,children,creationChildren,worldLayer,onGo,onCreation,onSignIn,onSettings,onBoard,onCloseCreation,onRefill,busy,title}:Props) {
@@ -24,7 +25,7 @@ export function ReferenceStage({location,character,characterArt,creation,signedI
           <img className="reference-player-face" src={characterArt} alt={character?.class ?? 'Your character'}/>
           <div className="reference-player-data"><strong>{character?.name ?? 'WANDERER'}{character&&<span> · LV. {character.level}</span>}</strong>{character&&title&&<span className="reference-title">{title}</span>}<div><Currency amount={character?.gold??'—'}/><Currency kind="petals" amount={character?.bloodstones??'—'}/></div></div>
         </Button>
-        <nav className="reference-nav">{referenceNavigation.map(n=><Button key={n.name} variant="ghost" className={`reference-nav-button ${location===n.name?'selected':''}`} aria-label={n.name} title={n.name} onClick={()=>go(n.name)}><img src={n.image} alt=""/></Button>)}</nav>
+        <nav className="reference-nav">{referenceNavigation.map(n=>{const unlockAt=menuUnlockLevel(n.name);const unlocked=isMenuTabUnlocked(n.name,character?.level??1);return <Button key={n.name} variant="ghost" className={`reference-nav-button ${location===n.name?'selected':''} ${unlocked?'':'locked'}`} aria-label={unlocked?n.name:`${n.name} (unlocks at Level ${unlockAt})`} aria-disabled={!unlocked} title={unlocked?n.name:`Unlocks at Level ${unlockAt}`} onClick={()=>go(n.name)}><img src={n.image} alt=""/>{!unlocked&&<span className="nav-lock-badge"><Lock/>LV. {unlockAt}</span>}</Button>;})}</nav>
       </>}
     </aside>
     <main className={`reference-world ${location==='The Inn'&&!creation?'reference-inn':''}`}>

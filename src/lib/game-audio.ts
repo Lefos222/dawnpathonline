@@ -1,6 +1,7 @@
 import ambientTrack from '@/assets/crafted/ambient.mp3.asset.json';
 import legendTrack from '@/assets/crafted/legend-online-ambient.mp3.asset.json';
 export const ambientTracks = [{id:'legend',name:'Legend Online — Background Music',url:legendTrack.url},{id:'original',name:'Dawn Path — Original Ambient',url:ambientTrack.url}] as const;
+export type GameSoundKind = 'click' | 'reward' | 'error' | 'locked' | 'battle' | 'victory' | 'defeat' | 'levelup' | 'coin' | 'equip' | 'potion' | 'unlock';
 let selectedTrack: string = 'legend';
 type AudioLevels = { audio: boolean; master: number; music: number; effects: number };
 let context: AudioContext | undefined;
@@ -47,14 +48,84 @@ function audioContext() {
   try { context = new AudioContext(); } catch { context = undefined; }
   return context;
 }
-export function playGameSound(kind: 'click' | 'reward' | 'error' | 'battle', location = 'The Inn') {
+type ToneSpec = { hz: number; delay: number; duration: number; type: OscillatorType; gain?: number; slideTo?: number };
+const soundRecipes: Record<GameSoundKind, (location: string) => ToneSpec[]> = {
+  click: (location) => [{ hz: location === 'The Inn' ? 240 : 210, delay: 0, duration: 0.08, type: 'triangle', gain: 0.7, slideTo: 160 }],
+  reward: () => [
+    { hz: 293.66, delay: 0, duration: 0.18, type: 'sine', gain: 0.9 },
+    { hz: 369.99, delay: 0.08, duration: 0.2, type: 'sine', gain: 0.9 },
+    { hz: 440, delay: 0.16, duration: 0.28, type: 'triangle', gain: 1.0 },
+  ],
+  error: () => [
+    { hz: 145, delay: 0, duration: 0.14, type: 'sawtooth', gain: 0.65, slideTo: 110 },
+    { hz: 104, delay: 0.11, duration: 0.2, type: 'sawtooth', gain: 0.6, slideTo: 82 },
+  ],
+  locked: () => [
+    { hz: 170, delay: 0, duration: 0.07, type: 'square', gain: 0.5, slideTo: 120 },
+    { hz: 125, delay: 0.08, duration: 0.12, type: 'triangle', gain: 0.6, slideTo: 95 },
+  ],
+  battle: () => [
+    { hz: 110, delay: 0, duration: 0.12, type: 'sawtooth', gain: 0.85, slideTo: 55 },
+    { hz: 220, delay: 0.06, duration: 0.1, type: 'triangle', gain: 0.7, slideTo: 90 },
+    { hz: 73, delay: 0.14, duration: 0.22, type: 'triangle', gain: 0.9, slideTo: 48 },
+  ],
+  victory: () => [
+    { hz: 261.63, delay: 0, duration: 0.14, type: 'triangle', gain: 0.85 },
+    { hz: 329.63, delay: 0.09, duration: 0.16, type: 'triangle', gain: 0.9 },
+    { hz: 392.0, delay: 0.18, duration: 0.18, type: 'triangle', gain: 0.95 },
+    { hz: 523.25, delay: 0.28, duration: 0.36, type: 'sine', gain: 1.05 },
+  ],
+  defeat: () => [
+    { hz: 220, delay: 0, duration: 0.18, type: 'triangle', gain: 0.8, slideTo: 196 },
+    { hz: 174.61, delay: 0.15, duration: 0.22, type: 'triangle', gain: 0.75, slideTo: 146.83 },
+    { hz: 130.81, delay: 0.32, duration: 0.34, type: 'sine', gain: 0.8, slideTo: 98 },
+  ],
+  levelup: () => [
+    { hz: 293.66, delay: 0, duration: 0.14, type: 'triangle', gain: 0.9 },
+    { hz: 369.99, delay: 0.08, duration: 0.14, type: 'triangle', gain: 0.95 },
+    { hz: 440.0, delay: 0.16, duration: 0.18, type: 'triangle', gain: 1.0 },
+    { hz: 587.33, delay: 0.24, duration: 0.38, type: 'sine', gain: 1.15 },
+    { hz: 880.0, delay: 0.32, duration: 0.35, type: 'sine', gain: 0.6 },
+  ],
+  unlock: () => [
+    { hz: 196.0, delay: 0, duration: 0.16, type: 'triangle', gain: 0.9 },
+    { hz: 293.66, delay: 0.1, duration: 0.16, type: 'triangle', gain: 0.95 },
+    { hz: 392.0, delay: 0.2, duration: 0.2, type: 'sine', gain: 1.0 },
+    { hz: 587.33, delay: 0.3, duration: 0.42, type: 'sine', gain: 1.1 },
+  ],
+  coin: () => [
+    { hz: 987.77, delay: 0, duration: 0.08, type: 'sine', gain: 0.75 },
+    { hz: 1318.51, delay: 0.06, duration: 0.2, type: 'sine', gain: 0.85 },
+  ],
+  equip: () => [
+    { hz: 320, delay: 0, duration: 0.07, type: 'triangle', gain: 0.8, slideTo: 480 },
+    { hz: 620, delay: 0.06, duration: 0.11, type: 'sine', gain: 0.65, slideTo: 520 },
+  ],
+  potion: () => [
+    { hz: 360, delay: 0, duration: 0.1, type: 'sine', gain: 0.75, slideTo: 540 },
+    { hz: 480, delay: 0.09, duration: 0.12, type: 'sine', gain: 0.8, slideTo: 720 },
+    { hz: 640, delay: 0.18, duration: 0.18, type: 'triangle', gain: 0.65, slideTo: 860 },
+  ],
+};
+export function playGameSound(kind: GameSoundKind, location = 'The Inn') {
   if (!levels.audio) return;
   const audio = audioContext();
   if (!audio) return;
   void audio.resume().catch(() => {});
-  const frequencies = kind==='reward' ? [261.63,329.63,392] : kind==='error' ? [110,92] : kind==='battle' ? [82,164,55] : [location==='The Inn' ? 220 : 196];
-  frequencies.forEach((hz,i)=>{
-    const oscillator=audio.createOscillator(); const gain=audio.createGain(); const start=audio.currentTime+i*.09;
-    oscillator.type=kind==='battle'?'triangle':'sine'; oscillator.frequency.setValueAtTime(hz,start); gain.gain.setValueAtTime(0,start); gain.gain.linearRampToValueAtTime(levels.master*levels.effects/120000,start+.008); gain.gain.exponentialRampToValueAtTime(.0001,start+.25); oscillator.connect(gain);gain.connect(audio.destination);oscillator.start(start);oscillator.stop(start+.28);
-  });
+  const peak = Math.max(0.0002, (levels.master * levels.effects) / 90000);
+  for (const tone of soundRecipes[kind](location)) {
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+    const start = audio.currentTime + tone.delay;
+    oscillator.type = tone.type;
+    oscillator.frequency.setValueAtTime(tone.hz, start);
+    if (tone.slideTo) oscillator.frequency.exponentialRampToValueAtTime(tone.slideTo, start + tone.duration);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(peak * (tone.gain ?? 1), start + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + tone.duration);
+    oscillator.connect(gain);
+    gain.connect(audio.destination);
+    oscillator.start(start);
+    oscillator.stop(start + tone.duration + 0.03);
+  }
 }

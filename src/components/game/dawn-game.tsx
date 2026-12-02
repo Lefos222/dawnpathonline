@@ -12,7 +12,7 @@ import { ReferenceStage } from './reference-stage';
 import { WorldPanel } from './world-panels';
 import { WorldChat } from './world-chat';
 import { gameAction } from '@/lib/game.functions';
-import { attributeCost, statDefinitions, classPrimaryStats, instantCost, missionDefinitions, validName, xpRequired, type Character, type GameResponse } from '@/lib/game-rules';
+import { attributeCost, statDefinitions, classPrimaryStats, instantCost, isMenuTabUnlocked, menuUnlockLevel, missionDefinitions, validName, xpRequired, type Character, type GameResponse } from '@/lib/game-rules';
 import { supabase } from '@/integrations/supabase/client';
 import { lovable } from '@/integrations/lovable';
 import { ProgressionPanel, DailyReward } from './progression-panels';
@@ -89,17 +89,32 @@ export function DawnGame() {
     playGameSound('click',location);
     if (!user) { setAuthOpen(true); return; }
     if (!character && action !== 'create') { setCreationOpen(true); return; }
+    const previousLevel = character?.level ?? 1;
     setBusy(true); setError('');
     try {
       const response = await call({ data: { action, payload } });
       qc.setQueryData(['dawn-character',user.id],response);
       setOffset(Date.parse(response.serverTime)-Date.now());
-      if (response.result?.title) { setResult(response.result); playGameSound(action==='battle'||action==='arena'?'battle':'reward',location); }
+      const nextLevel = response.character?.level ?? previousLevel;
+      const leveledUp = nextLevel > previousLevel;
+      const unlockedTier = leveledUp && ((previousLevel < 6 && nextLevel >= 6) || (previousLevel < 12 && nextLevel >= 12));
+      if (response.result?.title) setResult(response.result);
+      if (unlockedTier) playGameSound('unlock', location);
+      else if (leveledUp) playGameSound('levelup', location);
+      else if (response.result?.title) {
+        if (action === 'battle' || action === 'arena') playGameSound(response.result.victory ? 'victory' : 'defeat', location);
+        else if (action === 'gamble') playGameSound(response.result.victory ? 'coin' : 'error', location);
+        else if (action === 'complete' || action === 'daily') playGameSound('coin', location);
+        else playGameSound('reward', location);
+      } else if (action === 'equip') playGameSound('equip', location);
+      else if (action === 'potionbuy' || action === 'potionuse') playGameSound('potion', location);
+      else if (['gearbuy','magicbuy','buy','sell','attribute'].includes(action)) playGameSound('coin', location);
+      else if (action === 'mission' || action === 'hunt') playGameSound('battle', location);
       if (action === 'create') { setCreationOpen(false);setEnteredUser(user.id); setLocation('The Inn'); }
     } catch (e) { setError(e instanceof Error ? e.message : 'The night is restless. Please try again.'); playGameSound('error',location); }
     finally { setBusy(false); }
   }
-  function go(name: string) { playGameSound('click',name);setLocation(name); setMenu(false); setError(''); }
+  function go(name: string) { if (character && !isMenuTabUnlocked(name, character.level)) { playGameSound('locked', location); setError(`${name} unlocks at Level ${menuUnlockLevel(name)}.`); return; } playGameSound('click',name);setLocation(name); setMenu(false); setError(''); }
   function wearTitle(next: string) { setWornTitle(next); writeWornTitle(next); }
   async function signIn() {
     setBusy(true); setError('');
