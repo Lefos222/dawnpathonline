@@ -134,6 +134,13 @@
       "when": 1795989218473,
       "tag": "0018_inn_guarding_and_expanded_gear_drops",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796231720424,
+      "tag": "0019_working_unlimited_leveling",
+      "breakpoints": true
     }
   ]
 }

@@ -22,9 +22,10 @@ export type Database = {
           honor_delta: number
           id: string
           opponent_id: string
-          result: Json
+          result: NonNullable<Json>
           victory: boolean
         }
+        ComputedFields: never
         Insert: {
           challenger_id: string
           created_at?: string
@@ -32,7 +33,7 @@ export type Database = {
           honor_delta: number
           id: string
           opponent_id: string
-          result: Json
+          result: NonNullable<Json>
           victory: boolean
         }
         Update: {
@@ -42,7 +43,7 @@ export type Database = {
           honor_delta?: number
           id?: string
           opponent_id?: string
-          result?: Json
+          result?: NonNullable<Json>
           victory?: boolean
         }
         Relationships: [
@@ -67,67 +68,68 @@ export type Database = {
           activity: Json | null
           arena_ready_at: string | null
           attribute_points: number
-          attributes: Json
+          attributes: NonNullable<Json>
           blood_energy: number
           bloodstones: number
-          bought: Json
+          bought: NonNullable<Json>
           class: string
           completed_missions: number
           created_at: string
           daily_date: string | null
           daily_streak: number
           energy_updated_at: string
-          equipment: Json
+          equipment: NonNullable<Json>
           gender: string
           gold: number
           honor: number
           id: string
-          inventory: Json
+          inventory: NonNullable<Json>
           level: number
           mount: Json | null
           name: string
-          potion_buffs: Json
-          potion_inventory: Json
+          potion_buffs: NonNullable<Json>
+          potion_inventory: NonNullable<Json>
           race: string
           refill_count: number
           refill_date: string | null
           shop_date: string | null
           shop_epoch: number
-          shop_sold: Json
+          shop_sold: NonNullable<Json>
           user_id: string
           xp: number
         }
+        ComputedFields: never
         Insert: {
           activity?: Json | null
           arena_ready_at?: string | null
           attribute_points?: number
-          attributes?: Json
+          attributes?: NonNullable<Json>
           blood_energy?: number
           bloodstones?: number
-          bought?: Json
+          bought?: NonNullable<Json>
           class: string
           completed_missions?: number
           created_at?: string
           daily_date?: string | null
           daily_streak?: number
           energy_updated_at?: string
-          equipment?: Json
+          equipment?: NonNullable<Json>
           gender: string
           gold?: number
           honor?: number
           id?: string
-          inventory?: Json
+          inventory?: NonNullable<Json>
           level?: number
           mount?: Json | null
           name: string
-          potion_buffs?: Json
-          potion_inventory?: Json
+          potion_buffs?: NonNullable<Json>
+          potion_inventory?: NonNullable<Json>
           race: string
           refill_count?: number
           refill_date?: string | null
           shop_date?: string | null
           shop_epoch?: number
-          shop_sold?: Json
+          shop_sold?: NonNullable<Json>
           user_id: string
           xp?: number
         }
@@ -135,33 +137,33 @@ export type Database = {
           activity?: Json | null
           arena_ready_at?: string | null
           attribute_points?: number
-          attributes?: Json
+          attributes?: NonNullable<Json>
           blood_energy?: number
           bloodstones?: number
-          bought?: Json
+          bought?: NonNullable<Json>
           class?: string
           completed_missions?: number
           created_at?: string
           daily_date?: string | null
           daily_streak?: number
           energy_updated_at?: string
-          equipment?: Json
+          equipment?: NonNullable<Json>
           gender?: string
           gold?: number
           honor?: number
           id?: string
-          inventory?: Json
+          inventory?: NonNullable<Json>
           level?: number
           mount?: Json | null
           name?: string
-          potion_buffs?: Json
-          potion_inventory?: Json
+          potion_buffs?: NonNullable<Json>
+          potion_inventory?: NonNullable<Json>
           race?: string
           refill_count?: number
           refill_date?: string | null
           shop_date?: string | null
           shop_epoch?: number
-          shop_sold?: Json
+          shop_sold?: NonNullable<Json>
           user_id?: string
           xp?: number
         }
@@ -181,6 +183,7 @@ export type Database = {
           coven_id: string
           joined_at: string
         }
+        ComputedFields: never
         Insert: {
           character_id: string
           coven_id: string
@@ -216,6 +219,7 @@ export type Database = {
           level: number
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -243,15 +247,16 @@ export type Database = {
       gear_catalog: {
         Row: {
           catalog_id: number
-          definition: Json
+          definition: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           catalog_id: number
-          definition: Json
+          definition: NonNullable<Json>
         }
         Update: {
           catalog_id?: number
-          definition?: Json
+          definition?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -265,6 +270,7 @@ export type Database = {
           stake: number
           won: boolean
         }
+        ComputedFields: never
         Insert: {
           character_id: string
           created_at?: string
@@ -302,6 +308,7 @@ export type Database = {
           recipient_id: string
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -339,17 +346,18 @@ export type Database = {
         Row: {
           display_name: string | null
           id: string
-          settings: Json
+          settings: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           display_name?: string | null
           id: string
-          settings?: Json
+          settings?: NonNullable<Json>
         }
         Update: {
           display_name?: string | null
           id?: string
-          settings?: Json
+          settings?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -362,6 +370,7 @@ export type Database = {
           id: string
           stone_delta: number
         }
+        ComputedFields: never
         Insert: {
           action: string
           character_id: string
@@ -396,6 +405,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           character_name: string
@@ -430,9 +440,9 @@ export type Database = {
         Returns: Json
       }
       dawn_arena_opponents: { Args: { p_search?: string }; Returns: Json }
-      dawn_battle: { Args: never; Returns: Json }
+      dawn_battle: { Args: Record<PropertyKey, never>; Returns: Json }
       dawn_chat: { Args: { p_body: string }; Returns: Json }
-      dawn_combat: { Args: never; Returns: Json }
+      dawn_combat: { Args: Record<PropertyKey, never>; Returns: Json }
       dawn_core: { Args: { p_action: string; p_payload?: Json }; Returns: Json }
       dawn_effective_attributes: {
         Args: { p_attributes: Json; p_buffs: Json }
