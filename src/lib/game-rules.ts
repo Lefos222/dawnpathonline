@@ -17,6 +17,8 @@ export const backpackCapacity=15;
 export const shopRefreshSeconds=30*60;
 export const shopEpoch=(milliseconds:number)=>Math.floor(milliseconds/(shopRefreshSeconds*1000));
 export const shopAvailable=(index:number,epoch:number)=>Number.isInteger(index)&&index>=0&&index<gearCatalog.length&&(index%10+epoch)%2===0;
+export const shopStockSize=6;
+export const shopStock=<T extends {index:number}>(items:T[],epoch:number,size=shopStockSize):T[]=>{const seeded=(i:number)=>{let h=(i*2654435761+epoch*40503)>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;return h;};return [...items].sort((a,b)=>seeded(a.index)-seeded(b.index)).slice(0,size);};
 export const shopSecondsRemaining=(milliseconds:number)=>shopRefreshSeconds-Math.floor(milliseconds/1000)%shopRefreshSeconds;
 export const arenaCooldownSeconds=600;
 export const adventureCost=0;
