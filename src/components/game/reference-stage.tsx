@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { referenceArt, referenceNavigation, art, locationArt } from '@/lib/game-assets';
 import type { Character } from '@/lib/game-rules';
 import { NpcDialogue } from './npc-dialogue';
-import { speakNpcGreeting } from '@/lib/npc-voice';
+import { maybeVampireGroan } from '@/lib/vampire-groan';
 import { Currency } from './currency';
 
 const navIcons: Record<string, typeof Wine> = {
@@ -83,7 +83,7 @@ export function ReferenceStage({ location, character, characterArt, creation, si
       {!creation && worldLayer}
       {creation ? creationChildren : <>
         {(locationArt[location] || location === 'The Inn') && <div className="location-title"><h2>{location === 'The Alchemist' ? 'Magic Shop' : location === 'The Armory' ? 'Weapon Shop' : location}</h2></div>}
-        {location === 'The Inn' && <><Button variant="ghost" className="innkeeper-scene-hit" aria-label="Ask the Innkeeper for missions" onClick={() => { speakNpcGreeting('The Inn'); onBoard(); }} /><div className="reference-blood" aria-label={`Blood Energy ${character?.blood_energy ?? 100} of 100`}><progress value={character?.blood_energy ?? 100} max={100} /><div className="reference-blood-value">BLOOD {character?.blood_energy ?? 100} / 100</div></div><Button variant="outline" className="blood-refill" aria-label="Refill 50 Blood" title="Two free refills reset daily at midnight UTC" disabled={busy || !character || character.blood_energy > 50 || character.refill_count >= 2} onClick={onRefill}><Plus /><Droplets />50 Blood <span>{Math.max(0, 2 - (character?.refill_count ?? 0))}/2</span></Button></>}
+        {location === 'The Inn' && <><Button variant="ghost" className="innkeeper-scene-hit" aria-label="Ask the Innkeeper for missions" onClick={() => { maybeVampireGroan('The Inn'); onBoard(); }} /><div className="reference-blood" aria-label={`Blood Energy ${character?.blood_energy ?? 100} of 100`}><progress value={character?.blood_energy ?? 100} max={100} /><div className="reference-blood-value">BLOOD {character?.blood_energy ?? 100} / 100</div></div><Button variant="outline" className="blood-refill" aria-label="Refill 50 Blood" title="Two free refills reset daily at midnight UTC" disabled={busy || !character || character.blood_energy > 50 || character.refill_count >= 2} onClick={onRefill}><Plus /><Droplets />50 Blood <span>{Math.max(0, 2 - (character?.refill_count ?? 0))}/2</span></Button></>}
         {location !== 'Inventory' && <NpcDialogue location={location} {...(location === 'The Inn' ? { onSpeak: onBoard } : {})} />}
         {!signedIn && location === 'Cathedral' && <Button className="reference-login gothic-button" onClick={onSignIn}>Continue with Google</Button>}
       </>}
