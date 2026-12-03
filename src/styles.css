@@ -1089,7 +1089,14 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
 .potion-grid .potion-card { background:transparent; }
 
 /* Native game cursor, with the bloody sword tip as its click hotspot. */
-.dawn-app, .dawn-app * { cursor: url("/__l5e/assets-v1/40bcfd87-13a6-4706-831e-364f318368f1/bloody-sword.png") 2 2, pointer !important; }
+.dawn-app, .dawn-app * { cursor: url("/__l5e/assets-v1/40bcfd87-13a6-4706-831e-364f318368f1/bloody-sword.png") 6 7, pointer !important; }
+/* Game objects and controls: the same blade, raised with an antique-gold gleam. */
+.dawn-app :is(button, a, [role="button"], input, select, textarea, label, summary, [data-game-object]):not(:disabled),
+.dawn-app :is(button, a, [role="button"], label, summary, [data-game-object]):not(:disabled) * { cursor: url("/__l5e/assets-v1/b4283c84-8130-40f6-8513-30aebdaf9fb8/sword-interact.png") 14 15, pointer !important; }
+/* Pressing: the blade stabs forward with fresh blood at the tip. */
+:root:root[data-dawn-cursor="click"] .dawn-app, :root:root[data-dawn-cursor="click"] .dawn-app * { cursor: url("/__l5e/assets-v1/82230250-dd81-4143-978d-60cb36866c43/sword-click.png") 14 15, pointer !important; }
+/* Dragging: the blade is gripped low and trails crimson. */
+:root:root[data-dawn-cursor="drag"] .dawn-app, :root:root[data-dawn-cursor="drag"] .dawn-app * { cursor: url("/__l5e/assets-v1/0849151f-2e89-452b-84eb-b101c59e0194/sword-drag.png") 14 15, grabbing !important; }
 
 /* Reference inventory: equipment and training left, illustrated storage right. */
 .reference-content:has(.reference-inventory) { inset:14% 3% 12%; background:var(--popover); padding:0; }

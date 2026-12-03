@@ -5,11 +5,15 @@ import { characterPortrait,monsters,equipmentImage } from '@/lib/game-assets';
 import { projectileArt } from '@/lib/adventure-assets';
 import type { Character,GameResponse } from '@/lib/game-rules';
 import { Currency } from './currency';
+import { playGameSound } from '@/lib/game-audio';
 type Result=NonNullable<GameResponse['result']>;
 export function BattlePanel({result,character,onClose,onRepeat}:{result:Result;character:Character;onClose:()=>void;onRepeat?:(()=>void)|undefined}){
  const log=result.log??[];const [step,setStep]=useState(0);const [paused,setPaused]=useState(false);const [speed,setSpeed]=useState(1);
  const done=step>=log.length;const turn=log[Math.max(0,step-1)];const playerTurn=turn?.actor==='player';
  useEffect(()=>{if(done||paused)return;const timer=setTimeout(()=>setStep(s=>s+1),1100/speed);return()=>clearTimeout(timer);},[step,done,paused,speed]);
+ // Sound follows the playback only; rewards were already settled by the server.
+ useEffect(()=>{if(step>0&&step<=log.length)playGameSound('hit');},[step,log.length]);
+ useEffect(()=>{if(done)playGameSound(result.victory===false?'defeat':'victory');},[done,result.victory]);
  const enemy=monsters[result.monster??0];const foe=result.opponent;const enemyClass=foe?.class??(['Bloodwarrior','Necromancer','Plague Bringer','Shadow Assassin'][Math.floor((result.monster??0)%4)]??'Bloodwarrior');
  const maxHp=Math.max(1,result.maxHp??100);const enemyMaxHp=Math.max(1,result.enemyMaxHp??100);
  const ph=Math.max(0,Math.min(maxHp,turn?.playerHp??maxHp));const eh=Math.max(0,Math.min(enemyMaxHp,turn?.enemyHp??enemyMaxHp));

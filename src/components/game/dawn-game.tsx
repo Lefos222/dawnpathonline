@@ -17,6 +17,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { lovable } from '@/integrations/lovable';
 import { ProgressionPanel, DailyReward } from './progression-panels';
 import { playGameSound, setAudioLevels, startAmbientMusic, stopAmbientMusic, setAmbientTrack } from '@/lib/game-audio';
+import { installCursorEffects } from '@/lib/cursor-effects';
 import { uiArt } from '@/lib/crafted-assets';
 import { InnGambler } from './inn-gambler';
 import {InnContracts} from './inn-contracts';
@@ -79,6 +80,7 @@ export function DawnGame() {
     return () => { data.subscription.unsubscribe(); clearInterval(timer); };
   }, [qc]);
   useEffect(()=>{ startAmbientMusic(); return stopAmbientMusic; },[]);
+  useEffect(()=>installCursorEffects(),[]);
   useEffect(()=>{ setWornTitle(readWornTitle()); },[]);
   useEffect(()=>{try{const raw=localStorage.getItem('dawn-preferences');if(raw){const saved=JSON.parse(raw);setPreferences({audio:saved.audio!==false,music:typeof saved.music==='number'?Math.max(0,Math.min(100,saved.music)):35,effects:typeof saved.effects==='number'?Math.max(0,Math.min(100,saved.effects)):60,track:saved.track==='original'?'original':'legend'});}}catch{/* Unreadable preferences fall back to the defaults. */}setPreferencesReady(true);},[]);
   useEffect(()=>{if(!preferencesReady)return;setAmbientTrack(preferences.track);setAudioLevels({audio:preferences.audio,master:60,music:preferences.music,effects:preferences.effects});try{localStorage.setItem('dawn-preferences',JSON.stringify(preferences));}catch{/* Storage may be blocked; the settings then last for this visit. */}},[preferences,preferencesReady]);
@@ -86,7 +88,6 @@ export function DawnGame() {
 
 
   async function act(action: Parameters<typeof call>[0]['data']['action'], payload: Record<string,string|number|boolean> = {}) {
-    playGameSound('click',location);
     if (!user) { setAuthOpen(true); return; }
     if (!character && action !== 'create') { setCreationOpen(true); return; }
     setBusy(true); setError('');
@@ -94,18 +95,19 @@ export function DawnGame() {
       const response = await call({ data: { action, payload } });
       qc.setQueryData(['dawn-character',user.id],response);
       setOffset(Date.parse(response.serverTime)-Date.now());
-      if (response.result?.title) { setResult(response.result); playGameSound(response.result.victory===false?'defeat':action==='battle'||action==='arena'?'battle':'reward',location); }
+      if (response.result?.title) { setResult(response.result); playGameSound(response.result.log?.length?'battle':response.result.victory===false?'defeat':'reward'); }
       const beforeLevel = state.data?.character?.level ?? 1;
       const afterLevel = response.character?.level ?? beforeLevel;
       if (afterLevel > beforeLevel) playGameSound('levelup',location);
-      else if (['gearbuy','potionbuy','mount'].includes(action)) playGameSound('purchase',location);
+      else if (action==='potionbuy') playGameSound('potion');
+      else if (['gearbuy','mount'].includes(action)) playGameSound('purchase');
       else if (response.result?.loot) playGameSound('loot',location);
       if (action === 'create') { setCreationOpen(false);setEnteredUser(user.id); setLocation('The Inn'); }
     } catch (e) { setError(e instanceof Error ? e.message : 'The night is restless. Please try again.'); playGameSound('error',location); }
     finally { setBusy(false); }
   }
   function go(name: string) {
-    playGameSound('click',name);setLocation(name); setMenu(false); setError('');
+    playGameSound(name==='Inventory'?'inventory':'navigate');setLocation(name); setMenu(false); setError('');
   }
   function wearTitle(next: string) { setWornTitle(next); writeWornTitle(next); }
   async function signIn() {

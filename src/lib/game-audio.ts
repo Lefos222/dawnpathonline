@@ -1,3 +1,19 @@
+import sfxClick from '@/assets/sfx/click.mp3.asset.json';
+import sfxHover from '@/assets/sfx/hover.mp3.asset.json';
+import sfxDrag from '@/assets/sfx/drag.mp3.asset.json';
+import sfxDrop from '@/assets/sfx/drop.mp3.asset.json';
+import sfxNavigate from '@/assets/sfx/navigate.mp3.asset.json';
+import sfxInventory from '@/assets/sfx/inventory.mp3.asset.json';
+import sfxVictory from '@/assets/sfx/victory.mp3.asset.json';
+import sfxDefeat from '@/assets/sfx/defeat.mp3.asset.json';
+import sfxReward from '@/assets/sfx/reward.mp3.asset.json';
+import sfxPurchase from '@/assets/sfx/purchase.mp3.asset.json';
+import sfxLoot from '@/assets/sfx/loot.mp3.asset.json';
+import sfxLevelup from '@/assets/sfx/levelup.mp3.asset.json';
+import sfxError from '@/assets/sfx/error.mp3.asset.json';
+import sfxHit from '@/assets/sfx/hit.mp3.asset.json';
+import sfxBattle from '@/assets/sfx/battle.mp3.asset.json';
+import sfxPotion from '@/assets/sfx/potion.mp3.asset.json';
 import ambientTrack from '@/assets/crafted/ambient.mp3.asset.json';
 import legendTrack from '@/assets/crafted/legend-online-ambient.mp3.asset.json';
 export const ambientTracks = [{id:'legend',name:'Legend Online — Background Music',url:legendTrack.url},{id:'original',name:'Dawn Path — Original Ambient',url:ambientTrack.url}] as const;
@@ -23,7 +39,7 @@ export function startAmbientMusic() {
   document.addEventListener('keydown', unlockAudio);
   syncMusic();
 }
-function unlockAudio() { unlocked = true; syncMusic(); }
+function unlockAudio() { unlocked = true; syncMusic(); preloadSounds(); }
 export function stopAmbientMusic() {
   document.removeEventListener('pointerdown', unlockAudio);
   document.removeEventListener('keydown', unlockAudio);
@@ -47,22 +63,41 @@ function audioContext() {
   try { context = new AudioContext(); } catch { context = undefined; }
   return context;
 }
-export type GameSound = 'click' | 'reward' | 'error' | 'battle' | 'levelup' | 'purchase' | 'loot' | 'unlock' | 'defeat';
-export function playGameSound(kind: GameSound, location = 'The Inn') {
-  if (!levels.audio) return;
+export type GameSound = 'click' | 'hover' | 'drag' | 'drop' | 'navigate' | 'inventory' | 'victory' | 'defeat' | 'reward' | 'purchase' | 'loot' | 'levelup' | 'error' | 'hit' | 'battle' | 'potion' | 'unlock';
+/** Recorded effect files; every game sound plays one of these instead of a generated tone. */
+const soundUrls: Record<GameSound, string> = { click: sfxClick.url, hover: sfxHover.url, drag: sfxDrag.url, drop: sfxDrop.url, navigate: sfxNavigate.url, inventory: sfxInventory.url, victory: sfxVictory.url, defeat: sfxDefeat.url, reward: sfxReward.url, purchase: sfxPurchase.url, loot: sfxLoot.url, levelup: sfxLevelup.url, error: sfxError.url, hit: sfxHit.url, battle: sfxBattle.url, potion: sfxPotion.url, unlock: sfxLevelup.url };
+/** Quiet cursor ticks sit under the louder event sounds. */
+const soundTrim: Partial<Record<GameSound, number>> = { hover: 0.3, click: 0.55, drag: 0.5, drop: 0.6, navigate: 0.7, inventory: 0.8, hit: 0.7 };
+const buffers = new Map<GameSound, AudioBuffer>();
+const pending = new Map<GameSound, Promise<AudioBuffer | undefined>>();
+function loadSound(kind: GameSound, audio: AudioContext) {
+  let job = pending.get(kind);
+  if (!job) {
+    job = fetch(soundUrls[kind]).then(r => r.arrayBuffer()).then(data => audio.decodeAudioData(data)).then(buffer => { buffers.set(kind, buffer); return buffer; }).catch(() => { pending.delete(kind); return undefined; });
+    pending.set(kind, job);
+  }
+  return job;
+}
+function preloadSounds() {
   const audio = audioContext();
   if (!audio) return;
   void audio.resume().catch(() => {});
-  const frequencies = kind==='reward' ? [261.63,329.63,392]
-    : kind==='levelup' ? [261.63,329.63,392,523.25,659.25]
-    : kind==='unlock' ? [392,523.25,659.25,783.99]
-    : kind==='purchase' ? [440,587.33]
-    : kind==='loot' ? [523.25,659.25,880]
-    : kind==='defeat' ? [130.81,98,73.42]
-    : kind==='error' ? [110,92]
-    : kind==='battle' ? [82,164,55] : [location==='The Inn' ? 220 : 196];
-  frequencies.forEach((hz,i)=>{
-    const oscillator=audio.createOscillator(); const gain=audio.createGain(); const start=audio.currentTime+i*.09;
-    oscillator.type=kind==='battle'||kind==='levelup'||kind==='unlock'||kind==='loot'?'triangle':'sine'; oscillator.frequency.setValueAtTime(hz,start); gain.gain.setValueAtTime(0,start); gain.gain.linearRampToValueAtTime(levels.master*levels.effects/120000,start+.008); gain.gain.exponentialRampToValueAtTime(.0001,start+.25); oscillator.connect(gain);gain.connect(audio.destination);oscillator.start(start);oscillator.stop(start+.28);
-  });
+  (Object.keys(soundUrls) as GameSound[]).forEach(kind => { void loadSound(kind, audio); });
+}
+function playBuffer(audio: AudioContext, buffer: AudioBuffer, kind: GameSound) {
+  const source = audio.createBufferSource(); const gain = audio.createGain();
+  source.buffer = buffer;
+  gain.gain.value = Math.max(0, Math.min(1, levels.master * levels.effects / 10000 * 1.6 * (soundTrim[kind] ?? 1)));
+  source.connect(gain); gain.connect(audio.destination); source.start();
+}
+export function playGameSound(kind: GameSound, _location?: string) {
+  if (!levels.audio || levels.effects <= 0) return;
+  const audio = audioContext();
+  if (!audio) return;
+  void audio.resume().catch(() => {});
+  const ready = buffers.get(kind);
+  if (ready) { playBuffer(audio, ready, kind); return; }
+  // Short cursor ticks are skipped while loading; a late tick would land on the wrong moment.
+  const late = kind !== 'hover' && kind !== 'click';
+  void loadSound(kind, audio).then(buffer => { if (buffer && late && levels.audio) playBuffer(audio, buffer, kind); });
 }
