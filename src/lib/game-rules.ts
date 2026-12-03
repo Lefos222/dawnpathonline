@@ -12,6 +12,10 @@ export const statDefinitions = [
   {key:'pen',name:'Penetration',effect:'Damage multiplier'}, {key:'lee',name:'Lifesteal',effect:'Heal on successful attacks'},
 ] as const;
 export const classPrimaryStats:Record<string,string[]> = {'Bloodwarrior':['str','vit','arm'],'Necromancer':['mag','wis','lee'],'Plague Bringer':['mag','wis','res'],'Shadow Assassin':['agi','spd','pre']};
+// The one stat each bloodline is built around. Training it is the class path, and
+// the inventory marks it with Blood Dust so the next upgrade is never a guess.
+export const classPrimaryStat:Record<string,string> = {'Bloodwarrior':'str','Necromancer':'mag','Plague Bringer':'wis','Shadow Assassin':'agi'};
+export const primaryStatFor=(className:string)=>classPrimaryStat[className]??'str';
 export const equipmentSlots=['Head','Chest','Gloves','Boots','Main Hand','Off-Hand / Relic','Amulet','Ring','Talisman','Cloak'] as const;
 export const backpackCapacity=15;
 export const shopRefreshSeconds=30*60;
