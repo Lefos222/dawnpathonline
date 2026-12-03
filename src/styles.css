@@ -2066,3 +2066,32 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
     padding: 14px !important;
   }
 }
+
+/* Bestiary scrolls as one list instead of pages. */
+.reference-content:has(.bestiary-panel) { overflow-y:auto; }
+.dungeon-screen:has(.bestiary-panel) { display:flex; flex-direction:column; min-height:0; }
+.bestiary-panel { overflow-y:auto; min-height:0; max-height:100%; padding-right:4px; scrollbar-color:var(--gold-muted) transparent; }
+
+/* Opened tabs: a smaller, centred window. */
+@media(min-width:900px) {
+  .reference-content { inset:20% 38% 22% 7%; }
+}
+
+/* Gothic, energetic menu effects. */
+@keyframes dp-ember-pulse { 0%,100% { box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--gold) 25%,transparent),0 0 6px color-mix(in oklab,var(--destructive) 25%,transparent); } 50% { box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--gold) 55%,transparent),0 0 16px color-mix(in oklab,var(--destructive) 55%,transparent); } }
+@keyframes dp-sweep { from { transform:translateX(-120%) skewX(-20deg); } to { transform:translateX(220%) skewX(-20deg); } }
+@keyframes dp-flicker { 0%,100% { opacity:.9; } 42% { opacity:1; } 45% { opacity:.6; } 48% { opacity:1; } 70% { opacity:.8; } }
+@keyframes dp-brand-glow { 0%,100% { text-shadow:0 0 4px color-mix(in oklab,var(--destructive) 50%,transparent); } 50% { text-shadow:0 0 12px color-mix(in oklab,var(--destructive) 85%,transparent),0 0 2px var(--gold); } }
+.sidebar-brand-name { animation:dp-brand-glow 3.2s ease-in-out infinite; }
+.reference-sidebar .clean-nav-item { position:relative; overflow:hidden; transition:transform .18s ease,filter .18s ease,letter-spacing .18s ease,color .18s ease; }
+.reference-sidebar .clean-nav-item::before { content:''; position:absolute; inset:0; background:linear-gradient(90deg,color-mix(in oklab,var(--destructive) 35%,transparent),transparent 70%); opacity:0; transition:opacity .2s ease; pointer-events:none; }
+.reference-sidebar .clean-nav-item::after { content:''; position:absolute; top:0; bottom:0; left:0; width:40%; background:linear-gradient(90deg,transparent,color-mix(in oklab,var(--gold) 35%,transparent),transparent); transform:translateX(-120%) skewX(-20deg); pointer-events:none; }
+.reference-sidebar .clean-nav-item:hover,.reference-sidebar .clean-nav-item:focus-visible { transform:translateX(4px); letter-spacing:.06em; color:var(--gold); filter:brightness(1.25) drop-shadow(0 0 6px color-mix(in oklab,var(--destructive) 60%,transparent)); }
+.reference-sidebar .clean-nav-item:hover::before,.reference-sidebar .clean-nav-item:focus-visible::before { opacity:1; }
+.reference-sidebar .clean-nav-item:hover::after { animation:dp-sweep .7s ease-out; }
+.reference-sidebar .clean-nav-item:hover svg { animation:dp-flicker .9s linear infinite; color:var(--destructive); }
+.reference-sidebar .clean-nav-item.selected { animation:dp-ember-pulse 2.4s ease-in-out infinite; }
+.reference-sidebar .clean-nav-item.selected::before { opacity:.8; }
+.reference-content { animation:dp-panel-in .28s ease-out; }
+@keyframes dp-panel-in { from { opacity:0; transform:translateY(8px) scale(.98); filter:blur(2px); } to { opacity:1; transform:none; filter:none; } }
+@media (prefers-reduced-motion: reduce) { .sidebar-brand-name,.reference-sidebar .clean-nav-item,.reference-sidebar .clean-nav-item.selected,.reference-sidebar .clean-nav-item svg,.reference-content { animation:none!important; } }
