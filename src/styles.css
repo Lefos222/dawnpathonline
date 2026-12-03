@@ -1699,3 +1699,370 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
  .reference-inn:has(.inn-live-scene)>.blood-refill { bottom:3.5%; left:26%; width:48%; min-height:44px; height:44px; }
  .reference-inn .inn-contracts { margin-top:12%; }
 }
+
+/* ==========================================================================
+   BREATHABLE & TRANSLUCENT UI OVERHAUL
+   Removes heavy ornate frames, opaque boxes, and cluttered overlays so the
+   world art breathes across the menu, every tab, and the fight screen.
+   ========================================================================== */
+
+.reference-stage {
+  grid-template-columns: clamp(192px, 16vw, 232px) minmax(0, 1fr);
+  background: var(--background);
+}
+
+/* 1. Redesigned Game Menu: sleek translucent obsidian rail */
+.reference-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 10px 16px;
+  background: color-mix(in oklab, var(--background) 68%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-right: 1px solid color-mix(in oklab, var(--gold) 18%, transparent);
+  z-index: 20;
+  overflow-y: auto;
+}
+
+.reference-logo-hit {
+  position: static !important;
+  width: 100% !important;
+  height: auto !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 6px 10px !important;
+  border-radius: 10px;
+  background: transparent !important;
+}
+
+.reference-mobile-logo {
+  display: block !important;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.sidebar-brand-name {
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+}
+
+.reference-player {
+  position: static !important;
+  width: 100% !important;
+  height: auto !important;
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  padding: 10px !important;
+  border-radius: 12px !important;
+  background: color-mix(in oklab, var(--background) 44%, transparent) !important;
+  border: 1px solid color-mix(in oklab, var(--gold) 16%, transparent) !important;
+  text-align: left;
+}
+
+.reference-player:hover {
+  background: color-mix(in oklab, var(--gold) 10%, transparent) !important;
+  border-color: color-mix(in oklab, var(--gold) 34%, transparent) !important;
+}
+
+.reference-player-face {
+  position: static !important;
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 999px;
+  object-fit: cover;
+  border: 1px solid color-mix(in oklab, var(--gold) 35%, transparent);
+  flex-shrink: 0;
+}
+
+.reference-player-data {
+  position: static !important;
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.reference-player-data strong {
+  font-size: 13px;
+  color: var(--foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.reference-nav,
+.reference-creation-links {
+  position: static !important;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  margin-top: 4px;
+}
+
+.clean-nav-item,
+.reference-nav-button.clean-nav-item {
+  position: static !important;
+  flex: 0 0 auto !important;
+  width: 100%;
+  height: 38px !important;
+  padding: 0 12px !important;
+  border-radius: 10px !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-start !important;
+  gap: 10px;
+  font-family: var(--font-heading);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: color-mix(in oklab, var(--foreground) 80%, transparent);
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+  filter: none !important;
+}
+
+.clean-nav-item .nav-icon,
+.clean-nav-item svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  opacity: 0.78;
+}
+
+.clean-nav-item:hover {
+  background: color-mix(in oklab, var(--foreground) 7%, transparent) !important;
+  color: var(--foreground);
+}
+
+.clean-nav-item.selected {
+  background: color-mix(in oklab, var(--primary) 26%, transparent) !important;
+  border-color: color-mix(in oklab, var(--gold) 36%, transparent) !important;
+  color: var(--gold);
+}
+
+.clean-nav-item.selected .nav-icon,
+.clean-nav-item.selected svg {
+  opacity: 1;
+  color: var(--gold);
+}
+
+/* 2. World HUD: minimal floating title, sleek blood bar, subtle NPC whisper */
+.location-title {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  height: auto !important;
+  width: auto !important;
+  padding: 6px 20px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--background) 48%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid color-mix(in oklab, var(--gold) 22%, transparent);
+  filter: none;
+  z-index: 6;
+}
+
+.location-title h2 {
+  position: static !important;
+  margin: 0;
+  font-size: 14px !important;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.reference-blood {
+  left: 50% !important;
+  transform: translateX(-50%);
+  width: min(360px, 56%) !important;
+  bottom: 18px !important;
+  height: 28px !important;
+  border-radius: 999px !important;
+  border: 1px solid color-mix(in oklab, var(--gold) 26%, transparent) !important;
+  background: color-mix(in oklab, var(--background) 56%, transparent) !important;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35) !important;
+  overflow: hidden;
+}
+
+.reference-blood > progress {
+  position: absolute;
+  inset: 2px;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  border-radius: 999px;
+  overflow: hidden;
+  background: transparent;
+}
+
+.reference-blood-value {
+  inset: 0 !important;
+  font-size: 11px !important;
+  letter-spacing: 0.12em;
+}
+
+.blood-refill {
+  background: color-mix(in oklab, var(--background) 56%, transparent) !important;
+  backdrop-filter: blur(8px);
+  border-color: color-mix(in oklab, var(--gold) 28%, transparent) !important;
+  border-radius: 999px !important;
+}
+
+.npc-dialogue {
+  right: 18px !important;
+  bottom: 18px !important;
+  width: min(300px, 32%) !important;
+  z-index: 5;
+}
+
+.npc-dialogue p {
+  background: color-mix(in oklab, var(--background) 52%, transparent) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid color-mix(in oklab, var(--gold) 18%, transparent) !important;
+  border-radius: 12px;
+  padding: 10px 14px !important;
+  font-size: 14px !important;
+  line-height: 1.4;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3) !important;
+}
+
+.reference-tools {
+  top: 12px !important;
+  right: 14px !important;
+}
+
+.reference-tools button {
+  background: color-mix(in oklab, var(--background) 48%, transparent) !important;
+  backdrop-filter: blur(8px);
+  border: 1px solid color-mix(in oklab, var(--gold) 20%, transparent);
+  border-radius: 999px;
+}
+
+/* 3. Every Tab & Panel: airy smoked-glass surfaces, no heavy border-image clutter */
+.equipment-screen,
+.arena-screen,
+.inn-contracts,
+.inn-gambler,
+.toilet-dialog,
+.world-panel,
+.sanctum-panel,
+.shop-panel,
+.potion-panel,
+.social-panel,
+.deeds-panel,
+.bestiary-panel,
+.settings-dialog,
+.world-chat,
+.reference-world > section:not(.hero-screen) {
+  border-image: none !important;
+  border: 1px solid color-mix(in oklab, var(--gold) 20%, transparent) !important;
+  border-radius: 16px !important;
+  background: color-mix(in oklab, var(--background) 58%, transparent) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42) !important;
+}
+
+.equipment-screen,
+.arena-screen {
+  margin: 62px auto 24px !important;
+  max-height: calc(100dvh - 88px);
+  overflow-y: auto;
+}
+
+/* Remove unnecessary decorative overlays that cover artwork */
+.portrait-ornament,
+.inventory-workshop-art {
+  display: none !important;
+}
+
+/* Softer, lighter inner cards inside all tabs */
+.arena-opponent,
+.inn-contract-card,
+.item-inspector,
+.loadout-slot,
+.backpack-cell,
+.attribute-row,
+.shop-item,
+.deed-card,
+.bestiary-card {
+  background: color-mix(in oklab, var(--background) 42%, transparent) !important;
+  border: 1px solid color-mix(in oklab, var(--gold) 15%, transparent) !important;
+  border-radius: 12px !important;
+  border-image: none !important;
+}
+
+/* 4. Fight UI: translucent duel overlay so the world breathes behind combat */
+.combat-overlay,
+.combat-overlay.illustrated-duel {
+  inset: 5% 6% !important;
+  background: color-mix(in oklab, var(--background) 52%, transparent) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid color-mix(in oklab, var(--gold) 24%, transparent) !important;
+  border-image: none !important;
+  border-radius: 18px !important;
+  padding: 20px 24px !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52) !important;
+}
+
+.combat-header {
+  padding-bottom: 12px;
+  border-bottom: 1px solid color-mix(in oklab, var(--gold) 14%, transparent);
+}
+
+.combatant {
+  background: color-mix(in oklab, var(--background) 40%, transparent) !important;
+  border: 1px solid color-mix(in oklab, var(--gold) 16%, transparent) !important;
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.combat-portrait {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--gold) 22%, transparent);
+}
+
+.combat-controls,
+.combat-footer {
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in oklab, var(--gold) 14%, transparent);
+  background: transparent !important;
+}
+
+@media (max-width: 768px) {
+  .reference-stage {
+    grid-template-columns: 1fr;
+  }
+  .reference-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(260px, 82vw);
+    transform: translateX(-100%);
+    transition: transform 200ms ease;
+  }
+  .touch-menu-open .reference-sidebar {
+    transform: translateX(0);
+  }
+  .combat-overlay,
+  .combat-overlay.illustrated-duel {
+    inset: 10px !important;
+    padding: 14px !important;
+  }
+}
