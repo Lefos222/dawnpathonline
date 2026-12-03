@@ -51,6 +51,9 @@ export function setAudioLevels(next: AudioLevels) {
   levels = next;
   syncMusic();
 }
+/** Spoken keeper lines follow the same audio switch and effects mix as the recorded sounds. */
+export const voiceAudible = () => levels.audio && levels.effects > 0;
+export const voiceGain = () => Math.max(0, Math.min(1, levels.master * levels.effects / 10000 * 1.6));
 export function setAmbientTrack(id:string) {
   const track=ambientTracks.find(t=>t.id===id);
   if(!track||selectedTrack===id)return;
