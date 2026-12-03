@@ -5,28 +5,37 @@ import { npcVoiceFor } from './npc-lines';
 export const npcVoiceCooldownMs = 5 * 60 * 1000;
 const storageKey = 'dawn-npc-voice';
 
-type VoiceProfile = { pitch: number; rate: number };
+type VoiceProfile = { pitch: number; rate: number; voice: 'male' | 'female' };
 
-// Low, slow and close to the ear: the keepers should sound undead, not helpful.
+// Every keeper is a vampire: far below a human voice, slow, and never the smooth narrator tone.
 const profiles: Record<string, VoiceProfile> = {
-  'The Inn': { pitch: 0.85, rate: 0.92 },
-  'The Armory': { pitch: 0.5, rate: 0.8 },
-  'The Alchemist': { pitch: 1.4, rate: 0.86 },
-  'The Stable': { pitch: 0.7, rate: 0.95 },
-  'Abyssal Catacombs': { pitch: 0.4, rate: 0.76 },
-  'The Coven': { pitch: 0.45, rate: 0.78 },
-  'Blood Arena': { pitch: 0.6, rate: 0.9 },
+  'The Inn': { pitch: 0.34, rate: 0.84, voice: 'male' },
+  'The Armory': { pitch: 0.14, rate: 0.72, voice: 'male' },
+  'The Alchemist': { pitch: 0.5, rate: 0.78, voice: 'female' },
+  'The Stable': { pitch: 0.24, rate: 0.9, voice: 'male' },
+  'Abyssal Catacombs': { pitch: 0.08, rate: 0.66, voice: 'male' },
+  'The Coven': { pitch: 0.18, rate: 0.7, voice: 'male' },
+  'Blood Arena': { pitch: 0.3, rate: 0.86, voice: 'male' },
 };
-const defaultProfile: VoiceProfile = { pitch: 0.65, rate: 0.88 };
+const defaultProfile: VoiceProfile = { pitch: 0.25, rate: 0.8, voice: 'male' };
 
-// Prefer a low, English narrator when the browser offers one; otherwise use whatever it has.
-const preferredVoices = [
-  'Google UK English Male',
+// The polished screen-reader voices are what a keeper must not sound like, so they come last.
+const maleVoices = [
+  'Microsoft Guy',
+  'Microsoft Mark',
+  'Alex',
+  'Fred',
   'Daniel',
+  'Google UK English Male',
   'Arthur',
-  'Microsoft George',
-  'Microsoft Ryan',
-  'Oliver',
+];
+const femaleVoices = [
+  'Microsoft Zira',
+  'Samantha',
+  'Karen',
+  'Moira',
+  'Victoria',
+  'Google UK English Female',
 ];
 
 function spokenAt(): Record<string, number> {
@@ -50,9 +59,9 @@ export function npcVoiceReady(location: string, now = Date.now()) {
   return now - (spokenAt()[location] ?? 0) >= npcVoiceCooldownMs;
 }
 
-function pickVoice(speech: SpeechSynthesis) {
+function pickVoice(speech: SpeechSynthesis, gender: 'male' | 'female') {
   const voices = speech.getVoices().filter((voice) => voice.lang?.toLowerCase().startsWith('en'));
-  for (const name of preferredVoices) {
+  for (const name of gender === 'female' ? femaleVoices : maleVoices) {
     const match = voices.find((voice) => voice.name.includes(name));
     if (match) return match;
   }
@@ -66,7 +75,7 @@ export function speakNpcLine(location: string, text: string, now = Date.now()) {
   if (!speech || typeof SpeechSynthesisUtterance === 'undefined') return false;
   const profile = profiles[location] ?? defaultProfile;
   const utterance = new SpeechSynthesisUtterance(text);
-  const voice = pickVoice(speech);
+  const voice = pickVoice(speech, profile.voice);
   if (voice) utterance.voice = voice;
   utterance.pitch = profile.pitch;
   utterance.rate = profile.rate;
