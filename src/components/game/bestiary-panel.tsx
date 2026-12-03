@@ -1,22 +1,14 @@
-import { useState } from 'react';
 import { Flame, Lock, Sparkles, Swords } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { bestiary } from '@/lib/bestiary';
 import { huntRules, type Character } from '@/lib/game-rules';
 import { Currency } from './currency';
-import { ListPagination } from './list-pagination';
-
-const PER_PAGE = 3;
 
 export function BestiaryPanel({ character, busy, act }: { character: Character | null; busy: boolean; act: (action: 'hunt', payload: Record<string, number>) => void }) {
-  const [page, setPage] = useState(0);
-  const pages = Math.max(1, Math.ceil(bestiary.length / PER_PAGE));
-  const current = Math.min(page, pages - 1);
-  const visible = bestiary.slice(current * PER_PAGE, current * PER_PAGE + PER_PAGE);
   const level = character?.level ?? 1;
   return <section className="bestiary-panel">
     <div className="section-header"><div><Swords/><h2>The Bestiary</h2></div><span className="section-count">{bestiary.length} creatures recorded</span></div>
-    <div className="bestiary-grid">{visible.map((entry) => {
+    <div className="bestiary-grid">{bestiary.map((entry) => {
       const rules = huntRules(level, entry.index);
       const locked = level < rules.requiredLevel;
       return <article className="bestiary-card" key={entry.name}>
@@ -30,6 +22,5 @@ export function BestiaryPanel({ character, busy, act }: { character: Character |
         </div>
       </article>;
     })}</div>
-    <ListPagination page={current} pages={pages} onPage={setPage} label="creatures"/>
   </section>;
 }
