@@ -1286,7 +1286,12 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
 .inventory-attributes .stat-training { min-height:44px; padding:2px; }
 .inventory-attributes .attribute-tools .collection-tabs { margin-bottom:4px; }
 .inventory-attributes .collection-tabs>button { min-height:34px; padding:3px; }
-.reference-inventory .item-inspector { position:absolute; bottom:5px; left:5px; right:5px; background:var(--popover); }
+.reference-inventory .item-drawer { display:flex; flex-direction:column; gap:8px; margin-top:10px; padding-bottom:4px; }
+.reference-inventory .item-inspector { position:static; margin-top:0; background:var(--popover); align-items:flex-start; }
+.item-inspector-body { min-width:0; flex:1; }
+.item-inspector-actions .gothic-button,.item-inspector-actions button { white-space:nowrap; }
+.item-inspector .item-quality { display:flex; align-items:center; gap:5px; color:var(--gold); margin-top:4px; }
+.item-inspector .item-quality svg { width:13px; height:13px; }
 .inn-gambler-person { position:absolute; z-index:5; left:6%; bottom:15%; height:42%; width:25%; padding:0; display:flex; flex-direction:column; background:none; }
 .inn-gambler-person img { width:100%; height:100%; min-height:0; object-fit:contain; object-position:bottom; }
 .inn-gambler-person span { display:flex; align-items:center; justify-content:center; gap:6px; font-family:var(--font-heading); color:var(--gold); background:var(--panel-glass); width:100%; padding:7px; font-size:12px; }

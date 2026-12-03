@@ -1,15 +1,21 @@
-import { useState } from 'react';
-import { Backpack, Coins, Shield, X, Check, ArrowUp, ArrowDown, Sword, Shirt, Footprints, Hand, Crown, Gem, Circle, Scroll, FlaskConical, Droplets } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Backpack, Coins, Shield, X, Check, ArrowUp, ArrowDown, Sword, Shirt, Footprints, Hand, Crown, Gem, Circle, Scroll, FlaskConical, Droplets, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { characterPortrait, equipmentImage } from '@/lib/game-assets';
 import { potionArt } from '@/lib/adventure-assets';
 import { inventoryArt } from '@/lib/inventory-assets';
 import { AttributePanel } from './attribute-panel';
 import { equipmentSlots, backpackCapacity, potionDefinitions, xpRequired, classPrimaryStat, statDefinitions, type Character, type GameItem } from '@/lib/game-rules';
+import { gearQuality } from '@/lib/gear-quality';
 
 export function EquipmentInventory({ character, busy, act }: { character: Character | null; busy: boolean; act: (action: 'equip' | 'sell' | 'potionuse' | 'attribute' | 'point', payload: Record<string, string | number | boolean>) => void }) {
   const [selected, setSelected] = useState<GameItem | null>(null); const [sale, setSale] = useState(false);
   const [view, setView] = useState('character');
+  const drawer = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const node = drawer.current;
+    if (node && typeof node.scrollIntoView === 'function') node.scrollIntoView({ block: 'nearest' });
+  }, [selected?.id]);
   const equipment = character?.equipment ?? {}; const items = character?.inventory ?? [];
   const chosen = selected ? (items.find(i => i.id === selected.id) ?? Object.values(equipment).find(i => i.id === selected.id) ?? null) : null;
   const primaryKey = character ? classPrimaryStat[character.class] : undefined;
@@ -17,6 +23,7 @@ export function EquipmentInventory({ character, busy, act }: { character: Charac
   const equippedInSlot = chosen ? equipment[chosen.slot] : undefined;
   const compared = equippedInSlot && equippedInSlot.id !== chosen?.id ? equippedInSlot : null;
   const delta = compared && chosen ? chosen.bonus - compared.bonus : 0;
+  const quality = chosen ? gearQuality(chosen) : null;
   return <section className={`equipment-screen reference-inventory inventory-view-${view}`}>
     <div className="equipment-identity"><div><h2>{character?.name ?? 'Your Inventory'}</h2><p>{character ? `${character.race} · ${character.class} · Level ${character.level}` : 'A bloodline awaits'}</p></div><div className="inventory-badges">{character && <span className="blood-dust-mark" title={`${primaryName} is the ${character.class} Blood Dust path`}><Droplets /><span>Blood Dust · {primaryName}</span></span>}<span><Shield />{Object.values(equipment).length} / 10 equipped</span></div></div>
     <div className="inventory-view-tabs collection-tabs"><Button variant="ghost" aria-pressed={view === 'character'} onClick={() => setView('character')}><Shield />Character</Button><Button variant="ghost" aria-pressed={view === 'backpack'} onClick={() => setView('backpack')}><Backpack />Backpack</Button></div>
@@ -35,8 +42,28 @@ export function EquipmentInventory({ character, busy, act }: { character: Charac
       })}</div>
       {character && potionDefinitions.some(p => (character.potion_inventory?.[p.stat] ?? 0) > 0) && <div className="inventory-potions">{potionDefinitions.filter(p => (character.potion_inventory?.[p.stat] ?? 0) > 0).map(p => <Button variant="outline" key={p.stat} title={`Drink ${p.name}`} aria-label={`Drink ${p.name}`} disabled={busy || !!character.activity || (character.potion_buffs?.[p.stat]?.remaining ?? 0) > 0} onClick={() => act('potionuse', { stat: p.stat })}><img src={potionArt[p.stat]} alt="" /><span>{character.potion_inventory[p.stat]}</span><FlaskConical /></Button>)}</div>}
     </div></div>
-    {chosen && <div className={`item-inspector rarity-${chosen.rarity}`}><img src={equipmentImage(chosen)} alt={chosen.name} /><div><span className="item-rarity">{chosen.rarity} · {chosen.slot}</span><h3>{chosen.name}</h3><p>Level {chosen.level} · +{chosen.bonus} {(chosen.stat ?? 'str').toUpperCase()}</p>{chosen.stat === primaryKey && <span className="blood-dust-mark"><Droplets /><span>Feeds your Blood Dust</span></span>}{compared && <p className={`item-compare ${delta >= 0 ? 'is-upgrade' : 'is-downgrade'}`}>{delta >= 0 ? <ArrowUp /> : <ArrowDown />}{delta >= 0 ? 'Upgrade' : 'Downgrade'} · equipped +{compared.bonus} {(compared.stat ?? 'str').toUpperCase()}</p>}{chosen.equipped && <p className="item-compare is-equipped"><Check />Equipped</p>}</div><div className="item-inspector-actions"><Button className="gothic-button" disabled={busy} onClick={() => act('equip', { id: chosen.id })}>{chosen.equipped ? <ArrowDown /> : <ArrowUp />}{chosen.equipped ? 'Unequip' : 'Equip'}</Button>{!chosen.equipped && <Button variant="outline" disabled={busy} onClick={() => setSale(true)}><Coins />{chosen.sell}</Button>}<Button variant="ghost" size="icon" aria-label="Close item details" onClick={() => setSelected(null)}><X /></Button></div></div>}
-    {sale && chosen && !chosen.equipped && <div className="sale-confirm"><p>Sell {chosen.name} for {chosen.sell} Gold?</p><Button variant="outline" onClick={() => setSale(false)}>Keep</Button><Button className="gothic-button" disabled={busy} onClick={() => { act('sell', { id: chosen.id, confirmed: true }); setSale(false); setSelected(null); }}><Coins />Confirm sale</Button></div>}
+    {chosen && <div className="item-drawer" ref={drawer}>
+      <div className={`item-inspector rarity-${chosen.rarity}`}>
+        <img src={equipmentImage(chosen)} alt={chosen.name} />
+        <div className="item-inspector-body">
+          <span className="item-rarity">{chosen.rarity} · {chosen.slot}</span>
+          <h3>{chosen.name}</h3>
+          <p>Level {chosen.level} · +{chosen.bonus} {(chosen.stat ?? 'str').toUpperCase()}</p>
+          {quality?.label && <p className="item-quality"><Sparkles />{quality.label} forging · +{quality.extra} extra {(chosen.stat ?? 'str').toUpperCase()}</p>}
+          {chosen.stat === primaryKey && <span className="blood-dust-mark"><Droplets /><span>Feeds your Blood Dust</span></span>}
+          {compared && <p className={`item-compare ${delta >= 0 ? 'is-upgrade' : 'is-downgrade'}`}>{delta >= 0 ? <ArrowUp /> : <ArrowDown />}{delta >= 0 ? 'Upgrade' : 'Downgrade'} · equipped +{compared.bonus} {(compared.stat ?? 'str').toUpperCase()}</p>}
+          {chosen.equipped && <p className="item-compare is-equipped"><Check />Equipped</p>}
+        </div>
+        <div className="item-inspector-actions">
+          <Button className="gothic-button" disabled={busy} onClick={() => act('equip', { id: chosen.id })}>{chosen.equipped ? <ArrowDown /> : <ArrowUp />}{chosen.equipped ? 'Unequip' : 'Equip'}</Button>
+          {chosen.equipped
+            ? <Button variant="outline" disabled title="Unequip this piece before selling it"><Coins />Unequip to sell</Button>
+            : <Button variant="outline" disabled={busy} onClick={() => setSale(true)}><Coins />Sell · {chosen.sell}</Button>}
+          <Button variant="ghost" size="icon" aria-label="Close item details" onClick={() => { setSelected(null); setSale(false); }}><X /></Button>
+        </div>
+      </div>
+      {sale && !chosen.equipped && <div className="sale-confirm"><p>Sell {chosen.name} for {chosen.sell} Gold?</p><Button variant="outline" onClick={() => setSale(false)}>Keep</Button><Button className="gothic-button" disabled={busy} onClick={() => { act('sell', { id: chosen.id, confirmed: true }); setSale(false); setSelected(null); }}><Coins />Confirm sale</Button></div>}
+    </div>}
   </section>;
   function renderSlot(slot: string) {
     const item = equipment[slot];
