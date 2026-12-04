@@ -1895,8 +1895,8 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
 .blood-meter {
   position: absolute;
   left: 50%;
-  bottom: 12px;
-  width: min(230px, 40%);
+  bottom: 6%;
+  width: min(480px, 56%);
   aspect-ratio: 2172 / 310;
   transform: translateX(-50%);
   z-index: 6;
@@ -1952,7 +1952,7 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
   gap: 0.3em;
   color: var(--gold);
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-shadow: 0 1px 3px #000;
@@ -1988,11 +1988,11 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
 
 @media (max-width: 600px) {
   .blood-meter {
-    bottom: 8px;
-    width: min(200px, 62%);
+    bottom: 4%;
+    width: min(280px, 68%);
   }
   .blood-meter-value {
-    font-size: 8px;
+    font-size: 9px;
   }
 }
 
