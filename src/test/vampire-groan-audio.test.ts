@@ -66,16 +66,16 @@ afterEach(() => {
 });
 
 describe("vampire groan sound", () => {
-  it("builds and starts a low, sliding groan", () => {
+  it("builds and starts a short hiss over a low growl", () => {
     vi.stubGlobal("AudioContext", FakeAudioContext);
     oscillators.length = 0;
     setAudioLevels({ audio: true, master: 60, music: 35, effects: 60 });
     expect(playVampireGroan()).toBe(true);
     expect(oscillators.length).toBe(2);
     for (const oscillator of oscillators) expect(oscillator.start).toHaveBeenCalled();
-    // The throat tone starts low and glides further down.
-    expect(oscillators[0]?.frequency.setValueAtTime).toHaveBeenCalledWith(104, 0);
-    expect(oscillators[0]?.frequency.exponentialRampToValueAtTime).toHaveBeenCalled();
+    // The growl stays low and drops briefly; it must not glide like a held voice.
+    expect(oscillators[0]?.frequency.setValueAtTime).toHaveBeenCalledWith(78, 0);
+    expect(oscillators[0]?.frequency.exponentialRampToValueAtTime).toHaveBeenCalledWith(46, 0.85);
   });
 
   it("stays quiet while audio is switched off", () => {

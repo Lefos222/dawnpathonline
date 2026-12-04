@@ -103,7 +103,8 @@ export function playGameSound(kind: GameSound, _location?: string) {
   void loadSound(kind, audio).then(buffer => { if (buffer && late && levels.audio) playBuffer(audio, buffer, kind); });
 }
 /**
- * A keeper's undead groan: a low throat tone gliding down through a filter, wobbling on held breath.
+ * A keeper's warning: a dry hiss over a short, fast-chopped low growl.
+ * It is shaped to sound like an undead creature — no held human breath or gliding moan.
  * There is no recorded groan file, so it is shaped live from the same master/effects mix.
  */
 export function playVampireGroan() {
@@ -112,49 +113,53 @@ export function playVampireGroan() {
   if (!audio) return false;
   void audio.resume().catch(() => {});
   const now = audio.currentTime;
-  const length = 1.7;
+  const length = 0.85;
   const master = audio.createGain();
-  master.gain.value = Math.max(0, Math.min(1, levels.master * levels.effects / 10000 * 1.4));
+  master.gain.value = Math.max(0, Math.min(1, levels.master * levels.effects / 10000 * 1.2));
   master.connect(audio.destination);
 
-  const throat = audio.createOscillator();
-  throat.type = 'sawtooth';
-  throat.frequency.setValueAtTime(104, now);
-  throat.frequency.exponentialRampToValueAtTime(58, now + length);
-  const throatGain = audio.createGain();
-  throatGain.gain.setValueAtTime(0.0001, now);
-  throatGain.gain.linearRampToValueAtTime(0.5, now + 0.2);
-  throatGain.gain.exponentialRampToValueAtTime(0.001, now + length);
-  const throatFilter = audio.createBiquadFilter();
-  throatFilter.type = 'lowpass';
-  throatFilter.frequency.value = 640;
-  throatFilter.Q.value = 7;
-  throat.connect(throatGain).connect(throatFilter).connect(master);
-
-  const wobble = audio.createOscillator();
-  wobble.frequency.value = 5.4;
-  const wobbleGain = audio.createGain();
-  wobbleGain.gain.value = 10;
-  wobble.connect(wobbleGain).connect(throat.frequency);
-
-  const breath = audio.createBufferSource();
-  const frames = Math.floor(audio.sampleRate * (length + 0.1));
+  // Hiss: a tight band of noise rising and cutting off, like air through fangs.
+  const hiss = audio.createBufferSource();
+  const frames = Math.floor(audio.sampleRate * length);
   const buffer = audio.createBuffer(1, frames, audio.sampleRate);
   const data = buffer.getChannelData(0);
-  for (let i = 0; i < frames; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / frames);
-  breath.buffer = buffer;
-  const breathFilter = audio.createBiquadFilter();
-  breathFilter.type = 'bandpass';
-  breathFilter.frequency.value = 400;
-  breathFilter.Q.value = 1.1;
-  const breathGain = audio.createGain();
-  breathGain.gain.setValueAtTime(0.0001, now);
-  breathGain.gain.linearRampToValueAtTime(0.14, now + 0.35);
-  breathGain.gain.exponentialRampToValueAtTime(0.001, now + length);
-  breath.connect(breathFilter).connect(breathGain).connect(master);
+  for (let i = 0; i < frames; i++) data[i] = Math.random() * 2 - 1;
+  hiss.buffer = buffer;
+  const hissFilter = audio.createBiquadFilter();
+  hissFilter.type = 'bandpass';
+  hissFilter.frequency.setValueAtTime(1400, now);
+  hissFilter.frequency.linearRampToValueAtTime(3200, now + length * 0.7);
+  hissFilter.Q.value = 1.4;
+  const hissGain = audio.createGain();
+  hissGain.gain.setValueAtTime(0.0001, now);
+  hissGain.gain.linearRampToValueAtTime(0.2, now + 0.05);
+  hissGain.gain.exponentialRampToValueAtTime(0.001, now + length);
+  hiss.connect(hissFilter).connect(hissGain).connect(master);
 
-  throat.start(now); throat.stop(now + length);
-  wobble.start(now); wobble.stop(now + length);
-  breath.start(now); breath.stop(now + length + 0.1);
+  // Growl: a low saw chopped by a fast tremolo, so it rasps instead of holding a note.
+  const growl = audio.createOscillator();
+  growl.type = 'sawtooth';
+  growl.frequency.setValueAtTime(78, now);
+  growl.frequency.exponentialRampToValueAtTime(46, now + length);
+  const growlGain = audio.createGain();
+  growlGain.gain.setValueAtTime(0.0001, now);
+  growlGain.gain.linearRampToValueAtTime(0.3, now + 0.08);
+  growlGain.gain.exponentialRampToValueAtTime(0.001, now + length);
+  const growlFilter = audio.createBiquadFilter();
+  growlFilter.type = 'lowpass';
+  growlFilter.frequency.value = 420;
+  growlFilter.Q.value = 2;
+  growl.connect(growlGain).connect(growlFilter).connect(master);
+
+  const rasp = audio.createOscillator();
+  rasp.type = 'square';
+  rasp.frequency.value = 31;
+  const raspGain = audio.createGain();
+  raspGain.gain.value = 0.22;
+  rasp.connect(raspGain).connect(growlGain.gain);
+
+  hiss.start(now); hiss.stop(now + length);
+  growl.start(now); growl.stop(now + length);
+  rasp.start(now); rasp.stop(now + length);
   return true;
 }
