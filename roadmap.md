@@ -1,9 +1,9 @@
 # DAWN PATH
 
-- [x] Rebuild navigation into grouped Hero/Adventure/Coven/Merchants/World rails with quick travel; add a character combat profile, Bloodline Arts codex, world map, arena record and duel ledger, and a guild roster with distinctions. Inventory gains category/rarity/sort filters, drag-and-drop and tap-to-equip, side-by-side comparison and a downgrade confirmation. Verified 71 unit tests, the production build, and desktop/phone fixture renders; signed-in guild and arena data remain unverified because the automated browser has no Google session.
 - [x] Generate and apply a completely new inventory design, preserving passive/point icons and behavior.
 - [x] Set backpack capacity to ten across saved game actions and previews, preserving existing items.
 - [x] Verify inventory interactions and desktop/phone containment; saved training, ten slots, no runtime errors, and 24 passing tests.
+
 - [x] Add the Hall of Blood deeds ledger with fifteen title-awarding deeds, a worn title above the hero name, and a twenty-four creature bestiary with field notes in the Abyss; verified the panels with fixture data and 52 passing tests.
 - [x] Stabilise the night: a failed character load offers a retry instead of an endless wait, blocked audio can no longer break an action, repeated Coinkeeper bets are fresh wagers, the daily offering reports itself claimed, and battle health stays inside its bar.
 

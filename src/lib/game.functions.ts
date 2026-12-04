@@ -6,7 +6,6 @@ import z from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import type { GameResponse, ArenaOpponent } from './game-rules';
 import type { SocialState } from './social-types';
-import type { ArenaHistoryEntry } from './combat-stats';
 
 export const socialState=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context}):Promise<SocialState>=>{
  const {data,error}=await context.supabase.rpc('dawn_social',{p_action:'state',p_payload:{}});
@@ -31,28 +30,6 @@ export const arenaOpponents=createServerFn({method:'POST'}).middleware([requireS
  const {data:rows,error}=await context.supabase.rpc('dawn_arena_opponents',{p_search:data.search});
  if(error)throw new Error(error.message);
  return rows as unknown as ArenaOpponent[];
-});
-
-export const arenaHistory = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }): Promise<ArenaHistoryEntry[]> => {
-  const { data: me, error: meError } = await context.supabase.from('characters').select('id').maybeSingle();
-  if (meError) throw new Error(meError.message);
-  if (!me) return [];
-  const { data, error } = await context.supabase.from('arena_duels').select('id,victory,honor_delta,gold_reward,result,created_at').eq('challenger_id', me.id).order('created_at', { ascending: false }).limit(20);
-  if (error) throw new Error(error.message);
-  return (data ?? []).map((row) => {
-    const result = row.result as unknown as { opponent?: { name?: string; class?: string; gender?: string; race?: string } } | null;
-    const opponent = result?.opponent;
-    return {
-      id: row.id,
-      victory: row.victory,
-      honor: row.honor_delta,
-      gold: row.gold_reward,
-      createdAt: row.created_at,
-      opponent: opponent?.name && opponent.class && opponent.gender && opponent.race
-        ? { name: opponent.name, class: opponent.class, gender: opponent.gender, race: opponent.race }
-        : null,
-    };
-  });
 });
 
 export const worldMessages = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
