@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { MessageCircle } from 'lucide-react';
 import { npcVoiceFor } from '@/lib/npc-lines';
-import { maybeVampireGroan } from '@/lib/vampire-groan';
 
 export function NpcDialogue({ location, onSpeak }: { location: string; onSpeak?: () => void }) {
   const [line, setLine] = useState(0);
@@ -23,16 +22,10 @@ export function NpcDialogue({ location, onSpeak }: { location: string; onSpeak?:
       clearTimeout(hide);
     };
   }, [location]);
-  // Arriving at a keeper's counter may earn a groan from the dark, at most every five minutes.
-  useEffect(() => {
-    const greeting = setTimeout(() => maybeVampireGroan(location), 900);
-    return () => clearTimeout(greeting);
-  }, [location]);
   const speak = () => {
     const next = line + 1;
     setLine(next);
     setVisible(true);
-    maybeVampireGroan(location);
   };
   return (
     <div className="npc-dialogue">
