@@ -2443,3 +2443,321 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
   .menu-ember, .brand-rune, .brand-copy strong, .reference-nav-button.selected, .inn-contract-card { animation: none !important; }
   .dawn-app .reference-sidebar { transition: none !important; }
 }
+
+/* ==========================================================================
+   DAWN PATH — navigation, character sheet, bloodline arts, travel, arena and
+   guild expansion. All new panels reuse the existing obsidian/gold tokens.
+   ========================================================================== */
+
+/* Grouped, scrollable navigation with quick access. */
+.quick-nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin:2px 0 6px; }
+.quick-nav-chip { height:34px !important; padding:0 8px !important; gap:6px; justify-content:flex-start !important; border:1px solid color-mix(in oklab, var(--gold) 16%, transparent) !important; border-radius:8px !important; background:color-mix(in oklab, var(--card) 70%, transparent) !important; color:var(--muted-foreground); font-family:var(--font-heading); font-size:10px; letter-spacing:.04em; }
+.quick-nav-chip svg { width:14px; height:14px; }
+.quick-nav-chip:hover { color:var(--gold); border-color:color-mix(in oklab, var(--gold) 36%, transparent) !important; }
+.quick-nav-chip.selected { color:var(--gold); background:color-mix(in oklab, var(--primary) 24%, transparent) !important; border-color:color-mix(in oklab, var(--gold) 40%, transparent) !important; }
+.nav-group { display:flex; flex-direction:column; gap:2px; margin-bottom:6px; }
+.nav-group-heading { display:flex; align-items:center; gap:8px; padding:3px 6px 2px; color:var(--muted-foreground); font-family:var(--font-heading); font-size:8px; letter-spacing:.16em; text-transform:uppercase; }
+.nav-group-heading i { flex:1; height:1px; background:linear-gradient(90deg,var(--gold-muted),transparent); opacity:.45; }
+.reference-nav-button .nav-arrow { margin-left:auto; width:13px; height:13px; opacity:0; transition:opacity .18s ease, transform .18s ease; }
+.reference-nav-button:hover .nav-arrow,.reference-nav-button.selected .nav-arrow { opacity:.8; transform:translateX(2px); }
+
+/* Smooth in-frame view transitions. */
+.reference-content { animation:dp-view-in .3s ease-out; }
+@keyframes dp-view-in { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:none; } }
+
+/* Shared sheet language. */
+.reference-content:has(.character-sheet),
+.reference-content:has(.skills-screen),
+.reference-content:has(.travel-screen) { inset:8% 3% 7%; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; scrollbar-gutter:stable; padding:12px; }
+.character-sheet,.skills-screen,.travel-screen { display:flex; flex-direction:column; gap:10px; }
+.sheet-block { border:1px solid var(--gold-muted); background:var(--panel-glass); padding:9px 11px; }
+.sheet-subhead { display:flex; align-items:center; gap:7px; margin-bottom:7px; }
+.sheet-subhead svg { width:14px; height:14px; color:var(--gold); flex-shrink:0; }
+.sheet-subhead h3 { font-size:12px; color:var(--gold); margin:0; }
+.sheet-subhead small { margin-left:auto; color:var(--muted-foreground); font-size:9px; text-align:right; }
+.character-overline { font-family:var(--font-heading); font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted-foreground); }
+.honor-meter { height:5px; background:var(--background); border:1px solid var(--gold-muted); margin:4px 0; }
+.honor-meter span { display:block; height:100%; background:linear-gradient(90deg,var(--primary),var(--blood-bright)); transition:width .4s ease; }
+
+/* Character sheet. */
+.character-hero { display:grid; grid-template-columns:92px minmax(0,1fr) auto; gap:12px; align-items:center; padding:10px; border:1px solid var(--gold-muted); background:linear-gradient(120deg,color-mix(in oklab,var(--primary) 14%,transparent),var(--item-well) 70%); }
+.character-hero-portrait { position:relative; width:92px; height:96px; border:1px solid var(--gold-muted); background:var(--background); }
+.character-hero-portrait img { width:100%; height:100%; object-fit:cover; object-position:50% 16%; }
+.character-level { position:absolute; left:0; right:0; bottom:0; padding:2px; background:color-mix(in oklab,var(--primary) 82%,black); color:var(--gold); font-family:var(--font-heading); font-size:9px; text-align:center; }
+.character-hero-copy { min-width:0; }
+.character-hero-copy h2 { font-size:22px; line-height:1.15; color:var(--gold); margin:1px 0 2px; overflow-wrap:anywhere; }
+.character-worn-title { display:block; font-family:var(--font-story); font-style:italic; font-size:12px; color:var(--muted-foreground); }
+.character-xp { display:flex; flex-direction:column; gap:3px; margin-top:7px; }
+.character-xp progress { width:100%; height:6px; accent-color:var(--gold); }
+.character-xp small { font-size:9px; color:var(--muted-foreground); }
+.character-honor { margin-top:6px; }
+.character-honor .honor-tier { font-family:var(--font-heading); font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--gold); }
+.character-honor small { font-size:9px; color:var(--muted-foreground); }
+.character-wallet { display:flex; flex-direction:column; gap:5px; align-items:flex-end; }
+.character-rating { display:flex; align-items:center; gap:4px; color:var(--gold); font-size:10px; }
+.character-rating svg { width:12px; }
+.character-links { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
+.character-links button { min-height:38px; justify-content:center; gap:6px; border:1px solid var(--gold-muted); background:var(--item-well); color:var(--gold); font-size:10px; }
+.character-links button:hover { background:color-mix(in oklab,var(--primary) 18%,transparent); }
+.derived-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; }
+.derived-stat { display:flex; flex-direction:column; gap:1px; padding:6px 7px; border:1px solid color-mix(in oklab,var(--gold) 20%,transparent); background:var(--item-well); min-width:0; }
+.derived-stat span { font-size:8px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted-foreground); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.derived-stat strong { font-size:15px; color:var(--gold); }
+.equipment-mini-grid { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); gap:4px; }
+.equipment-mini { aspect-ratio:1; padding:2px; border:1px solid var(--gold-muted); background:var(--item-well); border-radius:0; overflow:hidden; }
+.equipment-mini img { width:100%; height:100%; object-fit:contain; }
+.equipment-mini.empty span { font-size:6px; line-height:1.1; color:var(--muted-foreground); text-align:center; }
+
+/* Bloodline arts. */
+.skills-heading { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+.skills-heading h2 { font-size:22px; color:var(--gold); margin:1px 0 3px; }
+.skills-heading p { font-family:var(--font-story); font-size:15px; line-height:1.35; color:var(--muted-foreground); margin:0; max-width:62ch; }
+.skills-class-mark { display:flex; align-items:center; gap:5px; padding:5px 9px; border:1px solid var(--gold-muted); color:var(--gold); font-size:10px; white-space:nowrap; }
+.skills-class-mark svg { width:13px; }
+.art-card { border:1px solid var(--gold); padding:11px 12px; background:linear-gradient(135deg,color-mix(in oklab,var(--primary) 20%,transparent),var(--item-well) 72%); }
+.art-card-header { display:flex; align-items:baseline; gap:9px; flex-wrap:wrap; }
+.art-card-header h3 { font-size:19px; color:var(--gold); margin:0; }
+.art-cadence { font-size:8px; letter-spacing:.1em; text-transform:uppercase; color:var(--blood-bright); border:1px solid color-mix(in oklab,var(--blood-bright) 45%,transparent); padding:2px 5px; }
+.art-description { font-family:var(--font-story); font-size:15px; line-height:1.35; margin:5px 0 8px; }
+.art-numbers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+.art-numbers>div { display:flex; flex-direction:column; gap:1px; padding:6px 9px; border:1px solid var(--gold-muted); background:var(--panel-glass); }
+.art-numbers span { font-size:8px; text-transform:uppercase; color:var(--muted-foreground); }
+.art-numbers strong { font-size:19px; color:var(--gold); }
+.art-numbers small { font-size:9px; color:var(--muted-foreground); }
+.art-effect { display:flex; align-items:center; gap:6px; margin:8px 0 0; font-size:11px; color:var(--gold); }
+.art-effect svg { width:13px; flex-shrink:0; }
+.skills-columns { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+.passive-list,.mastery-list,.perk-list,.milestone-list,.distinction-list,.coven-rankings { list-style:none; margin:0; padding:0; }
+.passive-list li { display:flex; flex-direction:column; gap:1px; padding:4px 0; border-bottom:1px solid var(--border); }
+.passive-list strong { color:var(--gold); font-size:10px; }
+.passive-list span { font-size:10px; color:var(--muted-foreground); line-height:1.3; }
+.mastery-list li { display:flex; justify-content:space-between; gap:8px; padding:3px 0; border-bottom:1px dotted var(--border); font-size:10px; }
+.mastery-list strong { color:var(--gold); }
+.milestone-list li { display:grid; grid-template-columns:26px minmax(0,1fr) auto; gap:7px; align-items:center; padding:5px 0; border-bottom:1px solid var(--border); opacity:.58; }
+.milestone-list li.is-unlocked { opacity:1; }
+.milestone-level { display:grid; place-items:center; width:24px; height:24px; border:1px solid var(--gold-muted); color:var(--gold); font-family:var(--font-heading); font-size:10px; }
+.milestone-list strong { display:block; font-size:10px; color:var(--gold); }
+.milestone-list small { font-size:9px; color:var(--muted-foreground); line-height:1.25; }
+.milestone-state { font-size:8px; text-transform:uppercase; color:var(--muted-foreground); white-space:nowrap; }
+.perk-list { display:grid; grid-template-columns:1fr 1fr; gap:3px 9px; margin-top:7px; }
+.perk-list li { display:flex; gap:5px; font-size:9px; line-height:1.3; color:var(--muted-foreground); }
+.perk-list svg { width:10px; flex-shrink:0; color:var(--blood-bright); margin-top:1px; }
+.skills-actions { display:flex; gap:5px; flex-wrap:wrap; }
+.skills-actions button { min-height:34px; font-size:10px; }
+
+/* World map & quick travel. */
+.travel-heading { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+.travel-heading h2 { font-size:22px; color:var(--gold); margin:1px 0 3px; }
+.travel-heading p { font-family:var(--font-story); font-size:15px; line-height:1.35; color:var(--muted-foreground); margin:0; max-width:62ch; }
+.travel-actions { display:flex; flex-direction:column; gap:5px; }
+.travel-actions button { min-height:32px; font-size:10px; white-space:nowrap; }
+.travel-current { display:flex; align-items:center; gap:6px; color:var(--muted-foreground); font-size:10px; }
+.travel-current svg { width:13px; color:var(--gold); }
+.travel-current strong { color:var(--gold); }
+.recent-travels { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+.recent-travels>span { display:flex; align-items:center; gap:4px; font-size:8px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted-foreground); }
+.recent-travels>span svg { width:11px; }
+.recent-chip { height:26px !important; min-height:26px; padding:0 7px !important; border:1px solid var(--gold-muted) !important; font-size:9px; color:var(--gold); }
+.recent-chip svg { width:11px; }
+.travel-regions { display:flex; flex-direction:column; gap:9px; }
+.travel-region-heading { display:flex; align-items:center; gap:8px; margin-bottom:5px; font-family:var(--font-heading); font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:var(--gold); }
+.travel-region-heading i { flex:1; height:1px; background:linear-gradient(90deg,var(--gold-muted),transparent); }
+.travel-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(168px,1fr)); gap:7px; }
+.travel-card { border:1px solid var(--gold-muted); background:var(--item-well); overflow:hidden; }
+.travel-card>img { display:block; width:100%; height:84px; object-fit:cover; opacity:.82; }
+.travel-card-body { display:flex; flex-direction:column; gap:3px; padding:7px 8px 8px; }
+.travel-card h3 { font-size:11px; color:var(--gold); margin:0; }
+.travel-card p { font-size:9px; line-height:1.3; color:var(--muted-foreground); margin:0; min-height:24px; }
+.travel-card button { min-height:28px; font-size:9px; margin-top:2px; }
+.travel-card.is-current { border-color:var(--gold); box-shadow:inset 0 0 0 1px var(--gold-muted); }
+.travel-card.is-current>img { opacity:1; }
+
+/* Inventory filters, drop targets and comparison. */
+.inventory-filters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto; gap:4px; margin-bottom:6px; align-items:end; }
+.inventory-filters label { display:flex; flex-direction:column; gap:1px; font-size:7px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted-foreground); }
+.inventory-filters select { width:100%; height:26px; padding:0 3px; border:1px solid var(--gold-muted); border-radius:0; background:var(--item-well); color:var(--gold); font-size:9px; }
+.filter-reset { height:26px; min-height:26px; padding:0 6px; font-size:8px; }
+.inventory-notice { margin:0 0 5px; padding:4px 7px; border:1px solid var(--destructive); background:var(--panel-glass); color:var(--destructive); font-size:9px; }
+.inventory-empty { margin:7px 0 0; padding:9px; border:1px dashed var(--gold-muted); color:var(--muted-foreground); font-size:10px; text-align:center; }
+.inventory-empty button { min-height:24px; font-size:9px; color:var(--gold); }
+.inventory-backpack-column { overflow-y:auto; overscroll-behavior:contain; scrollbar-gutter:stable; }
+.loadout-slot { transition:box-shadow .15s ease,border-color .15s ease,transform .15s ease; }
+.loadout-slot.drop-valid { border-color:var(--success) !important; box-shadow:0 0 0 2px color-mix(in oklab,var(--success) 55%,transparent),0 0 13px color-mix(in oklab,var(--success) 35%,transparent) !important; }
+.loadout-slot.drop-invalid { border-color:var(--destructive) !important; opacity:.55; }
+.loadout-slot.is-drop-target { transform:scale(1.05); }
+.loadout-slot.awaiting-slot { border-color:var(--gold) !important; animation:dp-slot-pulse 1.5s ease-in-out infinite; }
+.slot-awaiting { position:absolute; left:2px; right:2px; bottom:2px; padding:1px; background:color-mix(in oklab,var(--primary) 85%,black); color:var(--gold); font-size:6px; text-align:center; z-index:3; }
+@keyframes dp-slot-pulse { 0%,100% { box-shadow:0 0 0 1px var(--gold-muted); } 50% { box-shadow:0 0 12px color-mix(in oklab,var(--gold) 65%,transparent); } }
+.backpack-cell[draggable=true] { cursor:grab; }
+.backpack-cell[draggable=true]:active { cursor:grabbing; }
+.compare-panel { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:7px; padding:7px; border:1px solid var(--gold-muted); background:var(--panel-glass); }
+.compare-side { display:flex; flex-direction:column; align-items:center; gap:2px; padding:5px; border:1px solid var(--border); background:var(--item-well); text-align:center; min-width:0; }
+.compare-side img { width:44px; height:44px; object-fit:contain; }
+.compare-side strong { font-size:9px; color:var(--gold); overflow-wrap:anywhere; }
+.compare-side small { font-size:8px; color:var(--muted-foreground); }
+.compare-label { font-size:7px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted-foreground); }
+.compare-side.is-upgrade { border-color:color-mix(in oklab,var(--success) 55%,transparent); }
+.compare-side.is-downgrade { border-color:color-mix(in oklab,var(--destructive) 55%,transparent); }
+.compare-result { grid-column:1/-1; display:flex; align-items:center; justify-content:center; gap:4px; margin:0; font-size:10px; }
+.compare-result svg { width:12px; }
+.compare-result.is-upgrade { color:var(--success); }
+.compare-result.is-downgrade { color:var(--destructive); }
+.equip-confirm { display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-top:7px; padding:9px; border:1px solid var(--gold); background:var(--panel-glass); }
+.equip-confirm p { flex:1; min-width:170px; margin:0; font-size:11px; }
+.rarity-Rare { box-shadow:inset 0 0 9px color-mix(in oklab,oklch(0.62 0.16 250) 28%,transparent); }
+.rarity-Epic { animation:dp-epic-glow 3.2s ease-in-out infinite; }
+@keyframes dp-epic-glow { 0%,100% { box-shadow:inset 0 0 7px color-mix(in oklab,oklch(0.58 0.2 310) 30%,transparent); } 50% { box-shadow:inset 0 0 16px color-mix(in oklab,oklch(0.66 0.24 310) 58%,transparent); } }
+
+/* Arena record, rival comparison and duel ledger. */
+.arena-screen { display:flex; flex-direction:column; gap:7px; overflow-y:auto; overscroll-behavior:contain; }
+.arena-heading>div { display:flex; flex-direction:column; }
+.arena-honor { display:flex; align-items:center; gap:5px; padding:3px 8px; border:1px solid var(--gold-muted); color:var(--gold); font-size:11px; }
+.arena-honor svg { width:13px; }
+.arena-record { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:9px; padding:8px 9px; border:1px solid var(--gold-muted); background:var(--item-well); }
+.arena-tier { display:flex; flex-direction:column; gap:1px; }
+.arena-tier .honor-tier { font-family:var(--font-heading); font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--blood-bright); }
+.arena-tier strong { font-size:20px; color:var(--gold); line-height:1; }
+.arena-tier small { font-size:9px; color:var(--muted-foreground); }
+.arena-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; }
+.arena-stats>div { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:4px 2px; border:1px solid var(--border); background:var(--panel-glass); }
+.arena-stats strong { font-size:13px; color:var(--gold); }
+.arena-stats span { font-size:7px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted-foreground); text-align:center; }
+.opponent-rating { display:flex; flex-direction:column; gap:2px; margin:5px 0; }
+.rating-bar { display:flex; height:4px; border:1px solid var(--gold-muted); background:var(--background); }
+.rating-bar span { background:var(--gold-muted); }
+.rating-bar i { background:var(--primary); }
+.opponent-rating small { font-size:8px; color:var(--muted-foreground); }
+.arena-lower { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:9px; }
+.arena-history ul { display:flex; flex-direction:column; gap:3px; list-style:none; margin:0; padding:0; }
+.arena-history li { display:grid; grid-template-columns:15px minmax(0,1fr) auto auto auto; gap:5px; align-items:center; padding:4px 6px; border:1px solid var(--border); background:var(--item-well); font-size:9px; }
+.arena-history li>svg { width:13px; height:13px; }
+.arena-history li.is-win>svg { color:var(--success); }
+.arena-history li.is-loss>svg { color:var(--destructive); }
+.arena-history li strong { display:block; font-size:10px; color:var(--gold); overflow-wrap:anywhere; }
+.arena-history li small { font-size:8px; color:var(--muted-foreground); }
+.history-honor { color:var(--gold); font-weight:700; }
+.arena-history em { font-size:7px; font-style:normal; letter-spacing:.06em; text-transform:uppercase; color:var(--muted-foreground); }
+.arena-rules ul { display:flex; flex-direction:column; gap:4px; list-style:none; margin:0; padding:0; }
+.arena-rules li { display:flex; gap:5px; font-size:9px; line-height:1.35; color:var(--muted-foreground); }
+.arena-rules li svg { width:11px; height:11px; flex-shrink:0; margin-top:1px; color:var(--gold); }
+.arena-rules strong { color:var(--gold); }
+.arena-loading,.arena-empty { margin:0; font-size:10px; color:var(--muted-foreground); }
+
+/* Guild roster, distinctions and registry. */
+.guild-screen { display:flex; flex-direction:column; gap:8px; overflow-y:auto; overscroll-behavior:contain; }
+.guild-summary { display:grid !important; grid-template-columns:minmax(0,1.4fr) auto auto; gap:9px; align-items:center; padding:9px !important; border:1px solid var(--gold-muted) !important; background:var(--item-well); }
+.guild-summary-main { display:flex; flex-direction:column; gap:1px; min-width:0; }
+.guild-summary-main>strong { font-size:17px; color:var(--gold); }
+.guild-summary-main>span { font-size:10px; color:var(--muted-foreground); }
+.guild-progress { height:5px; margin-top:3px; border:1px solid var(--gold-muted); background:var(--background); }
+.guild-progress span { display:block; height:100%; background:linear-gradient(90deg,var(--primary),var(--blood-bright)); }
+.guild-summary-main>small { font-size:8px; color:var(--muted-foreground); }
+.guild-strength { display:flex; flex-direction:column; align-items:center; gap:1px; padding:2px 9px; border-left:1px solid var(--border); }
+.guild-strength svg { width:14px; height:14px; color:var(--gold); }
+.guild-strength strong { font-size:15px; color:var(--gold); }
+.guild-strength span { font-size:7px; text-transform:uppercase; color:var(--muted-foreground); }
+.guild-note { display:flex; align-items:center; gap:5px; margin:0; font-size:9px; color:var(--muted-foreground); }
+.guild-note svg { width:11px; color:var(--gold); }
+.guild-layout { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:9px; }
+.guild-members>div { display:grid !important; grid-template-columns:30px minmax(0,1fr) auto; gap:6px; align-items:center; padding:4px 0 !important; border-bottom:1px solid var(--border); }
+.guild-members img { width:30px !important; height:32px !important; object-fit:cover; border:1px solid var(--gold-muted); }
+.guild-members strong { display:flex; align-items:center; gap:4px; font-size:10px; color:var(--gold); }
+.guild-members span { margin-left:0; font-size:8px; color:var(--muted-foreground); }
+.guild-crown { width:10px; color:var(--gold); }
+.distinction-list li { display:flex; gap:6px; align-items:flex-start; padding:4px 0; border-bottom:1px solid var(--border); opacity:.5; }
+.distinction-list li.is-met { opacity:1; }
+.distinction-list svg { width:12px; height:12px; flex-shrink:0; margin-top:1px; color:var(--success); }
+.distinction-dot { width:10px; height:10px; flex-shrink:0; margin-top:1px; border:1px solid var(--gold-muted); border-radius:50%; }
+.distinction-list strong { display:block; font-size:9px; color:var(--gold); }
+.distinction-list small { font-size:8px; color:var(--muted-foreground); }
+.coven-rankings li { display:grid; grid-template-columns:26px minmax(0,1fr) auto auto; gap:7px; align-items:center; padding:3px 0; border-bottom:1px solid var(--border); font-size:9px; }
+.coven-rank { font-family:var(--font-heading); color:var(--gold-muted); }
+.coven-rankings strong { font-size:10px; color:var(--gold); overflow-wrap:anywhere; }
+.coven-rankings small { color:var(--muted-foreground); }
+.coven-rankings li.is-player { background:color-mix(in oklab,var(--primary) 14%,transparent); }
+.guild-confirm { display:flex; align-items:center; gap:7px; flex-wrap:wrap; padding:8px; border:1px solid var(--gold); background:var(--panel-glass); }
+.guild-confirm p { flex:1; min-width:170px; margin:0; font-size:10px; }
+.guild-intro { display:flex; align-items:center; gap:9px; padding:9px; border:1px solid var(--gold-muted); background:var(--item-well); }
+.guild-intro>svg { width:20px; height:20px; flex-shrink:0; color:var(--gold); }
+.guild-intro h3 { margin:0 0 1px; font-size:12px; color:var(--gold); }
+.guild-intro p { margin:0; font-size:10px; color:var(--muted-foreground); }
+.guild-create { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0; }
+.guild-create input { flex:1; min-width:140px; }
+.guild-create small { font-size:9px; color:var(--muted-foreground); }
+.guild-search { display:flex; align-items:center; gap:6px; padding:0 8px; border:1px solid var(--gold-muted); background:var(--item-well); }
+.guild-search svg { width:13px; height:13px; color:var(--gold-muted); }
+.guild-search input { flex:1; min-height:32px; padding:0; border:0; background:transparent; outline:0; color:var(--foreground); font-size:10px; }
+.guild-list>div { padding:6px !important; }
+.guild-empty { margin:0; font-size:10px; color:var(--muted-foreground); }
+.profile-modal { position:absolute; inset:9% 16% 11%; z-index:36; display:flex; flex-direction:column; align-items:center; gap:6px; padding:14px; border:1px solid var(--gold); background:var(--popover); box-shadow:var(--ui-shadow); overflow-y:auto; text-align:center; }
+.profile-close { position:absolute; right:4px; top:4px; }
+.profile-portrait { position:relative; width:110px; height:118px; border:1px solid var(--gold-muted); background:var(--background); }
+.profile-portrait img { width:100%; height:100%; object-fit:cover; object-position:50% 16%; }
+.profile-modal h3 { margin:0; font-size:19px; color:var(--gold); overflow-wrap:anywhere; }
+.profile-numbers { display:flex; gap:15px; margin:6px 0; }
+.profile-numbers>div { display:flex; flex-direction:column; }
+.profile-numbers strong { font-size:17px; color:var(--gold); }
+.profile-numbers span { font-size:8px; text-transform:uppercase; color:var(--muted-foreground); }
+.ranking-row .profile-trigger { width:24px; height:24px; margin-left:auto; color:var(--gold-muted); }
+
+/* Responsive: tablets and phones keep every new panel reachable. */
+@media (max-width: 900px) {
+  .reference-content:has(.character-sheet),
+  .reference-content:has(.skills-screen),
+  .reference-content:has(.travel-screen) { inset:60px 3% 3%; padding:10px; }
+  .character-hero { grid-template-columns:74px minmax(0,1fr); }
+  .character-hero-portrait { width:74px; height:78px; }
+  .character-wallet { grid-column:1/-1; flex-direction:row; flex-wrap:wrap; align-items:center; gap:10px; }
+  .character-links { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .derived-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .equipment-mini-grid { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .skills-columns,.arena-lower,.guild-layout { grid-template-columns:1fr; }
+  .arena-record { grid-template-columns:1fr; }
+  .guild-summary { grid-template-columns:1fr auto; }
+  .guild-summary .gothic-button,.guild-summary>button { grid-column:1/-1; }
+  .inventory-filters { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .filter-reset { grid-column:1/-1; }
+}
+@media (max-width: 600px) {
+  .quick-nav { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .quick-nav-chip { flex-direction:column; height:44px !important; gap:2px; justify-content:center !important; font-size:8px; }
+  .nav-group-heading { font-size:7px; }
+  .character-hero { grid-template-columns:62px minmax(0,1fr); gap:7px; }
+  .character-hero-portrait { width:62px; height:66px; }
+  .character-hero-copy h2 { font-size:17px; }
+  .character-links button { min-height:42px; font-size:9px; }
+  .derived-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .derived-stat strong { font-size:14px; }
+  .skills-heading,.travel-heading { flex-direction:column; }
+  .skills-heading h2,.travel-heading h2 { font-size:18px; }
+  .travel-actions { width:100%; flex-direction:row; }
+  .travel-actions button { flex:1; }
+  .travel-grid { grid-template-columns:1fr; }
+  .travel-card>img { height:72px; }
+  .perk-list { grid-template-columns:1fr; }
+  .arena-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .arena-history li { grid-template-columns:15px minmax(0,1fr) auto; }
+  .arena-history li em,.arena-history li .game-currency { display:none; }
+  .guild-summary { grid-template-columns:1fr; }
+  .profile-modal { inset:6% 4% 8%; }
+  .inventory-filters { grid-template-columns:1fr 1fr; }
+  .inventory-filters label:nth-child(3) { grid-column:1/-1; }
+  .compare-panel { grid-template-columns:1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reference-content,.rarity-Epic,.loadout-slot.awaiting-slot { animation:none !important; }
+}
+
+/* Important confirmations stay in view at the bottom of the scrollable panel. */
+.equip-confirm,.sale-confirm { position:sticky; bottom:0; z-index:8; background:var(--popover); box-shadow:0 -10px 22px var(--scene-shadow); }
+
+/* Leave room for the Blood meter and the return control under the new scrollable panels. */
+.reference-content:has(.character-sheet),
+.reference-content:has(.skills-screen),
+.reference-content:has(.travel-screen) { padding-bottom:76px; }
+.reference-inventory .inventory-backpack-column { padding-bottom:56px; }
+@media (max-width: 900px) {
+  .reference-content:has(.character-sheet),
+  .reference-content:has(.skills-screen),
+  .reference-content:has(.travel-screen) { padding-bottom:84px; }
+}
