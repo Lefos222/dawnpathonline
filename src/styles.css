@@ -1099,7 +1099,8 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
 :root:root[data-dawn-cursor="drag"] .dawn-app, :root:root[data-dawn-cursor="drag"] .dawn-app * { cursor: url("/__l5e/assets-v1/0849151f-2e89-452b-84eb-b101c59e0194/sword-drag.png") 14 15, grabbing !important; }
 
 /* Reference inventory: equipment and training left, illustrated storage right. */
-.reference-content:has(.reference-inventory) { inset:14% 3% 12%; background:var(--popover); padding:0; }
+.reference-content:has(.reference-inventory) { inset:14% 3% 12%; background:color-mix(in oklab,var(--popover) 80%,transparent); border-radius:14px; padding:0; }
+.reference-content:has(.reference-inventory) { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .reference-inventory { max-width:none; padding:14px; }
 .inventory-columns { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; }
 .inventory-character-column { min-width:0; }
@@ -1138,7 +1139,7 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
 .reference-inventory .backpack-heading { border:0; padding:0 0 10px; color:var(--gold); text-shadow:var(--ornate-shadow); }
 .reference-inventory .backpack-heading>span { color:var(--foreground); background:var(--panel-glass); padding:4px 8px; }
 .reference-inventory .backpack-grid { gap:6px; }
-.reference-inventory .backpack-cell { aspect-ratio:1; background:var(--panel-glass); }
+.reference-inventory .backpack-cell { aspect-ratio:1; border-radius:8px; background:color-mix(in oklab,var(--panel-glass) 80%,transparent); }
 .reference-inventory .inventory-potions { background:var(--panel-glass); padding:8px; margin-top:8px; flex-wrap:wrap; }
 .reference-inventory .item-inspector { position:sticky; bottom:0; z-index:5; flex-wrap:wrap; box-shadow:var(--ornate-shadow); }
 @media(min-width:1700px) { .reference-inventory { max-width:1200px; } .inventory-columns { gap:28px; } }
@@ -1890,34 +1891,109 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
   white-space: nowrap;
 }
 
-.reference-blood {
-  left: 50% !important;
-  transform: translateX(-50%);
-  width: min(360px, 56%) !important;
-  bottom: 18px !important;
-  height: 28px !important;
-  border-radius: 999px !important;
-  border: 1px solid color-mix(in oklab, var(--gold) 26%, transparent) !important;
-  background: color-mix(in oklab, var(--background) 56%, transparent) !important;
-  backdrop-filter: blur(8px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35) !important;
-  overflow: hidden;
-}
-
-.reference-blood > progress {
+/* Compact blood meter: supplied dragon frame picture, pulsing fill and an energy label inside. */
+.blood-meter {
   position: absolute;
-  inset: 2px;
-  width: calc(100% - 4px);
-  height: calc(100% - 4px);
-  border-radius: 999px;
-  overflow: hidden;
-  background: transparent;
+  left: 50%;
+  bottom: 12px;
+  width: min(230px, 40%);
+  aspect-ratio: 2172 / 310;
+  transform: translateX(-50%);
+  z-index: 6;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
 }
 
-.reference-blood-value {
-  inset: 0 !important;
-  font-size: 11px !important;
-  letter-spacing: 0.12em;
+.blood-meter-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.blood-meter-fill {
+  position: absolute;
+  left: 20%;
+  top: 43%;
+  width: 62%;
+  height: 25%;
+  border: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  appearance: none;
+  -webkit-appearance: none;
+  background: #1b0505;
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.9);
+  animation: blood-meter-glow 2.6s ease-in-out infinite;
+}
+
+.blood-meter-fill::-webkit-progress-bar {
+  background: #1b0505;
+}
+
+.blood-meter-fill::-webkit-progress-value {
+  background: linear-gradient(90deg, #4a0000, #c21212 70%, #ff3b3b);
+  box-shadow: 0 0 8px rgba(255, 40, 40, 0.65);
+  animation: blood-meter-pulse 2.6s ease-in-out infinite;
+}
+
+.blood-meter-fill::-moz-progress-bar {
+  background: linear-gradient(90deg, #4a0000, #c21212 70%, #ff3b3b);
+  animation: blood-meter-pulse 2.6s ease-in-out infinite;
+}
+
+.blood-meter-value {
+  position: absolute;
+  inset: 43% 19% 32%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  color: var(--gold);
+  font-family: var(--font-heading);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-shadow: 0 1px 3px #000;
+}
+
+.blood-meter-value strong {
+  color: #fff;
+}
+
+@keyframes blood-meter-glow {
+  0%,
+  100% {
+    box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.9), 0 0 4px rgba(255, 40, 40, 0.3);
+  }
+  50% {
+    box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.9), 0 0 12px rgba(255, 40, 40, 0.75);
+  }
+}
+
+@keyframes blood-meter-pulse {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.35);
+  }
+}
+
+.reference-world:has(.combat-overlay) > .blood-meter {
+  visibility: hidden;
+}
+
+@media (max-width: 600px) {
+  .blood-meter {
+    bottom: 8px;
+    width: min(200px, 62%);
+  }
+  .blood-meter-value {
+    font-size: 8px;
+  }
 }
 
 .blood-refill {
