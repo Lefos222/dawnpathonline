@@ -4,7 +4,7 @@ import { gameAction } from '@/lib/game.functions';
 import { Sword, Sparkles, Lock, ShoppingBag, ArrowUp, Check,Filter } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { equipmentImage } from '@/lib/game-assets';
-import { gearCatalog, gearPrice, gearBonus, gearRarity, shopEpoch, shopAvailable, shopSecondsRemaining, shopStock, type Character } from '@/lib/game-rules';
+import { gearCatalog, gearPrice, gearBonus, gearRarity, shopEpoch, shopAvailable, shopSecondsRemaining, shopStock, backpackCapacity, type Character } from '@/lib/game-rules';
 import { Currency } from './currency';
 export function EquipmentShop({location,character,busy,act}:{location:string;character:Character|null;busy:boolean;act:(action:'gearbuy',payload:Record<string,number>)=>void}){
  const [selection,setSelection]=useState<number|null>(null);
@@ -16,7 +16,7 @@ export function EquipmentShop({location,character,busy,act}:{location:string;cha
  const visible=stock.filter(({item})=>!unlockedOnly||item.requiredLevel<=(character?.level??1));
  const selected=visible.find(({index})=>index===selection)??visible[0];
  const item=selected?.item;const index=selected?.index??0;const level=character?.level??1;const price=gearPrice(level,index);
- const sold=isSold(index);const locked=(item?.requiredLevel??1)>level;const full=(character?.inventory.length??0)>=15;
+ const sold=isSold(index);const locked=(item?.requiredLevel??1)>level;const full=(character?.inventory.length??0)>=backpackCapacity;
  const equipped=item?character?.equipment[item.slot]:null;
  return <section className={`equipment-shop content-section ${location==='The Armory'?'forge-shop':'arcane-shop'}`}><div className="section-header"><div>{location==='The Armory'?<Sword/>:<Sparkles/>}<h2>{location==='The Armory'?'The Graveforger’s Collection':'Vesper’s Enchanted Relics'}</h2></div></div>
  <div className="shop-rotation"><span>Next shipment</span><strong>{synchronized?`${Math.floor(seconds/60).toString().padStart(2,'0')}:${(seconds%60).toString().padStart(2,'0')}`:'—:—'}</strong></div>

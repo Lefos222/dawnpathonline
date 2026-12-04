@@ -48,6 +48,18 @@ function character(overrides: Partial<Character> = {}): Character {
 }
 
 describe("selling equipment", () => {
+  it("keeps pre-existing surplus items reachable after capacity is reduced", () => {
+    const items = Array.from({ length: 15 }, (_, index) => ({ ...blade, id: `old-${index}`, name: `Old Blade ${index}` }));
+    const act = vi.fn();
+    render(<EquipmentInventory character={character({ inventory: items })} busy={false} act={act} />);
+    expect(screen.queryByLabelText("Inspect Old Blade 14")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("Next stored items"));
+    fireEvent.click(screen.getByLabelText("Inspect Old Blade 14"));
+    fireEvent.click(screen.getByText(/Sell · 120/));
+    fireEvent.click(screen.getByText("Confirm sale"));
+    expect(act).toHaveBeenCalledWith("sell", { id: "old-14", confirmed: true });
+  });
+
   it("confirms and sells an inspected weapon", () => {
     const act = vi.fn();
     render(<EquipmentInventory character={character()} busy={false} act={act} />);

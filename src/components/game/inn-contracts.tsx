@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Clock, Flame, Sparkles, ScrollText, ChevronLeft, ChevronRight, X, Gift, Dices } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Currency } from './currency';
-import { missionDefinitions, missionGoldBase, type Character } from '@/lib/game-rules';
+import { missionDefinitions, missionGoldBase, backpackCapacity, type Character } from '@/lib/game-rules';
 import { monsters, equipmentImage } from '@/lib/game-assets';
 import { tavernGear, missionDropChance } from '@/lib/tavern-rules';
 import { missionOffers, missionEpoch, innkeeperLine } from '@/lib/mission-variants';
@@ -47,7 +47,7 @@ export function InnContracts({ character, busy, onClose, onAccept }: { character
     </article>
     <div className="contract-drop">
       {drop && <img src={equipmentImage(drop)} alt={drop.name} />}
-      <span><Gift />{missionDropChance * 100}% gear drop on victory<small>Any class · {character.inventory.length < 15 ? 'Backpack space available' : 'Backpack full: sell an item first'}</small></span>
+      <span><Gift />{missionDropChance * 100}% gear drop on victory<small>Any class · {character.inventory.length < backpackCapacity ? 'Backpack space available' : 'Backpack full: sell an item first'}</small></span>
     </div>
     <Button className="gothic-button" disabled={busy || !!character.activity || character.blood_energy < mission.energy} onClick={() => onAccept(mission.id)}>
       <ScrollText />{character.activity ? 'Finish your current activity' : 'Accept contract'}
