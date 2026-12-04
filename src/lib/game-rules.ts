@@ -17,7 +17,7 @@ export const classPrimaryStats:Record<string,string[]> = {'Bloodwarrior':['str',
 export const classPrimaryStat:Record<string,string> = {'Bloodwarrior':'str','Necromancer':'mag','Plague Bringer':'wis','Shadow Assassin':'agi'};
 export const primaryStatFor=(className:string)=>classPrimaryStat[className]??'str';
 export const equipmentSlots=['Head','Chest','Gloves','Boots','Main Hand','Off-Hand / Relic','Amulet','Ring','Talisman','Cloak'] as const;
-export const backpackCapacity=15;
+export const backpackCapacity=10;
 export const shopRefreshSeconds=30*60;
 export const shopEpoch=(milliseconds:number)=>Math.floor(milliseconds/(shopRefreshSeconds*1000));
 export const shopAvailable=(index:number,epoch:number)=>Number.isInteger(index)&&index>=0&&index<gearCatalog.length&&(index%10+epoch)%2===0;

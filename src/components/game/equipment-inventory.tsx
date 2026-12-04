@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type DragEvent } from 'react';
-import { ArrowDown, ArrowUp, Backpack, Check, Circle, Coins, Crown, Droplets, FlaskConical, Footprints, Gem, Hand, Scroll, Shield, Shirt, Sparkles, Sword, X } from 'lucide-react';
+import { useState, type DragEvent } from 'react';
+import { ArrowDown, ArrowUp, Backpack, Check, ChevronLeft, ChevronRight, Circle, Coins, Crown, Droplets, FlaskConical, Footprints, Gem, Hand, Scroll, Shield, Shirt, Sparkles, Sword, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { characterPortrait, equipmentImage } from '@/lib/game-assets';
 import { potionArt } from '@/lib/adventure-assets';
@@ -8,7 +8,7 @@ import { AttributePanel } from './attribute-panel';
 import { equipmentSlots, backpackCapacity, potionDefinitions, xpRequired, classPrimaryStat, statDefinitions, type Character, type GameItem } from '@/lib/game-rules';
 import { gearQuality } from '@/lib/gear-quality';
 
-type SortMode = 'recent' | 'rarity' | 'bonus' | 'name';
+type SortMode = 'stored' | 'rarity' | 'bonus' | 'name';
 type RarityFilter = 'all' | 'Common' | 'Uncommon' | 'Rare' | 'Epic';
 type CategoryFilter = 'all' | 'weapon' | 'armor' | 'accessory';
 
@@ -23,18 +23,14 @@ function categoryOf(slot: string): Exclude<CategoryFilter, 'all'> {
 export function EquipmentInventory({ character, busy, act }: { character: Character | null; busy: boolean; act: (action: 'equip' | 'sell' | 'potionuse' | 'attribute' | 'point', payload: Record<string, string | number | boolean>) => void }) {
   const [selected, setSelected] = useState<GameItem | null>(null); const [sale, setSale] = useState(false);
   const [view, setView] = useState('character');
-  const [sort, setSort] = useState<SortMode>('recent');
+  const [sort, setSort] = useState<SortMode>('stored');
   const [rarity, setRarity] = useState<RarityFilter>('all');
   const [category, setCategory] = useState<CategoryFilter>('all');
   const [dragging, setDragging] = useState<GameItem | null>(null);
   const [dropTarget, setDropTarget] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
   const [pendingEquip, setPendingEquip] = useState<GameItem | null>(null);
-  const drawer = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
-    const node = drawer.current;
-    if (node && typeof node.scrollIntoView === 'function') node.scrollIntoView({ block: 'nearest' });
-  }, [selected?.id]);
+  const [backpackPage, setBackpackPage] = useState(0);
   const equipment = character?.equipment ?? {}; const items = character?.inventory ?? [];
   const chosen = selected ? (items.find(i => i.id === selected.id) ?? Object.values(equipment).find(i => i.id === selected.id) ?? null) : null;
   const primaryKey = character ? classPrimaryStat[character.class] : undefined;
@@ -53,9 +49,11 @@ export function EquipmentInventory({ character, busy, act }: { character: Charac
       if (sort === 'rarity') return (rarityRank[b.item.rarity] ?? 0) - (rarityRank[a.item.rarity] ?? 0);
       if (sort === 'bonus') return b.item.bonus - a.item.bonus;
       if (sort === 'name') return a.item.name.localeCompare(b.item.name);
-      return b.index - a.index;
+      return a.index - b.index;
     })
     .map(({ item }) => item);
+  const pages = Math.max(1, Math.ceil(visibleItems.length / backpackCapacity));
+  const page = Math.min(backpackPage, pages - 1);
 
   function chooseItem(item: GameItem) {
     setSelected(item);
@@ -90,34 +88,36 @@ export function EquipmentInventory({ character, busy, act }: { character: Charac
     requestEquip(item);
   }
 
-  return <section className={`equipment-screen reference-inventory inventory-view-${view}`}>
+  return <section className={`equipment-screen reference-inventory inventory-vault inventory-view-${view}`}>
     <div className="equipment-identity"><div><h2>{character?.name ?? 'Your Inventory'}</h2><p>{character ? `${character.race} · ${character.class} · Level ${character.level}` : 'A bloodline awaits'}</p></div><div className="inventory-badges">{character && <span className="blood-dust-mark" title={`${primaryName} is the ${character.class} Blood Dust path`}><Droplets /><span>Blood Dust · {primaryName}</span></span>}<span><Shield />{Object.values(equipment).length} / 10 equipped</span></div></div>
     <div className="inventory-view-tabs collection-tabs"><Button variant="ghost" aria-pressed={view === 'character'} onClick={() => setView('character')}><Shield />Character</Button><Button variant="ghost" aria-pressed={view === 'backpack'} onClick={() => setView('backpack')}><Backpack />Backpack</Button></div>
     <div className="inventory-columns"><div className="inventory-character-column">
-      <div className="inventory-doll"><div className="inventory-side-slots">{equipmentSlots.slice(0, 3).map(slot => renderSlot(slot))}</div><div className="inventory-portrait"><img src={characterPortrait(character?.class ?? 'Shadow Assassin', character?.gender ?? 'Female')} alt={`${character?.gender ?? 'Female'} ${character?.class ?? 'Shadow Assassin'}`} /><strong>{character?.name ?? 'Your character'}</strong><span>{character?.class}</span></div><div className="inventory-side-slots">{equipmentSlots.slice(3, 6).map(slot => renderSlot(slot))}</div><div className="inventory-level"><progress value={character?.xp ?? 0} max={xpRequired(character?.level ?? 1)} /><span>Level {character?.level ?? 1} · {character?.xp ?? 0} / {xpRequired(character?.level ?? 1)} XP</span></div><div className="inventory-bottom-slots">{equipmentSlots.slice(6).map(slot => renderSlot(slot))}</div></div>
+      <div className="inventory-doll"><div className="inventory-side-slots">{equipmentSlots.slice(0, 5).map(slot => renderSlot(slot))}</div><div className="inventory-portrait"><img src={characterPortrait(character?.class ?? 'Shadow Assassin', character?.gender ?? 'Female')} alt={`${character?.gender ?? 'Female'} ${character?.class ?? 'Shadow Assassin'}`} /><img className="inventory-portrait-frame" src={inventoryArt.portrait} alt="" /><strong>{character?.name ?? 'Your character'}</strong><span>{character?.class}</span></div><div className="inventory-side-slots">{equipmentSlots.slice(5).map(slot => renderSlot(slot))}</div><div className="inventory-level"><progress value={character?.xp ?? 0} max={xpRequired(character?.level ?? 1)} /><span>Level {character?.level ?? 1} · {character?.xp ?? 0} / {xpRequired(character?.level ?? 1)} XP</span></div></div>
       {character && <AttributePanel character={character} busy={busy} act={act} compact />}
-    </div><div className="inventory-backpack-column"><img className="inventory-workshop-art" src={inventoryArt.workshop} alt="The Bloodwarden's gothic equipment workshop" />
+    </div><div className="inventory-backpack-column">
       <div className="backpack-heading"><h3><Backpack />Backpack</h3><span>{items.length} / {backpackCapacity}</span></div>
       <p className="inventory-hint">{selectedIsInPack ? <><ArrowUp aria-hidden="true" />{`${selected?.name} selected — tap its glowing slot to equip.`}</> : <><ArrowUp aria-hidden="true" />Tap or drag gear onto a slot. <ArrowUp aria-hidden="true" /> marks an upgrade over what you wear.</>}</p>
       <div className="inventory-filters">
-        <label>Category<select aria-label="Filter by category" value={category} onChange={(event) => setCategory(event.target.value as CategoryFilter)}><option value="all">All</option><option value="weapon">Weapons</option><option value="armor">Armour</option><option value="accessory">Accessories</option></select></label>
-        <label>Rarity<select aria-label="Filter by rarity" value={rarity} onChange={(event) => setRarity(event.target.value as RarityFilter)}><option value="all">All</option><option value="Common">Common</option><option value="Uncommon">Uncommon</option><option value="Rare">Rare</option><option value="Epic">Epic</option></select></label>
-        <label>Sort<select aria-label="Sort backpack" value={sort} onChange={(event) => setSort(event.target.value as SortMode)}><option value="recent">Newest</option><option value="rarity">Rarity</option><option value="bonus">Power</option><option value="name">Name</option></select></label>
-        {(category !== 'all' || rarity !== 'all' || sort !== 'recent') && <Button variant="ghost" className="filter-reset" onClick={() => { setCategory('all'); setRarity('all'); setSort('recent'); }}>Reset</Button>}
+        <label>Category<select aria-label="Filter by category" value={category} onChange={(event) => { setCategory(event.target.value as CategoryFilter); setBackpackPage(0); }}><option value="all">All</option><option value="weapon">Weapons</option><option value="armor">Armour</option><option value="accessory">Accessories</option></select></label>
+        <label>Rarity<select aria-label="Filter by rarity" value={rarity} onChange={(event) => { setRarity(event.target.value as RarityFilter); setBackpackPage(0); }}><option value="all">All</option><option value="Common">Common</option><option value="Uncommon">Uncommon</option><option value="Rare">Rare</option><option value="Epic">Epic</option></select></label>
+        <label>Sort<select aria-label="Sort backpack" value={sort} onChange={(event) => { setSort(event.target.value as SortMode); setBackpackPage(0); }}><option value="stored">Stored</option><option value="rarity">Rarity</option><option value="bonus">Power</option><option value="name">Name</option></select></label>
+        {(category !== 'all' || rarity !== 'all' || sort !== 'stored') && <Button variant="ghost" className="filter-reset" onClick={() => { setCategory('all'); setRarity('all'); setSort('stored'); setBackpackPage(0); }}>Reset</Button>}
       </div>
       {notice && <p className="inventory-notice" role="alert">{notice}</p>}
       <div className="backpack-grid">{Array.from({ length: backpackCapacity }, (_, index) => {
-        const item = visibleItems[index];
+        const item = visibleItems[page * backpackCapacity + index];
+        const slotNumber = page * backpackCapacity + index + 1;
         const worn = item ? equipment[item.slot] : undefined;
         const upgrade = !!item && (!worn || item.bonus > worn.bonus);
         const feedsDust = !!item && item.stat === primaryKey;
-        return <Button variant="ghost" key={item?.id ?? `empty-${index}`} className={`backpack-cell ${item ? `rarity-${item.rarity}` : 'empty'} ${chosen?.id === item?.id && item ? 'selected' : ''}`} title={item ? `${item.rarity} ${item.name} · +${item.bonus} ${(item.stat ?? 'str').toUpperCase()}${upgrade ? ' · Upgrade' : ''}` : `Empty backpack space ${index + 1}`} aria-label={item ? `Inspect ${item.name}` : `Empty backpack space ${index + 1}`} disabled={!item} draggable={!!item} onDragStart={(event) => { if (!item) return; setDragging(item); event.dataTransfer.setData('text/plain', item.id); event.dataTransfer.effectAllowed = 'move'; }} onDragEnd={() => { setDragging(null); setDropTarget(null); }} onClick={() => { if (item) chooseItem(item); }}>{item ? <img src={equipmentImage(item)} alt={item.name} /> : <span>{index + 1}</span>}{upgrade && <ArrowUp className="upgrade-mark" aria-hidden="true" />}{feedsDust && <Droplets className="dust-mark" aria-hidden="true" />}</Button>;
+        return <Button variant="ghost" key={item?.id ?? `empty-${slotNumber}`} className={`backpack-cell ${item ? `rarity-${item.rarity}` : 'empty'} ${chosen?.id === item?.id && item ? 'selected' : ''}`} title={item ? `${item.rarity} ${item.name} · +${item.bonus} ${(item.stat ?? 'str').toUpperCase()}${upgrade ? ' · Upgrade' : ''}` : `Empty backpack space ${slotNumber}`} aria-label={item ? `Inspect ${item.name}` : `Empty backpack space ${slotNumber}`} disabled={!item} draggable={!!item} onDragStart={(event) => { if (!item) return; setDragging(item); event.dataTransfer.setData('text/plain', item.id); event.dataTransfer.effectAllowed = 'move'; }} onDragEnd={() => { setDragging(null); setDropTarget(null); }} onClick={() => { if (item) chooseItem(item); }}>{item ? <img src={equipmentImage(item)} alt={item.name} /> : <span>{slotNumber}</span>}{upgrade && <ArrowUp className="upgrade-mark" aria-hidden="true" />}{feedsDust && <Droplets className="dust-mark" aria-hidden="true" />}</Button>;
       })}</div>
+      {pages > 1 && <div className="item-pagination"><Button variant="ghost" size="icon" aria-label="Previous stored items" disabled={page === 0} onClick={() => setBackpackPage(page - 1)}><ChevronLeft /></Button><span>Surplus gear · {page + 1} / {pages}</span><Button variant="ghost" size="icon" aria-label="Next stored items" disabled={page === pages - 1} onClick={() => setBackpackPage(page + 1)}><ChevronRight /></Button></div>}
       {items.length === 0 && <p className="inventory-empty">Your pack is empty. Visit the Weapon Shop or the Magic Shop, or win gear from a mission.</p>}
-      {items.length > 0 && visibleItems.length === 0 && <p className="inventory-empty">No gear matches these filters. <Button variant="ghost" onClick={() => { setCategory('all'); setRarity('all'); }}>Show everything</Button></p>}
+      {items.length > 0 && visibleItems.length === 0 && <p className="inventory-empty">No gear matches these filters. <Button variant="ghost" onClick={() => { setCategory('all'); setRarity('all'); setBackpackPage(0); }}>Show everything</Button></p>}
       {character && potionDefinitions.some(p => (character.potion_inventory?.[p.stat] ?? 0) > 0) && <div className="inventory-potions">{potionDefinitions.filter(p => (character.potion_inventory?.[p.stat] ?? 0) > 0).map(p => <Button variant="outline" key={p.stat} title={`Drink ${p.name}`} aria-label={`Drink ${p.name}`} disabled={busy || !!character.activity || (character.potion_buffs?.[p.stat]?.remaining ?? 0) > 0} onClick={() => act('potionuse', { stat: p.stat })}><img src={potionArt[p.stat]} alt="" /><span>{character.potion_inventory[p.stat]}</span><FlaskConical /></Button>)}</div>}
     </div></div>
-    {chosen && <div className="item-drawer" ref={drawer}>
+    {chosen && <div className="item-drawer" role="dialog" aria-label="Item details">
       <div className={`item-inspector rarity-${chosen.rarity}`}>
         <img src={equipmentImage(chosen)} alt={chosen.name} />
         <div className="item-inspector-body">

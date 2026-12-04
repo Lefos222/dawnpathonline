@@ -6,7 +6,7 @@ describe('DAWN PATH rules', () => {
   it('restores exactly 50 Blood per refill',()=>expect(bloodRefillAmount).toBe(50));
   it('scales potion cost and potency with player level',()=>{expect(potionPrice(1)).toBe(40);expect(potionPrice(10)).toBe(400);expect(potionBonus(1)).toBe(3);expect(potionBonus(10)).toBe(20);});
   it('gives every class ten equipment positions',()=>{expect(equipmentSlots).toEqual(['Head','Chest','Gloves','Boots','Main Hand','Off-Hand / Relic','Amulet','Ring','Talisman','Cloak']);expect(new Set(equipmentSlots).size).toBe(10);});
-  it('keeps fifteen backpack spaces separately from equipment',()=>{expect(backpackCapacity).toBe(15);expect(backpackCapacity).not.toBe(equipmentSlots.length);});
+  it('limits the independent backpack to exactly ten spaces',()=>{expect(backpackCapacity).toBe(10);});
   it('offers weapons armor rings and relics that fit loadout positions',()=>{for(const item of gearCatalog)expect(equipmentSlots.some(slot=>slot===item.slot)).toBe(true);expect(gearPrice(1,0)).toBe(90);expect(gearPrice(2,5)).toBe(330);});
   it('preserves the original ten-slot collections for every class in four level-gated tiers',()=>{const original=gearCatalog.slice(0,160);expect(original).toHaveLength(160);for(const name of Object.keys(classPrimaryStats))for(const tier of [0,1,2,3]){const items=original.filter(i=>i.class===name&&i.tier===tier);expect(items).toHaveLength(10);expect(new Set(items.map(i=>i.slot)).size).toBe(10);expect(items[0]?.requiredLevel).toBe([1,5,12,25][tier]);}});
   it('paces equipment prices and bonuses',()=>{expect(gearPrice(1,40)).toBe(787);expect(gearPrice(12,80)).toBe(2700);expect(gearBonus(12,80)).toBe(17);});

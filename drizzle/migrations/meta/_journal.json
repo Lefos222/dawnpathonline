@@ -141,6 +141,13 @@
       "when": 1796231720424,
       "tag": "0019_working_unlimited_leveling",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796417136976,
+      "tag": "0020_ten_slot_backpack_capacity",
+      "breakpoints": true
     }
   ]
 }
