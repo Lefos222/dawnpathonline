@@ -65,3 +65,5 @@ use the editor.
 - Play every effect through `playGameSound` from the uploaded effect files, and drive cursor states and cursor sounds from the one document-level listener in `cursor-effects.ts`; components never add their own click sounds, which would double them.
 
 - Schedule recorded NPC speech only for the current room at ten-minute intervals, staggering the Inn keepers and sharing existing audio preferences; cancel playback on room changes to avoid overlapping or offscreen voices.
+
+- Resolve imported cross-project media against the owning project host in a single client-safe manifest; game-relative asset URLs cannot serve another project’s files.

@@ -1,5 +1,7 @@
 # DAWN PATH
 
+- [x] Correct the supplied Inn, both icons and all four voices to use their owning media host rather than the game-relative missing paths.
+
 - [x] Replace the Inn with the supplied seated-werewolf scene on desktop and phone, keeping the vampire Innkeeper.
 - [x] Add small realistic gothic toilet and Coinkeeper interaction icons without changing gambling or guarding rules.
 - [x] Add four distinct recorded NPC phrases on a ten-minute room schedule, respecting sound settings and cancelling on room changes.
