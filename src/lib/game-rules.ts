@@ -44,7 +44,24 @@ export const legacyGearCatalog=[
  {name:'Wraith Amulet',art:'amulet',slot:'Amulet',stat:'lee'}, {name:'Whispering Grimoire',art:'relic',slot:'Off-Hand / Relic',stat:'mag'},
  {name:'Moonbound Talisman',art:'talisman',slot:'Talisman',stat:'res'},
 ] as const;
-export type CatalogItem={name:string;art:string;slot:string;stat:string;class:string;requiredLevel:number;shop:string;tier:number};
+export type CatalogItem={name:string;art:string;slot:string;stat:string;class:string;requiredLevel:number;shop:string;tier:number;secondary?:string};
+// Roughly every third piece of gear carries a second stat as well as its main one.
+// The database tags the same catalog rows, so the shop preview and the awarded
+// item always agree on which pieces roll twice.
+const secondaryBySlot:Record<string,string>={'Main Hand':'pen','Head':'res','Chest':'arm','Gloves':'pre','Boots':'spd','Off-Hand / Relic':'res','Amulet':'vit','Ring':'lck','Talisman':'wis','Cloak':'arm'};
+export const catalogSecondary=(index:number,primary:string,slot:string)=>{
+ if(index%3!==0)return undefined;
+ const mapped=secondaryBySlot[slot]??'vit';
+ return mapped===primary?(primary==='vit'?'arm':'vit'):mapped;
+};
+export const secondaryGearBonus=(level:number,index:number)=>Math.max(1,Math.floor(gearBonus(level,index)/2));
+/** What a catalog piece will grant at this level: one stat, or two on the pieces that roll twice. */
+export const catalogStatLabel=(level:number,index:number)=>{
+ const item=gearCatalog[index];if(!item)return '';
+ const stats=[`+${gearBonus(level,index)} ${item.stat.toUpperCase()}`];
+ if(item.secondary)stats.push(`+${secondaryGearBonus(level,index)} ${item.secondary.toUpperCase()}`);
+ return stats.join(' · ');
+};
 const classNames=['Bloodwarrior','Necromancer','Plague Bringer','Shadow Assassin'];
 const setNames=['Bloodforged','Soulbound','Pestilent','Nightfang'];
 const setSlots=['Main Hand','Head','Chest','Gloves','Boots','Off-Hand / Relic','Amulet','Ring','Talisman','Cloak'];
@@ -54,7 +71,7 @@ export const gearCatalog:CatalogItem[]=Array.from({length:160},(_,index)=>{
  const tier=Math.floor(index/40),classIndex=Math.floor(index%40/10),piece=index%10;
  const primary=['str','mag','wis','agi'][classIndex]??'str';
  return {name:`${['Initiate','Adept','Elder','Sovereign'][tier]} ${setNames[classIndex]} ${pieces[piece]}`,art:`class-${classIndex}-${piece}`,slot:setSlots[piece]??'Main Hand',stat:[primary,'arm','vit','pre','spd',primary,'lee','lck','res','res'][piece]??primary,class:classNames[classIndex]??'Bloodwarrior',requiredLevel:tierLevels[tier]??1,shop:piece>=5||piece===0&&(classIndex===1||classIndex===2)?'The Alchemist':'The Armory',tier};
-}).concat(additionalGear,tavernGear);
+}).concat(additionalGear,tavernGear).map((item,index)=>{const secondary=catalogSecondary(index,item.stat,item.slot);return secondary?{...item,secondary}:item;});
 export const gearPrice=(level:number,index:number)=>Math.floor(Math.max(level,gearCatalog[index]?.requiredLevel??1)*(90+(index%10)*15)*(1+(gearCatalog[index]?.tier??0)*0.75));
 export const gearRarity=(index:number)=>['Common','Uncommon','Rare','Epic'][gearCatalog[index]?.tier??0]??'Common';
 export const gearBonus=(level:number,index:number)=>Math.max(level,gearCatalog[index]?.requiredLevel??1)+1+(gearCatalog[index]?.tier??0)*2;
@@ -68,7 +85,14 @@ export const missionDefinitions = [
   { id: 3, name: 'Raid the Alchemist’s Carriage', description: 'Stolen blood is being carried through the blackwood. Intercept the carriage before sunrise.', tier: 'Difficult', minutes: 15, energy: 15, xp: 32, gold: 85, image: 'vampire' },
 ] as const;
 export type BattleTurn = { actor: string; ability: string; damage: number; playerHp: number; enemyHp: number; round: number };
-export type GameItem = { id:string; name:string; rarity:string; slot:string; stat?:string; art?:string; level:number; bonus:number; equipped:boolean; sell:number };
+export type GameItem = { id:string; name:string; rarity:string; slot:string; stat?:string; art?:string; level:number; bonus:number; equipped:boolean; sell:number; stats?:Record<string,number> };
+/** Every stat a piece of gear grants. Older pieces carry one; newer ones can carry two. */
+export const itemStats=(item:Pick<GameItem,'stat'|'bonus'|'stats'>):{stat:string;bonus:number}[]=>{
+ const stats=item.stats&&Object.keys(item.stats).length?item.stats:(item.stat?{[item.stat]:item.bonus}:{});
+ return Object.entries(stats).map(([stat,bonus])=>({stat,bonus}));
+};
+export const itemStatLabel=(item:Pick<GameItem,'stat'|'bonus'|'stats'>)=>itemStats(item).map(s=>`+${s.bonus} ${s.stat.toUpperCase()}`).join(' · ');
+export const itemPower=(item:Pick<GameItem,'stat'|'bonus'|'stats'>)=>itemStats(item).reduce((total,s)=>total+s.bonus,0);
 export type Character = {
   id: string; name: string; race: string; class: string; gender: string; level: number; xp: number; gold: number; bloodstones: number;
   blood_energy: number; attributes: Record<string, number>; bought: Record<string, number>; attribute_points: number;

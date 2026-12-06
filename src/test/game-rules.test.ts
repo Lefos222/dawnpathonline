@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validName, xpRequired, attributeCost, instantCost, regenerateEnergy, missionDefinitions, statDefinitions, classPrimaryStats, equipmentSlots, backpackCapacity, backpackHasSpace, missionAwaitingSpace, gearCatalog, gearPrice, arenaCooldownSeconds, gearBonus, huntRules,adventureCost,dailyBloodRefills,bloodRefillAmount,refillRemaining,potionPrice,potionBonus,missionGoldBase } from '@/lib/game-rules';
+import { validName, xpRequired, attributeCost, instantCost, regenerateEnergy, missionDefinitions, statDefinitions, classPrimaryStats, equipmentSlots, backpackCapacity, backpackHasSpace, missionAwaitingSpace, gearCatalog, gearPrice, arenaCooldownSeconds, gearBonus, huntRules,adventureCost,dailyBloodRefills,bloodRefillAmount,refillRemaining,potionPrice,potionBonus,missionGoldBase,secondaryGearBonus,itemStats,itemStatLabel,itemPower,catalogStatLabel } from '@/lib/game-rules';
 describe('DAWN PATH rules', () => {
   it('charges zero Gold for adventure completion',()=>expect(adventureCost).toBe(0));
   it('allows exactly two daily refills',()=>{expect(dailyBloodRefills).toBe(2);expect(refillRemaining(0)).toBe(2);expect(refillRemaining(1)).toBe(1);expect(refillRemaining(2)).toBe(0);});
@@ -23,4 +23,23 @@ describe('DAWN PATH rules', () => {
   it('regenerates one energy per five minutes and stops at 100', () => { expect(regenerateEnergy(90,299)).toBe(90); expect(regenerateEnergy(90,300)).toBe(91); expect(regenerateEnergy(99,600)).toBe(100); });
   it('rounds instant completion up per remaining five minutes', () => { expect(instantCost(301)).toBe(2); expect(instantCost(300)).toBe(1); expect(instantCost(0)).toBe(0); });
   it('uses the prescribed mission durations and energy', () => { expect(missionDefinitions.map(m => [m.minutes,m.energy])).toEqual([[5,5],[10,10],[15,15]]); });
+  it('rolls a second stat on roughly every third piece of gear',()=>{
+    const doubled=gearCatalog.filter(item=>item.secondary);
+    expect(doubled.length).toBe(66);
+    for(const [index,item] of gearCatalog.entries()){
+      expect(!!item.secondary).toBe(index%3===0);
+      if(item.secondary)expect(item.secondary).not.toBe(item.stat);
+    }
+  });
+  it('reads one or two stats off an item and halves the second bonus',()=>{
+    expect(itemStats({stat:'str',bonus:9})).toEqual([{stat:'str',bonus:9}]);
+    expect(itemStats({stat:'str',bonus:9,stats:{str:9,pen:4}})).toEqual([{stat:'str',bonus:9},{stat:'pen',bonus:4}]);
+    expect(itemStatLabel({stat:'str',bonus:9,stats:{str:9,vit:4}})).toBe('+9 STR · +4 VIT');
+    expect(itemPower({stat:'str',bonus:9,stats:{str:9,vit:4}})).toBe(13);
+    expect(secondaryGearBonus(12,80)).toBe(8);
+  });
+  it('previews both stats on the shop pieces that roll twice',()=>{
+    expect(catalogStatLabel(1,0)).toBe('+2 STR · +1 PEN');
+    expect(catalogStatLabel(1,1)).toBe('+2 ARM');
+  });
 });
