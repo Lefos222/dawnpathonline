@@ -16,7 +16,7 @@ import { attributeCost, statDefinitions, classPrimaryStats, instantCost, mission
 import { supabase } from '@/integrations/supabase/client';
 import { lovable } from '@/integrations/lovable';
 import { ProgressionPanel, DailyReward } from './progression-panels';
-import { playGameSound, setAudioLevels, startAmbientMusic, stopAmbientMusic, setAmbientTrack } from '@/lib/game-audio';
+import { playGameSound, roomSound, actionSound, setAudioLevels, startAmbientMusic, stopAmbientMusic, setAmbientTrack } from '@/lib/game-audio';
 import { installCursorEffects } from '@/lib/cursor-effects';
 import { uiArt } from '@/lib/crafted-assets';
 import { InnGambler } from './inn-gambler';
@@ -98,16 +98,16 @@ export function DawnGame() {
       if (response.result?.title) { setResult(response.result); playGameSound(response.result.log?.length?'battle':response.result.victory===false?'defeat':'reward'); }
       const beforeLevel = state.data?.character?.level ?? 1;
       const afterLevel = response.character?.level ?? beforeLevel;
+      const made = actionSound(action, (response.character?.gold ?? 0) - (state.data?.character?.gold ?? 0));
       if (afterLevel > beforeLevel) playGameSound('levelup',location);
-      else if (action==='potionbuy') playGameSound('potion');
-      else if (['gearbuy','mount'].includes(action)) playGameSound('purchase');
       else if (response.result?.loot) playGameSound('loot',location);
+      else if (made && !response.result?.title) playGameSound(made);
       if (action === 'create') { setCreationOpen(false);setEnteredUser(user.id); setLocation('The Inn'); }
     } catch (e) { setError(e instanceof Error ? e.message : 'The night is restless. Please try again.'); playGameSound('error',location); }
     finally { setBusy(false); }
   }
   function go(name: string) {
-    playGameSound(name==='Inventory'?'inventory':'navigate');setLocation(name); setMenu(false); setError('');
+    playGameSound(roomSound(name));setLocation(name); setMenu(false); setError('');
   }
   function wearTitle(next: string) { setWornTitle(next); writeWornTitle(next); }
   async function signIn() {

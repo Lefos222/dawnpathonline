@@ -12,7 +12,7 @@ export function BattlePanel({result,character,onClose,onRepeat}:{result:Result;c
  const done=step>=log.length;const turn=log[Math.max(0,step-1)];const playerTurn=turn?.actor==='player';
  useEffect(()=>{if(done||paused)return;const timer=setTimeout(()=>setStep(s=>s+1),1100/speed);return()=>clearTimeout(timer);},[step,done,paused,speed]);
  // Sound follows the playback only; rewards were already settled by the server.
- useEffect(()=>{if(step>0&&step<=log.length)playGameSound('hit');},[step,log.length]);
+ useEffect(()=>{const blow=log[step-1];if(blow)playGameSound(!blow.damage?'miss':blow.actor==='player'?'hit':'hurt');},[step,log]);
  useEffect(()=>{if(done)playGameSound(result.victory===false?'defeat':'victory');},[done,result.victory]);
  const enemy=monsters[result.monster??0];const foe=result.opponent;const enemyClass=foe?.class??(['Bloodwarrior','Necromancer','Plague Bringer','Shadow Assassin'][Math.floor((result.monster??0)%4)]??'Bloodwarrior');
  const maxHp=Math.max(1,result.maxHp??100);const enemyMaxHp=Math.max(1,result.enemyMaxHp??100);

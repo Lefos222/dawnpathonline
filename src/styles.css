@@ -2526,3 +2526,91 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
  .inventory-vault .inventory-attributes .stat-training { min-height:30px; padding:2px 8px; }
  .inventory-vault .inventory-attributes .attribute-art { width:20px; height:20px; }
 }
+
+/* ==========================================================================
+   Generated gothic menu artwork: obsidian cathedral wall, winged skull player
+   card, iron-bound plaques and a bat-wing divider. The live controls and the
+   menu layout above stay as they are; only their surfaces are painted.
+   ========================================================================== */
+.dawn-app {
+  --menu-stone: url("/__l5e/assets-v1/48f47f0b-19d7-4776-8407-bcaff9ab5d6d/stone.webp");
+  --menu-card: url("/__l5e/assets-v1/c4a5bc3d-c559-4bb6-b632-9a9aa354f810/card-frame.webp");
+  --menu-nav: url("/__l5e/assets-v1/6d6eadff-b9d7-44ff-9c89-65d03a53de8f/nav.webp");
+  --menu-nav-selected: url("/__l5e/assets-v1/c0bd1d70-fd39-49c9-bd5f-c7491cd80eac/nav-selected.webp");
+  --menu-divider: url("/__l5e/assets-v1/8e29ff28-7f5e-4fd4-9bb7-cfacc02f03a7/divider.webp");
+}
+.reference-stage { grid-template-columns: clamp(244px, 19vw, 268px) minmax(0, 1fr); }
+.dawn-app .reference-sidebar,
+.dawn-app .reference-stage:not(.reference-creating) .reference-sidebar {
+  background:
+    linear-gradient(180deg, oklch(0.05 0.01 20 / 30%), oklch(0.04 0.01 20 / 58%) 42%, oklch(0.05 0.02 20 / 34%)),
+    var(--menu-stone) center top / cover no-repeat,
+    oklch(0.07 0.01 263) !important;
+  border-right: 1px solid color-mix(in oklab, var(--blood-bright) 34%, transparent);
+  box-shadow: 10px 0 55px oklch(0.03 0.01 20 / 85%), inset -2px 0 0 oklch(0 0 0 / 80%);
+}
+.dawn-app .reference-sidebar::before { content: none; }
+.dawn-app .gothic-divider { display: block; flex-shrink: 0; height: 30px; margin: 8px 0 4px; background: var(--menu-divider) center / contain no-repeat; filter: drop-shadow(0 3px 5px oklch(0 0 0 / 80%)); }
+.dawn-app .gothic-divider > * { display: none; }
+.dawn-app .brand-copy strong { letter-spacing: 0.08em; text-shadow: 0 2px 0 oklch(0 0 0), 0 0 18px color-mix(in oklab, var(--blood-bright) 60%, transparent); }
+.dawn-app .brand-sigil { border-color: var(--gold-muted); background: oklch(0.05 0.01 20); box-shadow: inset 0 0 14px color-mix(in oklab, var(--blood-bright) 45%, transparent), 0 0 16px oklch(0 0 0 / 90%); }
+
+.dawn-app .reference-player.player-card,
+.dawn-app .reference-stage:not(.reference-creating) .reference-player.player-card {
+  grid-template-columns: 50px minmax(0, 1fr);
+  gap: 8px;
+  flex-shrink: 0;
+  width: calc(100% + 16px) !important;
+  margin: 0 -8px !important;
+  aspect-ratio: 900 / 467;
+  padding: 15.2% 14% 8.6% 14.6% !important;
+  overflow: visible;
+  border: 0 !important;
+  background: var(--menu-card) center / 100% 100% no-repeat !important;
+  clip-path: none;
+  box-shadow: none;
+  filter: drop-shadow(0 7px 10px oklch(0 0 0 / 85%));
+  transition: filter 180ms ease;
+}
+.dawn-app .reference-player.player-card:hover,
+.dawn-app .reference-player.player-card:focus-visible { filter: drop-shadow(0 7px 10px oklch(0 0 0 / 85%)) drop-shadow(0 0 9px color-mix(in oklab, var(--blood-bright) 65%, transparent)) brightness(1.12); }
+.dawn-app .reference-player.player-card::after { content: none; }
+.dawn-app .reference-player .player-portrait { width: 50px; height: 100%; max-height: 62px; padding: 2px; border: 1px solid var(--gold); border-radius: 50% 50% 6% 6% / 38% 38% 6% 6%; background: oklch(0.05 0.01 20); box-shadow: 0 0 0 2px oklch(0.05 0.01 20), 0 0 14px color-mix(in oklab, var(--blood-bright) 55%, transparent); }
+.dawn-app .reference-player .reference-player-data { overflow: hidden; gap: 1px; }
+.dawn-app .reference-player .reference-player-data strong { color: var(--gold); text-shadow: 0 1px 0 oklch(0 0 0), 0 0 10px color-mix(in oklab, var(--blood-bright) 45%, transparent); }
+.dawn-app .player-overline { color: var(--blood-bright); }
+.dawn-app .player-level { border-color: var(--gold); background: oklch(0.3 0.13 25); color: var(--gold); }
+
+.dawn-app .reference-nav { gap: 3px; padding-right: 0; }
+.dawn-app .reference-nav-button.clean-nav-item,
+.dawn-app .reference-creation-links .clean-nav-item {
+  min-height: 44px;
+  padding: 0 13% 0 15% !important;
+  overflow: visible;
+  border: 0 !important;
+  background: var(--menu-nav) center / 100% 100% no-repeat !important;
+  clip-path: none;
+  box-shadow: none !important;
+  color: color-mix(in oklab, var(--gold) 78%, var(--foreground));
+  filter: drop-shadow(0 3px 4px oklch(0 0 0 / 75%));
+  transition: color 180ms ease, filter 180ms ease, transform 180ms ease;
+}
+.dawn-app .reference-creation-links .clean-nav-item { margin-bottom: 3px; }
+.dawn-app .reference-nav-button.clean-nav-item::before,
+.dawn-app .reference-nav-button.clean-nav-item::after,
+.dawn-app .reference-creation-links .clean-nav-item::before,
+.dawn-app .reference-creation-links .clean-nav-item::after { display: none; }
+.dawn-app .reference-nav-button .link-label { text-shadow: 0 1px 0 oklch(0 0 0), 0 0 6px oklch(0 0 0); }
+.dawn-app .reference-nav-button.clean-nav-item:hover,
+.dawn-app .reference-nav-button.clean-nav-item:focus-visible,
+.dawn-app .reference-creation-links .clean-nav-item:hover { letter-spacing: normal; color: var(--gold); filter: brightness(1.3) drop-shadow(0 0 7px color-mix(in oklab, var(--blood-bright) 70%, transparent)); }
+.dawn-app .reference-nav-button.clean-nav-item.selected,
+.dawn-app .reference-creation-links .clean-nav-item.selected {
+  background: var(--menu-nav-selected) center / 100% 100% no-repeat !important;
+  color: oklch(0.95 0.05 85);
+  filter: drop-shadow(0 0 8px color-mix(in oklab, var(--blood-bright) 60%, transparent));
+  animation: none !important;
+}
+.dawn-app .nav-heading > span:first-child { color: var(--gold); text-shadow: 0 1px 0 oklch(0 0 0); }
+.dawn-app .menu-footer { border-top-color: color-mix(in oklab, var(--blood-bright) 30%, transparent); }
+.dawn-app .effects-toggle { border-color: color-mix(in oklab, var(--gold) 40%, transparent) !important; background: oklch(0.05 0.01 20 / 85%) !important; box-shadow: inset 0 0 8px color-mix(in oklab, var(--blood-bright) 22%, transparent); }
