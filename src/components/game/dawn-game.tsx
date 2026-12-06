@@ -12,11 +12,12 @@ import { ReferenceStage } from './reference-stage';
 import { WorldPanel } from './world-panels';
 import { WorldChat } from './world-chat';
 import { gameAction } from '@/lib/game.functions';
-import { attributeCost, statDefinitions, classPrimaryStats, instantCost, missionDefinitions, validName, xpRequired, type Character, type GameResponse } from '@/lib/game-rules';
+import { attributeCost, statDefinitions, classPrimaryStats, instantCost, missionDefinitions, validName, xpRequired, missionAwaitingSpace, type Character, type GameResponse } from '@/lib/game-rules';
+import { catacombSecondsLeft, markCatacombFight } from '@/lib/catacomb-cooldown';
 import { supabase } from '@/integrations/supabase/client';
 import { lovable } from '@/integrations/lovable';
 import { ProgressionPanel, DailyReward } from './progression-panels';
-import { playGameSound, roomSound, actionSound, setAudioLevels, startAmbientMusic, stopAmbientMusic, setAmbientTrack } from '@/lib/game-audio';
+import { playGameSound, setAudioLevels, startAmbientMusic, stopAmbientMusic, setAmbientTrack } from '@/lib/game-audio';
 import { installCursorEffects } from '@/lib/cursor-effects';
 import { uiArt } from '@/lib/crafted-assets';
 import { InnGambler } from './inn-gambler';
@@ -66,6 +67,8 @@ export function DawnGame() {
   const characterArt = characterPortrait(character?.class??'Shadow Assassin',character?.gender??'Female');
   const current = locations.find(l => l.name === location);
   const remaining = character?.activity ? Math.max(0, Math.ceil((Date.parse(character.activity.ends) - now - offset) / 1000)) : 0;
+  const missionPaused = missionAwaitingSpace(character?.activity ?? null, remaining, character?.inventory.length ?? 0);
+  const catacombRest = now ? catacombSecondsLeft(now + offset) : 0;
   const dailyClaimed = !!character && character.daily_date === new Date(now + offset).toISOString().slice(0, 10);
 
   useEffect(() => {
@@ -90,24 +93,27 @@ export function DawnGame() {
   async function act(action: Parameters<typeof call>[0]['data']['action'], payload: Record<string,string|number|boolean> = {}) {
     if (!user) { setAuthOpen(true); return; }
     if (!character && action !== 'create') { setCreationOpen(true); return; }
+    // A resolved Catacomb battle starts the thirty-minute rest; missions are unaffected.
+    const catacombFight = action === 'battle' && state.data?.character?.activity?.monster !== undefined;
     setBusy(true); setError('');
     try {
       const response = await call({ data: { action, payload } });
       qc.setQueryData(['dawn-character',user.id],response);
       setOffset(Date.parse(response.serverTime)-Date.now());
+      if (catacombFight) markCatacombFight(Date.parse(response.serverTime));
       if (response.result?.title) { setResult(response.result); playGameSound(response.result.log?.length?'battle':response.result.victory===false?'defeat':'reward'); }
       const beforeLevel = state.data?.character?.level ?? 1;
       const afterLevel = response.character?.level ?? beforeLevel;
-      const made = actionSound(action, (response.character?.gold ?? 0) - (state.data?.character?.gold ?? 0));
       if (afterLevel > beforeLevel) playGameSound('levelup',location);
+      else if (action==='potionbuy') playGameSound('potion');
+      else if (['gearbuy','mount'].includes(action)) playGameSound('purchase');
       else if (response.result?.loot) playGameSound('loot',location);
-      else if (made && !response.result?.title) playGameSound(made);
       if (action === 'create') { setCreationOpen(false);setEnteredUser(user.id); setLocation('The Inn'); }
     } catch (e) { setError(e instanceof Error ? e.message : 'The night is restless. Please try again.'); playGameSound('error',location); }
     finally { setBusy(false); }
   }
   function go(name: string) {
-    playGameSound(roomSound(name));setLocation(name); setMenu(false); setError('');
+    playGameSound(name==='Inventory'?'inventory':'navigate');setLocation(name); setMenu(false); setError('');
   }
   function wearTitle(next: string) { setWornTitle(next); writeWornTitle(next); }
   async function signIn() {
@@ -127,7 +133,7 @@ export function DawnGame() {
     <div key={location} className={`reference-content ${creationOpen?'hidden':''} ${location==='The Inn'?'inn-live-scene':location==='Cathedral'?'scene-clear':''}`}>
       {error && <div role="alert" className="game-error">{error}<Button variant="ghost" size="icon" aria-label="Dismiss error" onClick={() => setError('')}><X/></Button></div>}
       {state.error && <div className="game-error" role="alert">Your character could not be loaded.<Button variant="ghost" onClick={() => state.refetch()}>Try again</Button></div>}
-      {character?.activity && <section className="active-mission"><div className="active-icon"><Clock/></div><div><span className="eyebrow">{remaining ? 'ACTIVITY IN PROGRESS' : 'ACTIVITY COMPLETE'}</span><h2>{character.activity.name}</h2></div><strong className="countdown">{time}</strong>{remaining ? character.activity.type==='mission' ? <Button className="gothic-button" disabled={busy} onClick={() => act('instant')}>Finish now <Currency kind="petals" amount={instantCost(remaining)}/></Button> : <Button variant="outline" disabled={busy} onClick={() => act('cancel')}>Abandon shift</Button> : <Button className="gothic-button" disabled={busy} onClick={() => act(character.activity?.type==='mission' ? 'battle' : 'complete')}>{character.activity.type==='mission' ? 'Enter battle' : 'Collect Gold'}<Swords/></Button>}</section>}
+      {character?.activity && <section className="active-mission"><div className="active-icon"><Clock/></div><div><span className="eyebrow">{remaining ? 'ACTIVITY IN PROGRESS' : 'ACTIVITY COMPLETE'}</span><h2>{character.activity.name}</h2></div><strong className="countdown">{time}</strong>{remaining ? character.activity.type==='mission' ? <Button className="gothic-button" disabled={busy} onClick={() => act('instant')}>Finish now <Currency kind="petals" amount={instantCost(remaining)}/></Button> : <Button variant="outline" disabled={busy} onClick={() => act('cancel')}>Abandon shift</Button> : missionPaused ? <div className="mission-paused" role="status"><Backpack/><span>Backpack full — the mission is paused<small>Sell or equip an item and it resumes by itself.</small></span></div> : <Button className="gothic-button" disabled={busy} onClick={() => act(character.activity?.type==='mission' ? 'battle' : 'complete')}>{character.activity.type==='mission' ? 'Enter battle' : 'Collect Gold'}<Swords/></Button>}</section>}
       {location === 'The Inn' && board && character && <InnContracts character={character} busy={busy} onClose={()=>setBoard(false)} onAccept={id=>{void act('mission',{id});setBoard(false);}}/>}
       {location === 'The Sanctum' && character && <AttributePanel character={character} busy={busy} act={act}/>}
       {['Inventory','The Armory','The Stable'].includes(location)&&<ProgressionPanel location={location} character={character} busy={busy} act={act}/>}
@@ -136,7 +142,7 @@ export function DawnGame() {
       {location==='Cathedral'&&character&&<DailyReward character={character} busy={busy} claimable={!dailyClaimed} onClaim={()=>act('daily')}/>}
     </div>
     {!creationOpen&&!['The Coven','Mail','Hall of Fame'].includes(location)&&<WorldChat userId={user?.id??null} onSignIn={()=>setAuthOpen(true)}/>}
-    {result&&character&&(result.log?.length?<BattlePanel key={result.title+String(result.maxHp)} result={result} character={character} onClose={()=>setResult(undefined)} onRepeat={location==='Abyssal Catacombs'&&result.monster!==undefined?()=>{const slot=result.monster??0;setResult(undefined);void act('hunt',{slot});}:undefined}/>:<div className="in-frame-result" role="dialog" aria-label={result.title??'Reward'}><h2>{result.title}</h2><div className="result-rewards"><Currency amount={result.gold??0}/><span><Sparkles/>{result.xp??0} XP</span></div><Button className="gothic-button" onClick={()=>setResult(undefined)}>Continue<ChevronRight/></Button></div>)}
+    {result&&character&&(result.log?.length?<BattlePanel key={result.title+String(result.maxHp)} result={result} character={character} onClose={()=>setResult(undefined)} onRepeat={location==='Abyssal Catacombs'&&catacombRest===0&&result.monster!==undefined?()=>{const slot=result.monster??0;setResult(undefined);void act('hunt',{slot});}:undefined}/>:<div className="in-frame-result" role="dialog" aria-label={result.title??'Reward'}><h2>{result.title}</h2><div className="result-rewards"><Currency amount={result.gold??0}/><span><Sparkles/>{result.xp??0} XP</span></div><Button className="gothic-button" onClick={()=>setResult(undefined)}>Continue<ChevronRight/></Button></div>)}
     {authOpen&&<div className="in-frame-result auth-modal" role="dialog" aria-label="Sign in"><Button variant="ghost" size="icon" className="result-close" aria-label="Close sign in" onClick={()=>setAuthOpen(false)}><X/></Button><h2>Answer the night’s call</h2><p>Your bloodline. Your character. Your destiny.</p><img src={art.logo} alt="DAWN PATH"/><p className="modal-copy">The cathedral gates await. Enter the eternal night with your Google account.</p><Button className="google-button" disabled={busy} onClick={signIn}>{busy ? <LoaderCircle className="animate-spin"/> : <GoogleMark/>}Continue with Google</Button>{error && <p role="alert" className="text-destructive">{error}</p>}<span className="auth-footnote"><Shield size={13}/> One account. One character. One shared world.</span></div>}
 
     {settingsOpen&&<GameSettings preferences={preferences} onChange={setPreferences} onClose={()=>setSettingsOpen(false)} onSignOut={()=>{void (async()=>{await qc.cancelQueries();qc.clear();await supabase.auth.signOut();setSettingsOpen(false);setCreationOpen(false);setResult(undefined);setLocation('Cathedral');})();}}/>}
