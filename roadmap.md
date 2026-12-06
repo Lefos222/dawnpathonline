@@ -1,5 +1,10 @@
 # DAWN PATH
 
+- [x] Replace the Inn with the supplied seated-werewolf scene on desktop and phone, keeping the vampire Innkeeper.
+- [x] Add small realistic gothic toilet and Coinkeeper interaction icons without changing gambling or guarding rules.
+- [x] Add four distinct recorded NPC phrases on a ten-minute room schedule, respecting sound settings and cancelling on room changes.
+- [x] Save the focused update directly to the existing GitHub main branch; live signed-in gameplay remains unverified in this separate blank project.
+
 - [x] Generate and apply a completely new inventory design, preserving passive/point icons and behavior.
 - [x] Set backpack capacity to ten across saved game actions and previews, preserving existing items.
 - [x] Verify inventory interactions and desktop/phone containment; saved training, ten slots, no runtime errors, and 24 passing tests.
