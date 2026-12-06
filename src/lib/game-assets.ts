@@ -30,9 +30,8 @@ import navCoven from '@/assets/menu-dark/nav-coven.webp.asset.json';
 import navMail from '@/assets/menu-dark/nav-mail.webp.asset.json';
 import navRanking from '@/assets/menu-dark/nav-ranking.webp.asset.json';
 import { gearImages } from './illustrated-assets';
-import innScene from '@/assets/inn-reference/inn-scene-coinkeeper.webp';
+import innScene from '@/assets/inn-update/inn-werewolf.webp.asset.json';
 import innBlood from '@/assets/inn-reference/blood-frame-tight.png.asset.json';
-import innMobile from '@/assets/inn-reference/inn-mobile.png.asset.json';
 import innTitle from '@/assets/inn-reference/inn-title.png.asset.json';
 export { illustratedRooms as locationArt, illustratedMonsters as monsters, characterPortrait, equipmentImage, gearImages, illustratedBorders } from './illustrated-assets';
 
@@ -46,7 +45,7 @@ export function itemArt(stat = 'str') {
   return gearImages[key];
 }
 
-export const referenceArt = { hub:hubFrame.url, inn:innScene, innMobile:innMobile.url, innTitle:innTitle.url, legacyInn:innFrame.url, sidebar:sidebarFrame.url, creationSidebar:creationSidebar.url, player:playerFrame.url, title:titleFrame.url, name:nameFrame.url, save:saveFrame.url, blood:innBlood.url, legacyBlood:bloodFrame.url, portrait:portraitFrame.url };
+export const referenceArt = { hub:hubFrame.url, inn:innScene.url, innMobile:innScene.url, innTitle:innTitle.url, legacyInn:innFrame.url, sidebar:sidebarFrame.url, creationSidebar:creationSidebar.url, player:playerFrame.url, title:titleFrame.url, name:nameFrame.url, save:saveFrame.url, blood:innBlood.url, legacyBlood:bloodFrame.url, portrait:portraitFrame.url };
 export const referenceNavigation = [
   {name:'The Inn',image:navInn.url}, {name:'Blood Arena',image:navArena.url}, {name:'The Armory',image:navArmory.url},
   {name:'The Alchemist',image:navAlchemist.url}, {name:'The Stable',image:navStable.url}, {name:'Abyssal Catacombs',image:navDungeons.url},

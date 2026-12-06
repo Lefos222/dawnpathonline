@@ -1,0 +1,27 @@
+/* Small realistic scene markers, aligned to the supplied room on every device. */
+:root {
+  --inn-marker-shadow: oklch(0.12 0 0 / 85%);
+  --inn-marker-glow: oklch(0.55 0.2 25 / 75%);
+}
+.reference-inn .inn-scene-picture > .reference-world-art { object-fit:fill; }
+.reference-inn > .inn-small-icon {
+  width:44px; height:44px; min-width:44px; min-height:44px; padding:6px;
+  background:transparent; border:0; box-shadow:none; border-radius:4px;
+  z-index:12; bottom:auto; transform:none;
+}
+.reference-inn > .inn-gambler-person.inn-small-icon { left:11%; top:63%; }
+.reference-inn > .inn-toilet-sign.inn-small-icon { left:28%; top:54%; }
+.reference-inn > .inn-small-icon > img {
+  display:block; flex:none; width:32px; height:32px; object-fit:contain;
+  filter:drop-shadow(0 2px 3px var(--inn-marker-shadow));
+}
+.reference-inn > .inn-small-icon::before { display:none; }
+.reference-inn > .inn-small-icon:hover > img,
+.reference-inn > .inn-small-icon:focus-visible > img,
+.reference-inn > .inn-small-icon.inn-lit > img {
+  filter:drop-shadow(0 0 5px var(--inn-marker-glow));
+}
+@media(max-width:600px) {
+  .reference-inn .inn-scene-picture > .reference-world-art { object-fit:fill; }
+  .reference-inn > .inn-small-icon > img { width:28px; height:28px; }
+}

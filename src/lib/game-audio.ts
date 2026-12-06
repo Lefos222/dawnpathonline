@@ -1,3 +1,4 @@
+import { npcRecordings } from './npc-recordings';
 import sfxClick from '@/assets/sfx/click.mp3.asset.json';
 import sfxHover from '@/assets/sfx/hover.mp3.asset.json';
 import sfxDrag from '@/assets/sfx/drag.mp3.asset.json';
@@ -22,6 +23,7 @@ type AudioLevels = { audio: boolean; master: number; music: number; effects: num
 let context: AudioContext | undefined;
 let music: HTMLAudioElement | undefined;
 let unlocked = false;
+let npcAudio: HTMLAudioElement | undefined;
 let levels: AudioLevels = { audio: true, master: 60, music: 35, effects: 60 };
 function syncMusic() {
   if (!music) return;
@@ -43,12 +45,17 @@ function unlockAudio() { unlocked = true; syncMusic(); preloadSounds(); }
 export function stopAmbientMusic() {
   document.removeEventListener('pointerdown', unlockAudio);
   document.removeEventListener('keydown', unlockAudio);
+  stopNpcVoice();
   music?.pause();
   music = undefined;
   unlocked = false;
 }
 export function setAudioLevels(next: AudioLevels) {
   levels = next;
+  if (npcAudio) {
+    npcAudio.volume = Math.max(0, Math.min(1, levels.master * levels.effects / 10000));
+    if (!levels.audio || levels.effects <= 0) stopNpcVoice();
+  }
   syncMusic();
 }
 
@@ -101,4 +108,17 @@ export function playGameSound(kind: GameSound, _location?: string) {
   // Short cursor ticks are skipped while loading; a late tick would land on the wrong moment.
   const late = kind !== 'hover' && kind !== 'click';
   void loadSound(kind, audio).then(buffer => { if (buffer && late && levels.audio) playBuffer(audio, buffer, kind); });
+}
+
+/** One recorded NPC voice at a time, using the existing sound preferences. */
+export function stopNpcVoice() { npcAudio?.pause(); npcAudio = undefined; }
+export function playNpcVoice(npc: string) {
+  const recording = npcRecordings[npc];
+  if (!recording || !unlocked || !levels.audio || levels.effects <= 0 || levels.master <= 0) return;
+  stopNpcVoice();
+  const audio = new Audio(recording.url);
+  npcAudio = audio;
+  audio.volume = Math.max(0, Math.min(1, levels.master * levels.effects / 10000));
+  audio.onended = () => { if (npcAudio === audio) npcAudio = undefined; };
+  void audio.play().catch(() => { if (npcAudio === audio) npcAudio = undefined; });
 }

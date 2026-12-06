@@ -63,3 +63,5 @@ use the editor.
 - Change database game rules only through the migration tool, then confirm the live function matches the client formula (level curve `floor(40 * level^1.4)`, uncapped); a migration file committed by hand never reaches the database and leaves previews and rewards out of step.
 - Keep the equipment catalog class-free: any class buys, equips and drops any catalog item, and the `class` field only picks artwork. Do not reintroduce class filters in shops, loadout swaps or victory drops.
 - Play every effect through `playGameSound` from the uploaded effect files, and drive cursor states and cursor sounds from the one document-level listener in `cursor-effects.ts`; components never add their own click sounds, which would double them.
+
+- Schedule recorded NPC speech only for the current room at ten-minute intervals, staggering the Inn keepers and sharing existing audio preferences; cancel playback on room changes to avoid overlapping or offscreen voices.
