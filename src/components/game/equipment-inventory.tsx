@@ -5,7 +5,7 @@ import { characterPortrait, equipmentImage } from '@/lib/game-assets';
 import { potionArt } from '@/lib/adventure-assets';
 import { inventoryArt } from '@/lib/inventory-assets';
 import { AttributePanel } from './attribute-panel';
-import { equipmentSlots, backpackCapacity, potionDefinitions, xpRequired, classPrimaryStat, statDefinitions, type Character, type GameItem } from '@/lib/game-rules';
+import { equipmentSlots, backpackCapacity, potionDefinitions, xpRequired, classPrimaryStat, statDefinitions, itemStats, itemStatLabel, itemPower, type Character, type GameItem } from '@/lib/game-rules';
 import { gearQuality } from '@/lib/gear-quality';
 
 export function EquipmentInventory({ character, busy, act }: { character: Character | null; busy: boolean; act: (action: 'equip' | 'sell' | 'potionuse' | 'attribute' | 'point', payload: Record<string, string | number | boolean>) => void }) {
@@ -20,7 +20,7 @@ export function EquipmentInventory({ character, busy, act }: { character: Charac
   const primaryName = statDefinitions.find(stat => stat.key === primaryKey)?.name ?? 'Strength';
   const equippedInSlot = chosen ? equipment[chosen.slot] : undefined;
   const compared = equippedInSlot && equippedInSlot.id !== chosen?.id ? equippedInSlot : null;
-  const delta = compared && chosen ? chosen.bonus - compared.bonus : 0;
+  const delta = compared && chosen ? itemPower(chosen) - itemPower(compared) : 0;
   const quality = chosen ? gearQuality(chosen) : null;
   return <section className={`equipment-screen reference-inventory inventory-vault inventory-view-${view}`}>
     <div className="equipment-identity"><div><h2>{character?.name ?? 'Your Inventory'}</h2><p>{character ? `${character.race} · ${character.class} · Level ${character.level}` : 'A bloodline awaits'}</p></div><div className="inventory-badges">{character && <span className="blood-dust-mark" title={`${primaryName} is the ${character.class} Blood Dust path`}><Droplets /><span>Blood Dust · {primaryName}</span></span>}<span><Shield />{Object.values(equipment).length} / 10 equipped</span></div></div>
@@ -33,9 +33,9 @@ export function EquipmentInventory({ character, busy, act }: { character: Charac
       <div className="backpack-grid">{Array.from({ length: backpackCapacity }, (_, index) => {
         const item = items[page * backpackCapacity + index];
         const worn = item ? equipment[item.slot] : undefined;
-        const upgrade = !!item && (!worn || item.bonus > worn.bonus);
-        const feedsDust = !!item && item.stat === primaryKey;
-        return <Button variant="ghost" key={item?.id ?? index} className={`backpack-cell ${item ? `rarity-${item.rarity}` : 'empty'} ${chosen?.id === item?.id && item ? 'selected' : ''}`} title={item ? `${item.rarity} ${item.name} · +${item.bonus} ${(item.stat ?? 'str').toUpperCase()}${upgrade ? ' · Upgrade' : ''}` : `Empty backpack space ${index + 1}`} aria-label={item ? `Inspect ${item.name}` : `Empty backpack space ${index + 1}`} disabled={!item} onClick={() => { if (item) { setSelected(item); setSale(false); } }}>{item ? <img src={equipmentImage(item)} alt={item.name} /> : <span>{index + 1}</span>}{upgrade && <ArrowUp className="upgrade-mark" aria-hidden="true" />}{feedsDust && <Droplets className="dust-mark" aria-hidden="true" />}</Button>;
+        const upgrade = !!item && (!worn || itemPower(item) > itemPower(worn));
+        const feedsDust = !!item && itemStats(item).some(stat => stat.stat === primaryKey);
+        return <Button variant="ghost" key={item?.id ?? index} className={`backpack-cell ${item ? `rarity-${item.rarity}` : 'empty'} ${chosen?.id === item?.id && item ? 'selected' : ''}`} title={item ? `${item.rarity} ${item.name} · ${itemStatLabel(item)}${upgrade ? ' · Upgrade' : ''}` : `Empty backpack space ${index + 1}`} aria-label={item ? `Inspect ${item.name}` : `Empty backpack space ${index + 1}`} disabled={!item} onClick={() => { if (item) { setSelected(item); setSale(false); } }}>{item ? <img src={equipmentImage(item)} alt={item.name} /> : <span>{index + 1}</span>}{upgrade && <ArrowUp className="upgrade-mark" aria-hidden="true" />}{feedsDust && <Droplets className="dust-mark" aria-hidden="true" />}</Button>;
       })}</div>
       {pages > 1 && <div className="item-pagination"><Button variant="ghost" size="icon" aria-label="Previous stored items" disabled={page === 0} onClick={() => setBackpackPage(page - 1)}><ChevronLeft /></Button><span>Surplus gear · {page + 1} / {pages}</span><Button variant="ghost" size="icon" aria-label="Next stored items" disabled={page === pages - 1} onClick={() => setBackpackPage(page + 1)}><ChevronRight /></Button></div>}
       {character && potionDefinitions.some(p => (character.potion_inventory?.[p.stat] ?? 0) > 0) && <div className="inventory-potions">{potionDefinitions.filter(p => (character.potion_inventory?.[p.stat] ?? 0) > 0).map(p => <Button variant="outline" key={p.stat} title={`Drink ${p.name}`} aria-label={`Drink ${p.name}`} disabled={busy || !!character.activity || (character.potion_buffs?.[p.stat]?.remaining ?? 0) > 0} onClick={() => act('potionuse', { stat: p.stat })}><img src={potionArt[p.stat]} alt="" /><span>{character.potion_inventory[p.stat]}</span><FlaskConical /></Button>)}</div>}
@@ -46,10 +46,10 @@ export function EquipmentInventory({ character, busy, act }: { character: Charac
         <div className="item-inspector-body">
           <span className="item-rarity">{chosen.rarity} · {chosen.slot}</span>
           <h3>{chosen.name}</h3>
-          <p>Level {chosen.level} · +{chosen.bonus} {(chosen.stat ?? 'str').toUpperCase()}</p>
+          <p>Level {chosen.level} · {itemStatLabel(chosen)}</p>
           {quality?.label && <p className="item-quality"><Sparkles />{quality.label} forging · +{quality.extra} extra {(chosen.stat ?? 'str').toUpperCase()}</p>}
-          {chosen.stat === primaryKey && <span className="blood-dust-mark"><Droplets /><span>Feeds your Blood Dust</span></span>}
-          {compared && <p className={`item-compare ${delta >= 0 ? 'is-upgrade' : 'is-downgrade'}`}>{delta >= 0 ? <ArrowUp /> : <ArrowDown />}{delta >= 0 ? 'Upgrade' : 'Downgrade'} · equipped +{compared.bonus} {(compared.stat ?? 'str').toUpperCase()}</p>}
+          {itemStats(chosen).some(stat => stat.stat === primaryKey) && <span className="blood-dust-mark"><Droplets /><span>Feeds your Blood Dust</span></span>}
+          {compared && <p className={`item-compare ${delta >= 0 ? 'is-upgrade' : 'is-downgrade'}`}>{delta >= 0 ? <ArrowUp /> : <ArrowDown />}{delta >= 0 ? 'Upgrade' : 'Downgrade'} · equipped {itemStatLabel(compared)}</p>}
           {chosen.equipped && <p className="item-compare is-equipped"><Check />Equipped</p>}
         </div>
         <div className="item-inspector-actions">
@@ -66,6 +66,6 @@ export function EquipmentInventory({ character, busy, act }: { character: Charac
   function renderSlot(slot: string) {
     const item = equipment[slot];
     const Icon = ({ 'Main Hand': Sword, Chest: Shirt, Boots: Footprints, Gloves: Hand, Head: Crown, Amulet: Gem, Ring: Circle, Talisman: Scroll, Cloak: Shirt, 'Off-Hand / Relic': Gem } as Record<string, typeof Shield>)[slot] ?? Shield;
-    return <Button variant="ghost" key={slot} className={`loadout-slot ${item ? `rarity-${item.rarity}` : 'empty'}`} title={item ? `${item.name} · ${slot}` : slot} aria-label={item ? `Inspect equipped ${item.name}` : `Equip ${slot}`} onClick={() => { setSale(false); if (item) setSelected(item); else { const fits = items.find(i => i.slot === slot); if (fits) setSelected(fits); } }}><span className="slot-label">{slot === 'Off-Hand / Relic' ? 'Relic' : slot}</span>{item ? <img src={equipmentImage(item)} alt={item.name} /> : <Icon />}{item && <Check className="equipped-check" />}</Button>;
+    return <Button variant="ghost" key={slot} className={`loadout-slot ${item ? `rarity-${item.rarity}` : 'empty'}`} title={item ? `${item.name} · ${itemStatLabel(item)}` : slot} aria-label={item ? `Inspect equipped ${item.name}` : `Equip ${slot}`} onClick={() => { setSale(false); if (item) setSelected(item); else { const fits = items.find(i => i.slot === slot); if (fits) setSelected(fits); } }}><span className="slot-label">{slot === 'Off-Hand / Relic' ? 'Relic' : slot}</span>{item ? <img src={equipmentImage(item)} alt={item.name} /> : <Icon />}{item && <Check className="equipped-check" />}</Button>;
   }
 }

@@ -44,6 +44,7 @@ use the editor.
 - Preserve legacy asset-manifest exports when replacing artwork APIs; already-open preview modules must still link successfully during updates.
 
 - Keep the class equipment catalog, tier gates and reward formulas aligned between client previews and transactional database actions; deny retired purchase paths so alternate calls cannot bypass pacing.
+- Keep multi-stat gear in step on both sides: a catalog row's `secondary` stat (every third row, chosen by slot) and an awarded item's `stats` map must match `catalogSecondary()`/`itemStats()` in `src/lib/game-rules.ts`; equipping and unequipping move every stat in `stats`, never just `stat`/`bonus`.
 - Render shops as class-filtered tier collections with one selected item inspector, and dungeons as paged floors; this keeps the room artwork visible without flooding the frame.
 - Use transparent isolated ornament assets for live titles and controls, never scenery rectangles or baked-in portraits; this prevents duplicate characters and mismatched edges.
 - Keep ambient playback in one browser-only audio instance, unlocked by user interaction and shared across room changes; this prevents overlapping tracks and autoplay failures.
