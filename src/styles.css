@@ -2631,3 +2631,15 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
 /* The Catacombs rest between fights, like a slow tavern night. */
 .catacomb-rest { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; color: var(--gold); font-size: 12px; letter-spacing: .04em; }
 .catacomb-rest > svg { width: 15px; height: 15px; }
+
+/* No decorative frame around scenes: it read as a picture behind every tab. */
+.reference-world::after { content:none !important; display:none !important; border:0 !important; border-image:none !important; }
+
+/* Smooth tab transitions: scene art, title and panel ease in together on every switch. */
+.reference-world-art { animation:dp-scene-in .6s cubic-bezier(.22,.61,.36,1) both; }
+.location-title { animation:dp-fade-up .45s cubic-bezier(.22,.61,.36,1) .08s both; }
+.reference-content { animation:dp-panel-in .45s cubic-bezier(.22,.61,.36,1) .05s both; }
+.reference-sidebar .clean-nav-item.selected { transition:background-color .3s ease,color .3s ease,box-shadow .3s ease; }
+@keyframes dp-scene-in { from { opacity:0; transform:scale(1.03); filter:brightness(.6); } to { opacity:1; transform:none; filter:none; } }
+@keyframes dp-fade-up { from { opacity:0; } to { opacity:1; } }
+@media (prefers-reduced-motion: reduce) { .reference-world-art,.location-title,.reference-content { animation:none!important; } }
