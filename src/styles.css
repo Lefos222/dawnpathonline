@@ -1673,7 +1673,7 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
 .reference-inn>.location-title h2 { font-size:24px; letter-spacing:0; }
 .reference-inn>.location-title>img { object-fit:fill; }
 .reference-inn>.location-title h2 { inset:33% 15% 29%; }
-.reference-inn>.inn-gambler-person { left:8%; top:43%; bottom:auto; width:25%; height:47%; background:transparent; box-shadow:none; border:0; }
+.reference-inn>.inn-gambler-person { left:8%; top:40.5%; bottom:auto; width:25%; height:49.5%; background:transparent; box-shadow:none; border:0; }
 .reference-inn>.inn-gambler-person>img,.reference-inn>.inn-gambler-person::before { display:none; }
 .reference-inn>.inn-gambler-person>span { position:absolute; bottom:0; left:8%; right:8%; width:auto; opacity:0; letter-spacing:0; }
 .reference-inn>.inn-gambler-person:hover>span,.reference-inn>.inn-gambler-person:focus-visible>span { opacity:1; }
