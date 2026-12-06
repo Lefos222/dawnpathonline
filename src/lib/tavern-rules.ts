@@ -1,4 +1,4 @@
-export const missionDropChance=0.30;
+export const missionDropChance=0.40;
 export const guardHours=[1,2,3,4,5,6,7,8,9,10] as const;
 export const validGuardHours=(hours:number)=>Number.isInteger(hours)&&hours>=1&&hours<=10;
 export const guardGold=(level:number,hours:number)=>validGuardHours(hours)?Math.max(1,level)*35*hours:0;

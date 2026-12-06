@@ -18,6 +18,9 @@ export const classPrimaryStat:Record<string,string> = {'Bloodwarrior':'str','Nec
 export const primaryStatFor=(className:string)=>classPrimaryStat[className]??'str';
 export const equipmentSlots=['Head','Chest','Gloves','Boots','Main Hand','Off-Hand / Relic','Amulet','Ring','Talisman','Cloak'] as const;
 export const backpackCapacity=10;
+export const backpackHasSpace=(inventoryLength:number)=>inventoryLength<backpackCapacity;
+/** A finished mission waits at the gate until the backpack has room for its loot. */
+export const missionAwaitingSpace=(activity:Character['activity'],remainingSeconds:number,inventoryLength:number)=>!!activity&&remainingSeconds<=0&&activity.type==='mission'&&!backpackHasSpace(inventoryLength);
 export const shopRefreshSeconds=30*60;
 export const shopEpoch=(milliseconds:number)=>Math.floor(milliseconds/(shopRefreshSeconds*1000));
 export const shopAvailable=(index:number,epoch:number)=>Number.isInteger(index)&&index>=0&&index<gearCatalog.length&&(index%10+epoch)%2===0;

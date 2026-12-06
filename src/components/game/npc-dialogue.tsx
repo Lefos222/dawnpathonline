@@ -6,10 +6,14 @@ import { npcVoiceFor } from '@/lib/npc-lines';
 export function NpcDialogue({ location, onSpeak }: { location: string; onSpeak?: () => void }) {
   const [line, setLine] = useState(0);
   const [visible, setVisible] = useState(true);
+  // The Inn keeps its names hidden; a press wakes the keeper with a red aura.
+  const [lit, setLit] = useState(false);
+  const isInn = location === 'The Inn';
   const voice = npcVoiceFor(location);
   useEffect(() => {
     setLine(0);
     setVisible(true);
+    setLit(false);
     let hide = setTimeout(() => setVisible(false), 8500);
     const interval = setInterval(() => {
       setLine((n) => n + 1);
@@ -31,15 +35,16 @@ export function NpcDialogue({ location, onSpeak }: { location: string; onSpeak?:
     <div className="npc-dialogue">
       <Button
         variant="ghost"
-        className="npc-speak"
+        className={`npc-speak ${lit ? 'inn-lit' : ''}`}
         aria-label={`Speak to ${voice.name}`}
         onClick={() => {
+          setLit(true);
           speak();
           onSpeak?.();
         }}
       >
         <MessageCircle />
-        {voice.name}
+        {isInn ? null : voice.name}
       </Button>
       {visible && (
         <p key={`${location}-${line}`} role="status">

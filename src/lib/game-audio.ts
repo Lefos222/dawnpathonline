@@ -14,27 +14,6 @@ import sfxError from '@/assets/sfx/error.mp3.asset.json';
 import sfxHit from '@/assets/sfx/hit.mp3.asset.json';
 import sfxBattle from '@/assets/sfx/battle.mp3.asset.json';
 import sfxPotion from '@/assets/sfx/potion.mp3.asset.json';
-import sfxEquip from '@/assets/sfx/equip.mp3.asset.json';
-import sfxCoins from '@/assets/sfx/coins.mp3.asset.json';
-import sfxTrain from '@/assets/sfx/train.mp3.asset.json';
-import sfxQuest from '@/assets/sfx/quest.mp3.asset.json';
-import sfxCancel from '@/assets/sfx/cancel.mp3.asset.json';
-import sfxBlood from '@/assets/sfx/blood.mp3.asset.json';
-import sfxJackpot from '@/assets/sfx/jackpot.mp3.asset.json';
-import sfxLose from '@/assets/sfx/lose.mp3.asset.json';
-import sfxMail from '@/assets/sfx/mail.mp3.asset.json';
-import sfxPage from '@/assets/sfx/page.mp3.asset.json';
-import sfxBell from '@/assets/sfx/bell.mp3.asset.json';
-import sfxDrink from '@/assets/sfx/drink.mp3.asset.json';
-import sfxMiss from '@/assets/sfx/miss.mp3.asset.json';
-import sfxHurt from '@/assets/sfx/hurt.mp3.asset.json';
-import sfxDoor from '@/assets/sfx/door.mp3.asset.json';
-import sfxGong from '@/assets/sfx/gong.mp3.asset.json';
-import sfxAnvil from '@/assets/sfx/anvil.mp3.asset.json';
-import sfxBubbles from '@/assets/sfx/bubbles.mp3.asset.json';
-import sfxHooves from '@/assets/sfx/hooves.mp3.asset.json';
-import sfxDrip from '@/assets/sfx/drip.mp3.asset.json';
-import sfxChat from '@/assets/sfx/chat.mp3.asset.json';
 import ambientTrack from '@/assets/crafted/ambient.mp3.asset.json';
 import legendTrack from '@/assets/crafted/legend-online-ambient.mp3.asset.json';
 export const ambientTracks = [{id:'legend',name:'Legend Online — Background Music',url:legendTrack.url},{id:'original',name:'Dawn Path — Original Ambient',url:ambientTrack.url}] as const;
@@ -85,11 +64,11 @@ function audioContext() {
   try { context = new AudioContext(); } catch { context = undefined; }
   return context;
 }
-export type GameSound = 'click' | 'hover' | 'drag' | 'drop' | 'navigate' | 'inventory' | 'victory' | 'defeat' | 'reward' | 'purchase' | 'loot' | 'levelup' | 'error' | 'hit' | 'battle' | 'potion' | 'unlock' | 'equip' | 'coins' | 'train' | 'quest' | 'cancel' | 'blood' | 'jackpot' | 'lose' | 'mail' | 'page' | 'bell' | 'drink' | 'miss' | 'hurt' | 'door' | 'gong' | 'anvil' | 'bubbles' | 'hooves' | 'drip' | 'chat';
+export type GameSound = 'click' | 'hover' | 'drag' | 'drop' | 'navigate' | 'inventory' | 'victory' | 'defeat' | 'reward' | 'purchase' | 'loot' | 'levelup' | 'error' | 'hit' | 'battle' | 'potion' | 'unlock';
 /** Recorded effect files; every game sound plays one of these instead of a generated tone. */
-const soundUrls: Record<GameSound, string> = { click: sfxClick.url, hover: sfxHover.url, drag: sfxDrag.url, drop: sfxDrop.url, navigate: sfxNavigate.url, inventory: sfxInventory.url, victory: sfxVictory.url, defeat: sfxDefeat.url, reward: sfxReward.url, purchase: sfxPurchase.url, loot: sfxLoot.url, levelup: sfxLevelup.url, error: sfxError.url, hit: sfxHit.url, battle: sfxBattle.url, potion: sfxPotion.url, unlock: sfxLevelup.url, equip: sfxEquip.url, coins: sfxCoins.url, train: sfxTrain.url, quest: sfxQuest.url, cancel: sfxCancel.url, blood: sfxBlood.url, jackpot: sfxJackpot.url, lose: sfxLose.url, mail: sfxMail.url, page: sfxPage.url, bell: sfxBell.url, drink: sfxDrink.url, miss: sfxMiss.url, hurt: sfxHurt.url, door: sfxDoor.url, gong: sfxGong.url, anvil: sfxAnvil.url, bubbles: sfxBubbles.url, hooves: sfxHooves.url, drip: sfxDrip.url, chat: sfxChat.url };
+const soundUrls: Record<GameSound, string> = { click: sfxClick.url, hover: sfxHover.url, drag: sfxDrag.url, drop: sfxDrop.url, navigate: sfxNavigate.url, inventory: sfxInventory.url, victory: sfxVictory.url, defeat: sfxDefeat.url, reward: sfxReward.url, purchase: sfxPurchase.url, loot: sfxLoot.url, levelup: sfxLevelup.url, error: sfxError.url, hit: sfxHit.url, battle: sfxBattle.url, potion: sfxPotion.url, unlock: sfxLevelup.url };
 /** Quiet cursor ticks sit under the louder event sounds. */
-const soundTrim: Partial<Record<GameSound, number>> = { hover: 0.3, click: 0.55, drag: 0.5, drop: 0.6, navigate: 0.7, inventory: 0.8, hit: 0.7, page: 0.45, chat: 0.6, miss: 0.7, hurt: 0.8, equip: 0.8, bell: 0.7, gong: 0.75, drip: 0.7, door: 0.7, hooves: 0.75, bubbles: 0.7, anvil: 0.7 };
+const soundTrim: Partial<Record<GameSound, number>> = { hover: 0.3, click: 0.55, drag: 0.5, drop: 0.6, navigate: 0.7, inventory: 0.8, hit: 0.7 };
 const buffers = new Map<GameSound, AudioBuffer>();
 const pending = new Map<GameSound, Promise<AudioBuffer | undefined>>();
 function loadSound(kind: GameSound, audio: AudioContext) {
@@ -122,14 +101,4 @@ export function playGameSound(kind: GameSound, _location?: string) {
   // Short cursor ticks are skipped while loading; a late tick would land on the wrong moment.
   const late = kind !== 'hover' && kind !== 'click';
   void loadSound(kind, audio).then(buffer => { if (buffer && late && levels.audio) playBuffer(audio, buffer, kind); });
-}
-
-/** Each room greets the player with its own sound instead of the plain travel sound. */
-const roomSounds: Record<string, GameSound> = { 'Inventory': 'inventory', 'The Inn': 'door', 'Blood Arena': 'gong', 'The Armory': 'anvil', 'The Alchemist': 'bubbles', 'The Stable': 'hooves', 'Abyssal Catacombs': 'drip', 'The Coven': 'bell', 'Cathedral': 'bell', 'Mail': 'mail', 'Hall of Fame': 'train' };
-export function roomSound(location: string): GameSound { return roomSounds[location] ?? 'navigate'; }
-const actionSounds: Record<string, GameSound> = { potionbuy: 'potion', potionuse: 'drink', gearbuy: 'purchase', buy: 'purchase', magicbuy: 'purchase', mount: 'purchase', equip: 'equip', sell: 'coins', attribute: 'train', point: 'train', mission: 'quest', hunt: 'quest', watch: 'quest', cancel: 'cancel', refill: 'blood', refresh: 'page', mailsend: 'mail', mailread: 'page', maildelete: 'page', guildcreate: 'bell', guildjoin: 'bell', guildupgrade: 'bell', guildleave: 'cancel', create: 'bell' };
-/** The sound for a finished game action; a Gold guess is told apart by whether Gold went up. */
-export function actionSound(action: string, goldDelta = 0): GameSound | undefined {
-  if (action === 'gamble') return goldDelta > 0 ? 'jackpot' : 'lose';
-  return actionSounds[action];
 }
