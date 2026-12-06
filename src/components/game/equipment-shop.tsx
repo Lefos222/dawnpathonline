@@ -6,13 +6,15 @@ import { Button } from '@/components/ui/button';
 import { equipmentImage } from '@/lib/game-assets';
 import { gearCatalog, gearPrice, gearRarity, shopEpoch, shopAvailable, shopSecondsRemaining, shopStock, backpackCapacity, catalogStatLabel, itemStatLabel, type Character } from '@/lib/game-rules';
 import { Currency } from './currency';
+// Server clock offset survives shop re-opens so the first frame already shows the real stock.
+let cachedOffset:number|null=null;
 export function EquipmentShop({location,character,busy,act}:{location:string;character:Character|null;busy:boolean;act:(action:'gearbuy',payload:Record<string,number>)=>void}){
  const [selection,setSelection]=useState<number|null>(null);
  const [unlockedOnly,setUnlockedOnly]=useState(false);
- const [clock,setClock]=useState(0);const [synchronized,setSynchronized]=useState(false);const call=useServerFn(gameAction);
- useEffect(()=>{let active=true;let offset=0;const sync=async()=>{try{const response=await call({data:{action:'state',payload:{}}});if(active){offset=Date.parse(response.serverTime)-Date.now();setClock(Date.now()+offset);setSynchronized(true);}}catch{if(active)setSynchronized(false);}};void sync();const ticker=setInterval(()=>setClock(Date.now()+offset),1000);const resync=setInterval(()=>void sync(),30000);return()=>{active=false;clearInterval(ticker);clearInterval(resync);};},[call]);
+ const [clock,setClock]=useState(()=>cachedOffset===null?0:Date.now()+cachedOffset);const [synchronized,setSynchronized]=useState(cachedOffset!==null);const call=useServerFn(gameAction);
+ useEffect(()=>{let active=true;let offset=cachedOffset??0;const sync=async()=>{try{const response=await call({data:{action:'state',payload:{}}});if(active){offset=Date.parse(response.serverTime)-Date.now();cachedOffset=offset;setClock(Date.now()+offset);setSynchronized(true);}}catch{if(active)setSynchronized(false);}};void sync();const ticker=setInterval(()=>setClock(Date.now()+offset),1000);const resync=setInterval(()=>void sync(),30000);return()=>{active=false;clearInterval(ticker);clearInterval(resync);};},[call]);
  const epoch=shopEpoch(clock);const seconds=shopSecondsRemaining(clock);const isSold=(idx:number)=>character?.shop_epoch===epoch&&(character?.shop_sold??[]).includes(idx);
- const stock=shopStock(gearCatalog.map((item,index)=>({item,index})).filter(({item,index})=>item.shop===location&&shopAvailable(index,epoch)),epoch);
+ const stock=!synchronized?[]:shopStock(gearCatalog.map((item,index)=>({item,index})).filter(({item,index})=>item.shop===location&&shopAvailable(index,epoch)),epoch);
  const visible=stock.filter(({item})=>!unlockedOnly||item.requiredLevel<=(character?.level??1));
  const selected=visible.find(({index})=>index===selection)??visible[0];
  const item=selected?.item;const index=selected?.index??0;const level=character?.level??1;const price=gearPrice(level,index);
