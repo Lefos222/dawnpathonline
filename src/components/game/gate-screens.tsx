@@ -1,10 +1,10 @@
-import type { ReactNode } from 'react';
-import { Castle, ChevronRight, LoaderCircle, LogOut, Skull, Swords, Wine } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { Castle, ChevronRight, LoaderCircle, LogOut, Plus, Skull, Swords, Trash2, Wine } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { art, characterPortrait } from '@/lib/game-assets';
 import { gateArt } from '@/lib/gate-art';
 import { duelArt } from '@/lib/path-art';
-import { xpRequired, type Character } from '@/lib/game-rules';
+import { maxCharacters, xpRequired, type RosterEntry } from '@/lib/game-rules';
 import { Currency } from './currency';
 
 const lures = [
@@ -38,7 +38,7 @@ export function LoginGate({ ready, busy, error, onSignIn }: { ready: boolean; bu
     {!ready ? <LoaderCircle className="animate-spin gate-spinner" aria-label="Opening the gates" /> : <>
       <Button className="google-button gate-google" disabled={busy} onClick={onSignIn}>{busy ? <LoaderCircle className="animate-spin" /> : <GoogleMark />}Continue with Google</Button>
       {error && <p role="alert" className="text-destructive gate-error">{error}</p>}
-      <small>One character for each account. Your progress is kept forever.</small>
+      <small>Up to three characters for each account. Your progress is kept forever.</small>
     </>}
   </main></Gate>;
 }
@@ -48,23 +48,41 @@ export function GateNotice({ title, children }: { title: string; children?: Reac
   return <Gate scene="gate"><main className="gate-oath gate-notice"><img className="gate-logo" src={art.logo} alt="" draggable={false} /><h2>{title}</h2>{children}</main></Gate>;
 }
 
-/** Character choice: the saved hero stands on the crypt dais. */
-export function CharacterGate({ character, title, onEnter, onSwitch }: { character: Character; title?: string; onEnter: () => void; onSwitch: () => void }) {
+/** Character choice: the account's heroes (three at most) stand on the crypt dais; one is picked, entered, or deleted by name. */
+export function CharacterGate({ roster, picked, title, busy, error, onPick, onEnter, onNew, onDelete, onSwitch }: { roster: RosterEntry[]; picked: string; title?: string; busy: boolean; error: string; onPick: (id: string) => void; onEnter: (hero: RosterEntry) => void; onNew: () => void; onDelete: (hero: RosterEntry, typedName: string) => void; onSwitch: () => void }) {
+  const [doomed, setDoomed] = useState('');
+  const [typed, setTyped] = useState('');
+  const character = roster.find(hero => hero.id === picked) ?? roster.find(hero => hero.active) ?? roster[0];
+  if (!character) return null;
   const need = xpRequired(character.level);
   const share = Math.max(0, Math.min(100, character.xp / need * 100));
+  const free = Math.max(0, maxCharacters - roster.length);
   return <Gate scene="crypt"><main className="gate-dais">
     <header><span>Your bloodline is known</span><h1>Choose your character</h1></header>
-    <button type="button" className="gate-hero" onClick={onEnter} aria-label={`Enter the realm as ${character.name}`}>
+    <button type="button" className="gate-hero" disabled={busy} onClick={() => onEnter(character)} aria-label={`Enter the realm as ${character.name}`}>
       <span className="gate-hero-arch"><img className="gate-hero-face" src={characterPortrait(character.class, character.gender)} alt={`${character.gender} ${character.class}`} draggable={false} /><img className="gate-hero-frame" src={duelArt.arch} alt="" draggable={false} /></span>
     </button>
     <section className="gate-plate">
+      <div className="gate-roster" role="group" aria-label={`Your characters, ${roster.length} of ${maxCharacters}`}>
+        {roster.map(hero => <button type="button" key={hero.id} aria-pressed={hero.id === character.id} disabled={busy} onClick={() => { setDoomed(''); setTyped(''); onPick(hero.id); }}><img src={characterPortrait(hero.class, hero.gender)} alt="" draggable={false} /><strong>{hero.name}</strong><small>Level {hero.level}</small></button>)}
+        {Array.from({ length: free }, (_, i) => <button type="button" key={`new-${i}`} className="gate-roster-new" disabled={busy} onClick={onNew} aria-label="Create a new character"><Plus aria-hidden="true" /><small>New character</small></button>)}
+      </div>
       <h2>{character.name}</h2>
-      {title && <em>{title}</em>}
+      {title && character.active && <em>{title}</em>}
       <p>Level {character.level} · {character.race} · {character.class}</p>
       <div className="gate-xp" role="progressbar" aria-label="Experience to next level" aria-valuemin={0} aria-valuemax={need} aria-valuenow={character.xp}><i style={{ width: `${share}%` }} /><span>{character.xp.toLocaleString()} / {need.toLocaleString()} XP</span></div>
       <div className="gate-purse"><Currency amount={character.gold} /><Currency kind="petals" amount={character.bloodstones} /></div>
-      <Button className="gothic-button gate-enter" onClick={onEnter}>Enter the realm<ChevronRight /></Button>
-      <Button variant="ghost" className="gate-switch" onClick={onSwitch}><LogOut />Switch account</Button>
+      {error && <p role="alert" className="gate-error">{error}</p>}
+      {doomed === character.id
+        ? <form className="gate-delete" onSubmit={e => { e.preventDefault(); onDelete(character, typed); }}>
+            <label htmlFor="gate-delete-name">Deleting {character.name} is forever. Type the name to confirm.</label>
+            <input id="gate-delete-name" value={typed} onChange={e => setTyped(e.target.value)} maxLength={16} autoComplete="off" />
+            <div><Button type="submit" variant="destructive" disabled={busy || typed !== character.name}><Trash2 />Delete forever</Button><Button type="button" variant="ghost" onClick={() => { setDoomed(''); setTyped(''); }}>Keep</Button></div>
+          </form>
+        : <>
+            <Button className="gothic-button gate-enter" disabled={busy} onClick={() => onEnter(character)}>{busy ? <LoaderCircle className="animate-spin" /> : null}Enter the realm<ChevronRight /></Button>
+            <div className="gate-actions"><Button variant="ghost" className="gate-switch" disabled={busy} onClick={() => { setTyped(''); setDoomed(character.id); }}><Trash2 />Delete character</Button><Button variant="ghost" className="gate-switch" onClick={onSwitch}><LogOut />Switch account</Button></div>
+          </>}
     </section>
   </main></Gate>;
 }

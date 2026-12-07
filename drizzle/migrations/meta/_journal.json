@@ -183,6 +183,13 @@
       "when": 1796900000002,
       "tag": "0025_greek_midnight_blood_coven_wars_friends_gold_curve",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796900000003,
+      "tag": "0026_three_characters_shop_shipments_steed_prices_new_gear",
+      "breakpoints": true
     }
   ]
 }

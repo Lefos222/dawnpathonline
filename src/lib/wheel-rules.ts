@@ -2,7 +2,7 @@
 export type WheelPrize = 'gold' | 'wood' | 'xp' | 'petals' | 'stone' | 'blood';
 export type WheelSpin = { segment: number; prize: WheelPrize; amount: number; cost: number };
 export const wheelDailySpins = 10;
-export const wheelSpinPetals = 10;
+export const wheelSpinPetals = 1;
 /** Clockwise from the top spoke. Chances are percentages and add up to 100. */
 export const wheelSegments: { prize: WheelPrize; chance: number; amount: (level: number) => number }[] = [
   { prize: 'gold', chance: 24, amount: level => Math.floor(40 * Math.max(1, level) ** 0.6) },

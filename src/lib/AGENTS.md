@@ -2,3 +2,5 @@
 - Social actions (`guild*`, `mail*`, `friend*`) all run in `dawn_social` under the character lock; Coven wars lock both Covens in id order and rest eight hours, so a retry cannot fight twice.
 - Daily Blood and refill resets use the `Europe/Athens` date in `dawn_core`/`dawn_game`; the daily board and wheel stay on UTC.
 - `hooded-rules.ts` is a display-only price list; add no purchase action for Hearts, Petals or Gold until payment verification exists.
+- Every game function finds the hero by `characters.user_id = auth.uid()`; only the active character carries `user_id`, parked ones keep `owner_id` alone and are switched through `dawn_roster`, so new functions must not look heroes up by `owner_id`.
+- A paid shop shipment moves the stock seed (`shopSeed` = epoch + `shop_reroll`) in both `equipment-shop.tsx` and `dawn_loadout`; steed prices live in `steeds` and `dawn_game` `mount`; keep each pair identical or purchases are refused.

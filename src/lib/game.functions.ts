@@ -4,7 +4,7 @@ import { createServerFn } from '@tanstack/react-start';
 // `z` named re-export.
 import z from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import type { GameResponse, ArenaOpponent } from './game-rules';
+import type { GameResponse, ArenaOpponent, RosterEntry } from './game-rules';
 import type { SocialState } from './social-types';
 
 export const socialState=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context}):Promise<SocialState>=>{
@@ -15,7 +15,7 @@ export const socialState=createServerFn({method:'POST'}).middleware([requireSupa
 
 export const gameAction = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ action: z.enum(['state','create','mission','instant','complete','attribute','watch','cancel','battle','refill','point','mount','daily','buy','refresh','equip','sell','settings','magicbuy','hunt','gearbuy','arena','potionbuy','potionuse','guildcreate','guildjoin','guildleave','guildupgrade','guilddonate','guildkick','guildwar','friendrequest','friendaccept','frienddecline','friendremove','mailsend','mailread','maildelete','gamble','castle','castlegather','castlecollect','castlebuild','castlefinish','castletribute','wheel','wheelstate','boardclaim']), payload: z.record(z.union([z.string().max(1000), z.number().finite(), z.boolean()])).default({}) }))
+  .inputValidator(z.object({ action: z.enum(['state','create','mission','instant','complete','attribute','watch','cancel','battle','refill','point','mount','daily','buy','refresh','equip','sell','settings','magicbuy','hunt','gearbuy','shopship','arena','potionbuy','potionuse','guildcreate','guildjoin','guildleave','guildupgrade','guilddonate','guildkick','guildwar','friendrequest','friendaccept','frienddecline','friendremove','mailsend','mailread','maildelete','gamble','castle','castlegather','castlecollect','castlebuild','castlefinish','castletribute','wheel','wheelstate','boardclaim']), payload: z.record(z.union([z.string().max(1000), z.number().finite(), z.boolean()])).default({}) }))
   .handler(async ({ data, context }): Promise<GameResponse> => {
     const { data: response, error } = data.action === 'arena'
       ? await context.supabase.rpc('dawn_arena',{p_opponent:z.string().uuid().parse(data.payload['opponent']),p_request:z.string().uuid().parse(data.payload['request']),p_bypass:data.payload['bypass']===true})
@@ -23,6 +23,8 @@ export const gameAction = createServerFn({ method: 'POST' })
       ? await context.supabase.rpc('dawn_castle', { p_action: data.action, p_payload: data.payload })
       : data.action.startsWith('wheel')
       ? await context.supabase.rpc('dawn_wheel', { p_action: data.action, p_payload: data.payload })
+      : data.action === 'shopship'
+      ? await context.supabase.rpc('dawn_loadout', { p_action: data.action, p_payload: data.payload })
       : data.action === 'boardclaim'
       ? await context.supabase.rpc('dawn_board', { p_action: data.action, p_payload: data.payload })
       : data.action === 'battle'
@@ -47,4 +49,12 @@ export const sendWorldMessage = createServerFn({method:'POST'}).middleware([requ
   const {error}=await context.supabase.rpc('dawn_chat',{p_body:data.body});
   if(error) throw new Error(error.message);
   return {sent:true};
+});
+
+/** The account's characters (three at most): list them, make one the active hero, park the active one to start another, or delete one by name. */
+export const rosterAction=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({action:z.enum(['list','select','release','delete']),id:z.string().uuid().optional(),name:z.string().max(16).optional()})).handler(async({data,context}):Promise<RosterEntry[]>=>{
+ const payload:Record<string,string>={};if(data.id)payload['id']=data.id;if(data.name)payload['name']=data.name;
+ const {data:rows,error}=await context.supabase.rpc('dawn_roster',{p_action:data.action,p_payload:payload});
+ if(error)throw new Error(error.message);
+ return rows as unknown as RosterEntry[];
 });

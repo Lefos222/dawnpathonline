@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useServerFn } from '@tanstack/react-start';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { User } from '@supabase/supabase-js';
-import { Castle, Swords, Wine, Shield, FlaskConical, Skull, Rabbit, Users, Trophy, Backpack, Settings, ChevronRight, ChevronDown, Coins, Gem, Flame, Clock, Sparkles, Crosshair, Moon, Menu, X, Volume2, VolumeX, LogOut, Plus, Dices, Check, ArrowLeft, ScrollText, Eye, LoaderCircle, CalendarDays } from 'lucide-react';
+import { Castle, Swords, Wine, Shield, FlaskConical, Skull, Rabbit, Users, Trophy, Backpack, Settings, ChevronRight, ChevronLeft, ChevronDown, Coins, Gem, Flame, Clock, Sparkles, Crosshair, Moon, Menu, X, Volume2, VolumeX, LogOut, Plus, Dices, Check, ArrowLeft, ScrollText, Eye, LoaderCircle, CalendarDays } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { art, races, classes, referenceArt, monsters, characterPortrait } from '@/lib/game-assets';
 import { AttributePanel } from './attribute-panel';
@@ -29,6 +29,8 @@ import { CastlePanel } from './castle-panel';
 import { CatacombMap } from './catacomb-map';
 import { QuestJourney } from './quest-journey';
 import { LoginGate, GateNotice, CharacterGate } from './gate-screens';
+import { rosterAction } from '@/lib/game.functions';
+import type { RosterEntry } from '@/lib/game-rules';
 import { GameSettings, defaultPreferences, type GamePreferences } from './game-settings';
 import { readWornTitle, writeWornTitle } from '@/lib/achievements';
 
@@ -69,10 +71,17 @@ export function DawnGame() {
   const [offset, setOffset] = useState(0);
   const [result, setResult] = useState<GameResponse['result']>();
   const [enteredUser,setEnteredUser]=useState<string|null>(null);
+  const [newHero,setNewHero]=useState(false);
+  const [pickedHero,setPickedHero]=useState('');
+  const [gateBusy,setGateBusy]=useState(false);
+  const [gateError,setGateError]=useState('');
+  const rosterCall = useServerFn(rosterAction);
   const call = useServerFn(gameAction);
   const qc = useQueryClient();
   const state = useQuery({ queryKey: ['dawn-character', user?.id], queryFn: () => call({ data: { action: 'state', payload: {} } }), enabled: !!user, refetchInterval: 30000 });
   const character = state.data?.character ?? null;
+  const roster = useQuery({ queryKey: ['dawn-roster', user?.id], queryFn: () => rosterCall({ data: { action: 'list' } }), enabled: !!user, refetchOnWindowFocus: false });
+  const heroes = roster.data ?? [];
   const lands = useQuery({ queryKey: ['dawn-castle', user?.id], queryFn: () => call({ data: { action: 'wheelstate', payload: {} } }), enabled: !!user && !!character, refetchOnWindowFocus: false });
   const characterArt = characterPortrait(character?.class??'Shadow Assassin',character?.gender??'Female');
   const current = locations.find(l => l.name === location);
@@ -107,6 +116,24 @@ export function DawnGame() {
   useEffect(() => { if (state.data) { setOffset(Date.parse(state.data.serverTime)-Date.now()); if (!state.data.character && user) setCreationOpen(true); } }, [state.data,user]);
 
 
+  /** Character-screen actions: switch hero, park the active one to start another, or delete one. The game state is reloaded afterwards. */
+  async function rosterDo(action: 'select'|'release'|'delete', hero?: RosterEntry, name?: string): Promise<boolean> {
+    if (!user) return false;
+    setGateBusy(true); setGateError('');
+    try {
+      const next = await rosterCall({ data: { action, id: hero?.id, name } });
+      qc.setQueryData(['dawn-roster', user.id], next);
+      qc.removeQueries({ queryKey: ['dawn-castle', user.id] });
+      await state.refetch();
+      return true;
+    } catch (e) { setGateError(e instanceof Error ? e.message : 'The night is restless. Please try again.'); return false; }
+    finally { setGateBusy(false); }
+  }
+  async function enterAs(hero: RosterEntry) {
+    if (!user) return;
+    if (!hero.active && !(await rosterDo('select', hero))) return;
+    setNewHero(false); setCreationOpen(false); setResult(undefined); setEnteredUser(user.id); setLocation('The Inn'); startAmbientMusic();
+  }
   type Action = Parameters<typeof call>[0]['data']['action'];
   /** Sends one game action and returns what the game answered, or nothing when it refused. */
   async function run(action: Action, payload: Record<string,string|number|boolean> = {}): Promise<GameResponse | undefined> {
@@ -131,7 +158,7 @@ export function DawnGame() {
       else if (['gearbuy','mount','castlebuild','castlefinish'].includes(action)) playGameSound('purchase');
       else if (response.result?.gain) playGameSound('reward');
       else if (response.result?.loot) playGameSound('loot',location);
-      if (action === 'create') { setCreationOpen(false);setEnteredUser(user.id); setLocation('The Inn'); }
+      if (action === 'create') { setCreationOpen(false);setNewHero(false);setEnteredUser(user.id); setLocation('The Inn'); void qc.invalidateQueries({ queryKey: ['dawn-roster', user.id] }); }
       return response;
     } catch (e) { setError(e instanceof Error ? e.message : 'The night is restless. Please try again.'); playGameSound('error',location); return undefined; }
     finally { setBusy(false); }
@@ -150,11 +177,11 @@ export function DawnGame() {
   const time = `${Math.floor(remaining/3600) ? `${Math.floor(remaining/3600)}:` : ''}${String(Math.floor(remaining/60)%60).padStart(2,'0')}:${String(remaining%60).padStart(2,'0')}`;
 
   if(!authReady||!user)return <LoginGate ready={authReady} busy={busy} error={error} onSignIn={()=>void signIn()}/>;
-  if(state.isPending)return <GateNotice title="Finding your bloodline…"><LoaderCircle className="animate-spin gate-spinner"/></GateNotice>;
+  if(state.isPending||roster.isPending)return <GateNotice title="Finding your bloodline…"><LoaderCircle className="animate-spin gate-spinner"/></GateNotice>;
   if(state.isError&&!character)return <GateNotice title="The realm did not answer"><p role="alert">Your character could not be loaded. The night may be restless.</p><Button className="gothic-button" disabled={state.isFetching} onClick={()=>void state.refetch()}>{state.isFetching?<LoaderCircle className="animate-spin"/>:<ChevronRight/>}Try again</Button><Button variant="ghost" onClick={()=>void supabase.auth.signOut()}><LogOut/>Sign out</Button></GateNotice>;
-  if(character&&enteredUser!==user.id)return <CharacterGate character={character} title={wornTitle} onEnter={()=>{setEnteredUser(user.id);setLocation('The Inn');startAmbientMusic();}} onSwitch={()=>void supabase.auth.signOut()}/>;
+  if(enteredUser!==user.id&&heroes.length>0&&!newHero)return <CharacterGate roster={heroes} picked={pickedHero} title={wornTitle} busy={gateBusy} error={gateError} onPick={id=>{setGateError('');setPickedHero(id);}} onEnter={hero=>void enterAs(hero)} onNew={()=>{void (async()=>{if(await rosterDo('release')){setNewHero(true);setCreationOpen(true);}})();}} onDelete={(hero,typed)=>{void (async()=>{if(await rosterDo('delete',hero,typed))setPickedHero('');})();}} onSwitch={()=>void supabase.auth.signOut()}/>;
   return <div className="dawn-app">
-    <ReferenceStage location={location} character={character} characterArt={characterArt} creation={creationOpen} signedIn={!!user} onGo={name=>{if(character){setCreationOpen(false);go(name);}}} onCreation={()=>setCreationOpen(true)} onSignIn={()=>setAuthOpen(true)} onSettings={()=>setSettingsOpen(true)} onCloseCreation={()=>{if(character)setCreationOpen(false);}} onRefill={()=>act('refill')} busy={busy} title={wornTitle} worldLayer={creationOpen||!character||result?undefined:<>{gifts&&<DailyBoard character={character} now={now+offset} busy={busy} run={action=>run(action)} onClose={()=>setGifts(false)}/>}{location==='The Inn'?<TavernScene character={character} busy={busy} act={act} boardOpen={board} onBoard={()=>setBoard(open=>!open)} giftReady={giftReady} onGifts={()=>setGifts(true)} onRefill={()=>act('refill')}/>:location==='The Castle'?<CastlePanel character={character} castle={lands.data?.castle} busy={busy} now={now+offset} run={run}/>:location==='Wheel of Fate'?<WheelRoom character={character} spins={lands.data?.wheel?.spins} run={run} onLeave={()=>go('The Inn')}/>:undefined}</>} creationChildren={<CharacterCreation busy={busy} error={error} onCreate={payload=>act('create',payload)}/>}>
+    <ReferenceStage location={location} character={character} characterArt={characterArt} creation={creationOpen} signedIn={!!user} onGo={name=>{if(character){setCreationOpen(false);go(name);}}} onCreation={()=>setCreationOpen(true)} onSignIn={()=>setAuthOpen(true)} onSettings={()=>setSettingsOpen(true)} onCloseCreation={()=>{if(character)setCreationOpen(false);}} onRefill={()=>act('refill')} busy={busy} title={wornTitle} worldLayer={creationOpen||!character||result?undefined:<>{gifts&&<DailyBoard character={character} now={now+offset} busy={busy} run={action=>run(action)} onClose={()=>setGifts(false)}/>}{location==='The Inn'?<TavernScene character={character} busy={busy} act={act} boardOpen={board} onBoard={()=>setBoard(open=>!open)} giftReady={giftReady} onGifts={()=>setGifts(true)} onRefill={()=>act('refill')}/>:location==='The Castle'?<CastlePanel character={character} castle={lands.data?.castle} busy={busy} now={now+offset} run={run}/>:location==='Wheel of Fate'?<WheelRoom character={character} spins={lands.data?.wheel?.spins} run={run} onLeave={()=>go('The Inn')}/>:undefined}</>} creationChildren={<CharacterCreation busy={busy} error={error} onCreate={payload=>act('create',payload)} onBack={heroes.length>0?()=>{setError('');setNewHero(false);setEnteredUser(null);}:undefined}/>}>
     <div key={location} className={`reference-content ${creationOpen?'hidden':''} ${['The Inn','The Castle','Wheel of Fate','Cathedral'].includes(location)?'scene-clear':''}`}>
       {error && <div role="alert" className="game-error">{error}<Button variant="ghost" size="icon" aria-label="Dismiss error" onClick={() => setError('')}><X/></Button></div>}
       {state.error && <div className="game-error" role="alert">Your character could not be loaded.<Button variant="ghost" onClick={() => state.refetch()}>Try again</Button></div>}
@@ -170,15 +197,15 @@ export function DawnGame() {
     {character&&!creationOpen&&!result&&location==='Abyssal Catacombs'&&!onJourney&&<CatacombMap character={character} busy={busy} rest={catacombRest} onFight={stage=>void act('hunt',{slot:stage})}/>}
     {character&&onJourney&&!result&&<QuestJourney character={character} remaining={remaining} paused={missionPaused} busy={busy} hearts={heartsReady} onSkip={()=>void act('instant')} onBattle={()=>void act('battle')}/>}
     {result&&character&&(result.log?.length?<BattlePanel key={result.title+String(result.maxHp)} result={result} character={character} onClose={()=>setResult(undefined)} onRepeat={undefined}/>:<div className="in-frame-result" role="dialog" aria-label={result.title??'Reward'}><h2>{result.title}</h2><div className="result-rewards"><Currency amount={result.gold??0}/><span><Sparkles/>{result.xp??0} XP</span></div><Button className="gothic-button" onClick={()=>setResult(undefined)}>Continue<ChevronRight/></Button></div>)}
-    {authOpen&&<div className="in-frame-result auth-modal" role="dialog" aria-label="Sign in"><Button variant="ghost" size="icon" className="result-close" aria-label="Close sign in" onClick={()=>setAuthOpen(false)}><X/></Button><h2>Answer the night’s call</h2><p>Your bloodline. Your character. Your destiny.</p><img src={art.logo} alt="DAWN PATH"/><p className="modal-copy">The cathedral gates await. Enter the eternal night with your Google account.</p><Button className="google-button" disabled={busy} onClick={signIn}>{busy ? <LoaderCircle className="animate-spin"/> : <GoogleMark/>}Continue with Google</Button>{error && <p role="alert" className="text-destructive">{error}</p>}<span className="auth-footnote"><Shield size={13}/> One account. One character. One shared world.</span></div>}
+    {authOpen&&<div className="in-frame-result auth-modal" role="dialog" aria-label="Sign in"><Button variant="ghost" size="icon" className="result-close" aria-label="Close sign in" onClick={()=>setAuthOpen(false)}><X/></Button><h2>Answer the night’s call</h2><p>Your bloodline. Your character. Your destiny.</p><img src={art.logo} alt="DAWN PATH"/><p className="modal-copy">The cathedral gates await. Enter the eternal night with your Google account.</p><Button className="google-button" disabled={busy} onClick={signIn}>{busy ? <LoaderCircle className="animate-spin"/> : <GoogleMark/>}Continue with Google</Button>{error && <p role="alert" className="text-destructive">{error}</p>}<span className="auth-footnote"><Shield size={13}/> One account. Three characters. One shared world.</span></div>}
 
-    {settingsOpen&&<GameSettings preferences={preferences} onChange={setPreferences} onClose={()=>setSettingsOpen(false)} onSignOut={()=>{void (async()=>{await qc.cancelQueries();qc.clear();await supabase.auth.signOut();setSettingsOpen(false);setCreationOpen(false);setResult(undefined);setLocation('Cathedral');})();}}/>}
+    {settingsOpen&&<GameSettings preferences={preferences} onChange={setPreferences} onClose={()=>setSettingsOpen(false)} onCharacters={()=>{setSettingsOpen(false);setResult(undefined);setGateError('');setPickedHero('');setEnteredUser(null);void roster.refetch();}} onSignOut={()=>{void (async()=>{await qc.cancelQueries();qc.clear();await supabase.auth.signOut();setSettingsOpen(false);setCreationOpen(false);setResult(undefined);setLocation('Cathedral');})();}}/>}
     </ReferenceStage>
 
   </div>;
 }
 
-function CharacterCreation({busy,error,onCreate}:{busy:boolean;error:string;onCreate:(payload:Record<string,string>)=>void}) {
+function CharacterCreation({busy,error,onCreate,onBack}:{busy:boolean;error:string;onCreate:(payload:Record<string,string>)=>void;onBack?:(()=>void)|undefined}) {
   const [race,setRace]=useState('Human'); const [chosenClass,setClass]=useState('Plague Bringer'); const [gender,setGender]=useState('Female'); const [name,setName]=useState('');
   const selected=classes.find(c=>c.name===chosenClass) ?? classes[2];
   const orderedRaces=[races[0],races[1],races[3],races[2]];
@@ -192,6 +219,7 @@ function CharacterCreation({busy,error,onCreate}:{busy:boolean;error:string;onCr
       <div className="reference-class-copy"><strong>{selected.name.toUpperCase()}:</strong><p>{selected.description.toUpperCase()}</p></div>
     </div>
     <div className="reference-character-preview"><h3>YOUR CHARACTER</h3><div className="reference-portrait"><div className="portrait-ornament"/><img className="reference-portrait-face" src={preview} alt={`${gender} ${race} ${chosenClass}`}/><div className="reference-gender">{['Female','Male'].map(g=><Button key={g} variant="ghost" type="button" className={gender===g?'selected':''} aria-label={g} aria-pressed={gender===g} onClick={()=>setGender(g)}>{g==='Female'?'♀':'♂'}</Button>)}</div></div><label htmlFor="character-name">YOUR NAME</label><div className="reference-name"><img src={referenceArt.name} alt=""/><input id="character-name" aria-label="YOUR NAME" value={name} onChange={e=>setName(e.target.value)} minLength={3} maxLength={16} pattern="[A-Za-z0-9]{3,16}" required autoComplete="off"/><Button variant="ghost" type="button" aria-label="Generate character name" onClick={()=>setName(['Nyx','Vesper','Morrigan','Ashborn'][Math.floor(Math.random()*4)]??'Nyx')}><Dices/></Button></div></div>
+    {onBack&&<Button variant="ghost" type="button" className="reference-creation-back" onClick={onBack}><ChevronLeft/>My characters</Button>}
     {error&&<p className="reference-creation-error" role="alert">{error}</p>}
     <Button variant="ghost" className="reference-save" type="submit" aria-label="Save & enter" disabled={busy||!validName(name)}><img src={referenceArt.save} alt="Save & enter"/></Button>
   </form>;

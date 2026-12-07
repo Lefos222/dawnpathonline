@@ -14,9 +14,9 @@ describe('class equipment variety',()=>{
   });
  }
  it('preserves old IDs and rotates all twenty-eight new options',()=>{
-  expect(gearCatalog).toHaveLength(212);
+  expect(gearCatalog).toHaveLength(228);
   expect(gearCatalog[159]?.name).toBe('Sovereign Nightfang Mantle');
   for(let index=160;index<188;index++) expect([shopAvailable(index,0),shopAvailable(index,1)].filter(Boolean)).toHaveLength(1);
-   expect(shopAvailable(212,0)).toBe(false);
+   expect(shopAvailable(228,0)).toBe(false);
  });
 });

@@ -141,6 +141,7 @@ export type Database = {
           level: number
           mount: Json | null
           name: string
+          owner_id: string | null
           potion_buffs: NonNullable<Json>
           potion_inventory: NonNullable<Json>
           race: string
@@ -148,8 +149,9 @@ export type Database = {
           refill_date: string | null
           shop_date: string | null
           shop_epoch: number
+          shop_reroll: number
           shop_sold: NonNullable<Json>
-          user_id: string
+          user_id: string | null
           xp: number
         }
         ComputedFields: never
@@ -182,6 +184,7 @@ export type Database = {
           level?: number
           mount?: Json | null
           name: string
+          owner_id?: string | null
           potion_buffs?: NonNullable<Json>
           potion_inventory?: NonNullable<Json>
           race: string
@@ -189,8 +192,9 @@ export type Database = {
           refill_date?: string | null
           shop_date?: string | null
           shop_epoch?: number
+          shop_reroll?: number
           shop_sold?: NonNullable<Json>
-          user_id: string
+          user_id?: string | null
           xp?: number
         }
         Update: {
@@ -222,6 +226,7 @@ export type Database = {
           level?: number
           mount?: Json | null
           name?: string
+          owner_id?: string | null
           potion_buffs?: NonNullable<Json>
           potion_inventory?: NonNullable<Json>
           race?: string
@@ -229,8 +234,9 @@ export type Database = {
           refill_date?: string | null
           shop_date?: string | null
           shop_epoch?: number
+          shop_reroll?: number
           shop_sold?: NonNullable<Json>
-          user_id?: string
+          user_id?: string | null
           xp?: number
         }
         Relationships: [
@@ -691,6 +697,10 @@ export type Database = {
       }
       dawn_potion: {
         Args: { p_action: string; p_payload: Json }
+        Returns: Json
+      }
+      dawn_roster: {
+        Args: { p_action: string; p_payload?: Json }
         Returns: Json
       }
       dawn_shop_available: {

@@ -2,6 +2,7 @@ import type { BoardGift } from './board-rules';
 import { additionalGear } from './equipment-variety';
 import { tavernGear } from './tavern-rules';
 import { forgeGear } from './equipment-forge';
+import { relicGear } from './equipment-relics';
 import type { CastleState, CastleGain } from './castle-rules';
 import type { WheelSpin } from './wheel-rules';
 export const validName = (name: string) => /^[A-Za-z0-9]{3,16}$/.test(name);
@@ -34,6 +35,14 @@ export const shopEpoch=(milliseconds:number)=>Math.floor(milliseconds/(shopRefre
 export const shopAvailable=(index:number,epoch:number)=>Number.isInteger(index)&&index>=0&&index<gearCatalog.length&&(index%10+epoch)%2===0;
 export const shopStockSize=6;
 export const shopStock=<T extends {index:number}>(items:T[],epoch:number,size=shopStockSize):T[]=>{const seeded=(i:number)=>{let h=(i*2654435761+epoch*40503)>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;return h;};return [...items].sort((a,b)=>seeded(a.index)-seeded(b.index)).slice(0,size);};
+/** One Petal brings a fresh shipment at once: each one moves the stock seed on by one until the next thirty-minute epoch. Mirrors `shopship` in `dawn_loadout`. */
+export const shopShipmentPetals=1;
+export const shopSeed=(epoch:number,shipments:number)=>epoch+Math.max(0,shipments);
+/** Stable rentals; the same prices are charged by `mount` in `dawn_game`. */
+export const steeds=[{name:'Pale Mare',art:'mare',speed:10,gold:10000,stones:0},{name:'Shadow Direwolf',art:'wolf',speed:20,gold:20000,stones:0},{name:'Winged Gargoyle',art:'gargoyle',speed:30,gold:35000,stones:5},{name:'Abyssal Nightmare',art:'nightmare',speed:50,gold:50000,stones:25}] as const;
+/** An account keeps at most this many characters; `dawn_roster` and the insert guard enforce it. */
+export const maxCharacters=3;
+export type RosterEntry={id:string;name:string;race:string;class:string;gender:string;level:number;xp:number;gold:number;bloodstones:number;hearts:number;active:boolean};
 export const shopSecondsRemaining=(milliseconds:number)=>shopRefreshSeconds-Math.floor(milliseconds/1000)%shopRefreshSeconds;
 export const arenaCooldownSeconds=600;
 export const adventureCost=0;
@@ -79,7 +88,7 @@ export const gearCatalog:CatalogItem[]=Array.from({length:160},(_,index)=>{
  const tier=Math.floor(index/40),classIndex=Math.floor(index%40/10),piece=index%10;
  const primary=['str','mag','wis','agi'][classIndex]??'str';
  return {name:`${['Initiate','Adept','Elder','Sovereign'][tier]} ${setNames[classIndex]} ${pieces[piece]}`,art:`class-${classIndex}-${piece}`,slot:setSlots[piece]??'Main Hand',stat:[primary,'arm','vit','pre','spd',primary,'lee','lck','res','res'][piece]??primary,class:classNames[classIndex]??'Bloodwarrior',requiredLevel:tierLevels[tier]??1,shop:piece>=5||piece===0&&(classIndex===1||classIndex===2)?'The Alchemist':'The Armory',tier};
-}).concat(additionalGear,tavernGear,forgeGear).map((item,index)=>{const secondary=catalogSecondary(index,item.stat,item.slot);return secondary?{...item,secondary}:item;});
+}).concat(additionalGear,tavernGear,forgeGear,relicGear).map((item,index)=>{const secondary=catalogSecondary(index,item.stat,item.slot);return secondary?{...item,secondary}:item;});
 /** Shops always sell at the buyer's own level: price and power follow the level, the tier only adds rarity. */
 export const gearPrice=(level:number,index:number)=>Math.floor(goldScale(level)*(90+(index%10)*15)*(1+(gearCatalog[index]?.tier??0)*0.75));
 export const gearRarity=(index:number)=>['Common','Uncommon','Rare','Epic'][gearCatalog[index]?.tier??0]??'Common';
@@ -107,7 +116,7 @@ export type Character = {
   blood_energy: number; attributes: Record<string, number>; bought: Record<string, number>; attribute_points: number;
   activity: null | { type: string; name: string; ends: string; id?: number; monster?:number; stage?:number; started?:string; gold: number; xp?: number };
   completed_missions: number; inventory: GameItem[]; mount: null|{name:string;speed:number;expires:string}; daily_streak:number; daily_date:string|null; shop_sold:number[]; refill_count:number; catacomb_stage?:number;
-  equipment:Record<string,GameItem>; honor:number; arena_ready_at:string|null; shop_epoch?:number; board_month?:string|null; board_claims?:number; board_date?:string|null;
+  equipment:Record<string,GameItem>; honor:number; arena_ready_at:string|null; shop_epoch?:number; shop_reroll?:number; board_month?:string|null; board_claims?:number; board_date?:string|null;
   potion_inventory:Record<string,number>;potion_buffs:Record<string,{bonus:number;remaining:number}>;
 };
 export type ArenaOpponent={id:string;name:string;race:string;class:string;gender:string;level:number;honor:number;rating:number;challengeable:boolean};

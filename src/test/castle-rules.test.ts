@@ -62,9 +62,9 @@ describe('wheel of fate rules', () => {
     expect(wheelSegmentFor(98)).toBe(7);
     expect(wheelSegmentFor(99.99)).toBe(7);
   });
-  it('gives one free spin a day, then 10 Petals each, ten spins at most', () => {
+  it('gives one free spin a day, then 1 Petal each, ten spins at most', () => {
     expect(wheelCost(0)).toBe(0);
-    expect(wheelCost(1)).toBe(10);
+    expect(wheelCost(1)).toBe(1);
     expect(wheelSpinsLeft(0)).toBe(10);
     expect(wheelSpinsLeft(10)).toBe(0);
   });

@@ -25,7 +25,7 @@ describe('DAWN PATH rules', () => {
   it('uses the prescribed mission durations and energy', () => { expect(missionDefinitions.map(m => [m.minutes,m.energy])).toEqual([[5,5],[10,10],[15,15]]); });
   it('rolls a second stat on roughly every third piece of gear',()=>{
     const doubled=gearCatalog.filter(item=>item.secondary);
-    expect(doubled.length).toBe(71);
+    expect(doubled.length).toBe(76);
     for(const [index,item] of gearCatalog.entries()){
       expect(!!item.secondary).toBe(index%3===0);
       if(item.secondary)expect(item.secondary).not.toBe(item.stat);
