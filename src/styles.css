@@ -3461,3 +3461,9 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
 .guild-members>div>button { margin-left:8px; flex-shrink:0; }
 .friends-list>div { flex-wrap:wrap; }
 @media (max-width:600px) { .coven-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } .coven-stats dd { font-size:14px; } }
+.hooded-screen { grid-template-rows:auto auto minmax(0,1fr) auto; }
+.hooded-tabs { margin-bottom:0; }
+.hooded-tabs>button { flex-direction:row; gap:6px; min-height:34px; }
+.hooded-tabs img { width:20px; height:20px; object-fit:contain; }
+.hooded-gold .hooded-packs strong { color:var(--gold); }
+.hooded-petals .hooded-packs strong { color:var(--blood-bright); }

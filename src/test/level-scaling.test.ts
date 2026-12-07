@@ -14,3 +14,8 @@ describe('The Hooded One', () => {
   it('never gives a worse rate for a bigger pouch', () => { for (let i = 1; i < heartPacks.length; i++) expect(heartPackBonus(heartPacks[i]!)).toBeGreaterThanOrEqual(heartPackBonus(heartPacks[i - 1]!)); });
 });
 describe('Coven', () => { it('upgrades for 250 Gold per level from the treasury', () => { expect(covenUpgradeCost(3)).toBe(750); }); });
+import { hoodedAmount, hoodedWares, hoodedPackName } from '@/lib/hooded-rules';
+describe('The Hooded One’s other wares', () => {
+  it('offers Hearts, Red Petals and Gold', () => { expect(hoodedWares.map(w => w.ware)).toEqual(['hearts', 'petals', 'gold']); });
+  it('gives twice the Hearts in Petals and level-weighed Gold', () => { expect(hoodedAmount('petals', heartPacks[0]!, 9)).toBe(100); expect(hoodedAmount('gold', heartPacks[0]!, 1)).toBe(1000); expect(hoodedAmount('gold', heartPacks[0]!, 30)).toBeGreaterThan(1000); expect(hoodedPackName('gold', 2)).toBe('A Pouch of Gold'); });
+});
