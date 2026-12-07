@@ -74,6 +74,7 @@ export function DawnGame() {
   const current = locations.find(l => l.name === location);
   const remaining = character?.activity ? Math.max(0, Math.ceil((Date.parse(character.activity.ends) - now - offset) / 1000)) : 0;
   const missionPaused = missionAwaitingSpace(character?.activity ?? null, remaining, character?.inventory.length ?? 0);
+  const heartsReady = character?.hearts !== undefined;
   const catacombRest = now ? catacombSecondsLeft(now + offset) : 0;
   const [gifts, setGifts] = useState(false);
   const greeted = useRef(false);
@@ -111,6 +112,8 @@ export function DawnGame() {
     try {
       const response = await call({ data: { action, payload } });
       qc.setQueryData(['dawn-character',user.id],response);
+      // Heart drops land in the database through the reward transaction, so pull the settled character back in.
+      if (['battle','hunt','arena'].includes(action)) void qc.invalidateQueries({ queryKey: ['dawn-character', user.id] });
       if (response.castle) qc.setQueryData<GameResponse>(['dawn-castle',user.id],previous=>({...response,wheel:response.wheel??previous?.wheel??{spins:0}}));
       setOffset(Date.parse(response.serverTime)-Date.now());
       if (catacombFight) markCatacombFight(Date.parse(response.serverTime));
@@ -149,7 +152,7 @@ export function DawnGame() {
     <div key={location} className={`reference-content ${creationOpen?'hidden':''} ${['The Inn','The Castle','Wheel of Fate','Cathedral'].includes(location)?'scene-clear':''}`}>
       {error && <div role="alert" className="game-error">{error}<Button variant="ghost" size="icon" aria-label="Dismiss error" onClick={() => setError('')}><X/></Button></div>}
       {state.error && <div className="game-error" role="alert">Your character could not be loaded.<Button variant="ghost" onClick={() => state.refetch()}>Try again</Button></div>}
-      {character?.activity && <section className="active-mission"><div className="active-icon"><Clock/></div><div><span className="eyebrow">{remaining ? 'ACTIVITY IN PROGRESS' : 'ACTIVITY COMPLETE'}</span><h2>{character.activity.name}</h2></div><strong className="countdown">{time}</strong>{remaining ? character.activity.type==='mission' ? <Button className="gothic-button" disabled={busy} onClick={() => act('instant')}>Finish now <Currency kind="petals" amount={instantCost(remaining)}/></Button> : <Button variant="outline" disabled={busy} onClick={() => act('cancel')}>Abandon shift</Button> : missionPaused ? <div className="mission-paused" role="status"><Backpack/><span>Backpack full — the mission is paused<small>Sell or equip an item and it resumes by itself.</small></span></div> : <Button className="gothic-button" disabled={busy} onClick={() => act(character.activity?.type==='mission' ? 'battle' : 'complete')}>{character.activity.type==='mission' ? 'Enter battle' : 'Collect Gold'}<Swords/></Button>}</section>}
+      {character?.activity && <section className="active-mission"><div className="active-icon"><Clock/></div><div><span className="eyebrow">{remaining ? 'ACTIVITY IN PROGRESS' : 'ACTIVITY COMPLETE'}</span><h2>{character.activity.name}</h2></div><strong className="countdown">{time}</strong>{remaining ? character.activity.type==='mission' ? <Button className="gothic-button" disabled={busy || (heartsReady && (character.hearts ?? 0) < instantCost(remaining))} onClick={() => act('instant')}>Finish now <Currency kind={heartsReady ? 'hearts' : 'petals'} amount={instantCost(remaining)}/></Button> : <Button variant="outline" disabled={busy} onClick={() => act('cancel')}>Abandon shift</Button> : missionPaused ? <div className="mission-paused" role="status"><Backpack/><span>Backpack full — the mission is paused<small>Sell or equip an item and it resumes by itself.</small></span></div> : <Button className="gothic-button" disabled={busy} onClick={() => act(character.activity?.type==='mission' ? 'battle' : 'complete')}>{character.activity.type==='mission' ? 'Enter battle' : 'Collect Gold'}<Swords/></Button>}</section>}
       {location === 'The Inn' && board && character && <InnContracts character={character} busy={busy} onClose={()=>setBoard(false)} onAccept={(id,contract)=>{void act('mission',{id,name:contract.name,look:contract.look});setBoard(false);}}/>}
       {location === 'The Sanctum' && character && <AttributePanel character={character} busy={busy} act={act}/>}
       {['Inventory','The Armory','The Stable'].includes(location)&&<ProgressionPanel location={location} character={character} busy={busy} act={act}/>}

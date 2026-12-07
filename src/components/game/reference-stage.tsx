@@ -69,7 +69,7 @@ export function ReferenceStage({ location, character, characterArt, creation, si
             <span className="player-overline">{character?.class ?? 'Wanderer'}</span>
             <strong>{character?.name ?? 'WANDERER'}</strong>
             {character && title && <span className="reference-title">{title}</span>}
-            <span className="player-currencies"><Currency amount={character?.gold ?? '—'} /><Currency kind="petals" amount={character?.bloodstones ?? '—'} /></span>
+            <span className="player-currencies"><Currency amount={character?.gold ?? '—'} /><Currency kind="petals" amount={character?.bloodstones ?? '—'} />{character?.hearts !== undefined && <Currency kind="hearts" amount={character.hearts} />}</span>
           </span>
         </Button>
         <div className="nav-heading"><span>Realm navigation</span><span className="nav-heading-line" /></div>

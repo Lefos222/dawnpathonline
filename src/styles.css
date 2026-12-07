@@ -769,6 +769,7 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
 .game-currency { display:inline-flex; gap:5px; align-items:center; color:var(--gold); white-space:nowrap; vertical-align:middle; }
 .game-currency>img { height:24px; width:27px; object-fit:contain; flex-shrink:0; }
 .game-currency.currency-petals { color:var(--blood-bright); }
+.game-currency.currency-hearts { color:#ff5a6e; }
 .reference-player-data .game-currency { font-size:14px; }
 .reference-player-data .game-currency>img { height:22px; width:24px; }
 .reference-blood { left:26%; width:47%; bottom:7%; height:44px; z-index:2; border:4px ridge var(--gold-muted); background:var(--background); box-shadow:var(--ornate-shadow); }

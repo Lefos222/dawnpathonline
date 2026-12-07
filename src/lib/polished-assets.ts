@@ -1,5 +1,6 @@
 import gold from '@/assets/polished/gold.png.asset.json';
 import petals from '@/assets/polished/petals.png.asset.json';
+import hearts from '@/assets/polished/hearts.webp';
 import forge from '@/assets/polished/forge.png.asset.json';
 import magic from '@/assets/polished/magic.png.asset.json';
 import inn from '@/assets/polished/inn.webp.asset.json';
@@ -61,7 +62,7 @@ import enemy8 from '@/assets/polished/enemy-8.webp';
 import enemy9 from '@/assets/polished/enemy-9.webp';
 import enemy10 from '@/assets/polished/enemy-10.webp';
 import enemy11 from '@/assets/polished/enemy-11.webp';
-export const currencyArt={gold:gold.url,petals:petals.url};
+export const currencyArt={gold:gold.url,petals:petals.url,hearts};
 export const polishedRooms:Record<string,string>={'The Inn':inn.url,'The Armory':forge.url,'The Alchemist':magic.url,'The Stable':stable,'The Sanctum':sanctum,'Abyssal Catacombs':catacombs,'The Coven':coven,'Mail':mail,'Hall of Fame':hall};
 export const classGearArt:Record<string,string>={'class-0-0':geara00,'class-1-0':geara01,'class-2-0':geara02,'class-3-0':geara03,'class-0-1':geara10,'class-1-1':geara11,'class-2-1':geara12,'class-3-1':geara13,'class-0-2':geara20,'class-1-2':geara21,'class-2-2':geara22,'class-3-2':geara23,'class-0-3':geara30,'class-1-3':geara31,'class-2-3':geara32,'class-3-3':geara33,'class-0-4':geara40,'class-1-4':geara41,'class-2-4':geara42,'class-3-4':geara43,'class-0-5':gearb00,'class-1-5':gearb01,'class-2-5':gearb02,'class-3-5':gearb03,'class-0-6':gearb10,'class-1-6':gearb11,'class-2-6':gearb12,'class-3-6':gearb13,'class-0-7':gearb20,'class-1-7':gearb21,'class-2-7':gearb22,'class-3-7':gearb23,'class-0-8':gearb30,'class-1-8':gearb31,'class-2-8':gearb32,'class-3-8':gearb33,'class-0-9':gearb40,'class-1-9':gearb41,'class-2-9':gearb42,'class-3-9':gearb43};
 export const extraEnemies=[{name:'Stone Gargoyle',image:enemy0},{name:'Mourning Banshee',image:enemy1},{name:'Bone Bishop',image:enemy2},{name:'Blackwood Werewolf',image:enemy3},{name:'Thorn Witch',image:enemy4},{name:'Crimson Executioner',image:enemy5},{name:'Mire Horror',image:enemy6},{name:'Vampire Revenant',image:enemy7},{name:'Widow Queen',image:enemy8},{name:'Frostbound Soldier',image:enemy9},{name:'Bone Serpent',image:enemy10},{name:'Elder Demon',image:enemy11}];

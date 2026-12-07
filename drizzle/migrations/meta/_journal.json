@@ -162,6 +162,13 @@
       "when": 1796658969531,
       "tag": "0022_level_shops_daily_board_endless_missions",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796900000000,
+      "tag": "0023_hearts_skip_mission_timers",
+      "breakpoints": true
     }
   ]
 }
