@@ -1,5 +1,7 @@
 import { additionalGear } from './equipment-variety';
 import { tavernGear } from './tavern-rules';
+import type { CastleState, CastleGain } from './castle-rules';
+import type { WheelSpin } from './wheel-rules';
 export const validName = (name: string) => /^[A-Za-z0-9]{3,16}$/.test(name);
 export const xpRequired = (level: number) => Math.floor(40 * level ** 1.4);
 export const attributeCost = (purchased: number) => Math.min(100000000, Math.floor(5 * 1.12 ** Math.min(purchased,130)) + purchased * 2);
@@ -102,4 +104,4 @@ export type Character = {
   potion_inventory:Record<string,number>;potion_buffs:Record<string,{bonus:number;remaining:number}>;
 };
 export type ArenaOpponent={id:string;name:string;race:string;class:string;gender:string;level:number;honor:number;rating:number;challengeable:boolean};
-export type GameResponse = { character: Character | null; serverTime: string; result?: { title?: string; victory?: boolean; fee?:number; gold?: number; xp?: number; log?: BattleTurn[]; maxHp?: number; enemyMaxHp?: number; loot?:GameItem; monster?:number;honor?:number;opponent?:{name:string;class:string;gender:string;race:string} } };
+export type GameResponse = { character: Character | null; serverTime: string; castle?: CastleState; wheel?: { spins: number }; result?: { gain?: CastleGain; spin?: WheelSpin; title?: string; victory?: boolean; fee?:number; gold?: number; xp?: number; log?: BattleTurn[]; maxHp?: number; enemyMaxHp?: number; loot?:GameItem; monster?:number;honor?:number;opponent?:{name:string;class:string;gender:string;race:string} } };

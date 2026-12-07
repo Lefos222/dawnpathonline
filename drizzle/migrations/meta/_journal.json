@@ -148,6 +148,13 @@
       "when": 1796417136976,
       "tag": "0020_ten_slot_backpack_capacity",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796656690041,
+      "tag": "0021_castle_mode_and_wheel_of_fate",
+      "breakpoints": true
     }
   ]
 }

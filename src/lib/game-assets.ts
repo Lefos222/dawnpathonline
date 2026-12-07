@@ -50,7 +50,7 @@ export const referenceArt = { hub:hubFrame.url, inn:innScene, innMobile:innMobil
 export const referenceNavigation = [
   {name:'The Inn',image:navInn.url}, {name:'Blood Arena',image:navArena.url}, {name:'The Armory',image:navArmory.url},
   {name:'The Alchemist',image:navAlchemist.url}, {name:'The Stable',image:navStable.url}, {name:'Abyssal Catacombs',image:navDungeons.url},
-  {name:'The Coven',image:navCoven.url}, {name:'Mail',image:navMail.url}, {name:'Hall of Fame',image:navRanking.url},
+  {name:'The Castle',image:navCoven.url}, {name:'The Coven',image:navCoven.url}, {name:'Mail',image:navMail.url}, {name:'Hall of Fame',image:navRanking.url},
 ];
 
 export const art = { cathedral: cathedral.url, inn: inn.url, logo: logo.url, portrait: portrait.url };

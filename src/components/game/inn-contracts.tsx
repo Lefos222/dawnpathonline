@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Clock, Flame, Sparkles, ScrollText, ChevronLeft, ChevronRight, X, Gift, Dices } from 'lucide-react';
+import { Clock, Flame, Sparkles, ScrollText, X, Gift, Dices } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Currency } from './currency';
 import { missionDefinitions, missionGoldBase, backpackCapacity, type Character } from '@/lib/game-rules';
@@ -19,16 +19,14 @@ export function InnContracts({ character, busy, onClose, onAccept }: { character
   const drop = tavernGear.find(item => item.requiredLevel <= character.level);
   const line = innkeeperLine(epoch + reroll + character.completed_missions);
 
-  return <section className="inn-contracts" role="dialog" aria-label="Innkeeper contracts">
+  return <section className="inn-contracts tavern-board" role="dialog" aria-label="Innkeeper contracts">
     <header>
       <div><ScrollText /><h2>The Innkeeper’s contracts</h2></div>
       <Button variant="ghost" size="icon" aria-label="Close mission board" onClick={onClose}><X /></Button>
     </header>
     <p className="contract-innkeeper-line">“{line}”</p>
-    <div className="contract-pager">
-      <Button variant="ghost" size="icon" aria-label="Previous contract" disabled={index === 0} onClick={() => setIndex(index - 1)}><ChevronLeft /></Button>
-      <span>{index + 1} / {offers.length} · {mission.tier}</span>
-      <Button variant="ghost" size="icon" aria-label="Next contract" disabled={index === offers.length - 1} onClick={() => setIndex(index + 1)}><ChevronRight /></Button>
+    <div className="contract-tabs" role="tablist" aria-label="Contracts on offer">
+      {offers.map((o, i) => { const m = missionDefinitions.find(d => d.id === o.id) ?? missionDefinitions[0]; const foe = monsters[o.variant.monster] ?? monsters[0]; return <Button variant="ghost" role="tab" key={`${o.id}-${i}`} aria-selected={i === index} aria-label={`${m.tier} contract`} onClick={() => setIndex(i)}><img src={foe?.image} alt="" /><span>{m.tier}<small>{m.minutes} min</small></span></Button>; })}
       <Button variant="ghost" size="icon" className="contract-shuffle" aria-label="Ask the Innkeeper for different contracts" title="Ask for different contracts" onClick={() => { setReroll(reroll + 1); setIndex(0); }}><Dices /></Button>
     </div>
     <article className="inn-contract-card" key={`${offer.id}-${offer.variant.name}-${reroll}`}>

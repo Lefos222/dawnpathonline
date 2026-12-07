@@ -67,3 +67,9 @@ use the editor.
 - Schedule recorded NPC speech only for the current room at ten-minute intervals, staggering the Inn keepers and sharing existing audio preferences; cancel playback on room changes to avoid overlapping or offscreen voices.
 
 - Resolve imported cross-project media against the owning project host in a single client-safe manifest; game-relative asset URLs cannot serve another project’s files.
+
+- Keep Castle and Wheel of Fate numbers (costs, build times, yields, storage, prize table) identical in `src/lib/castle-rules.ts`, `src/lib/wheel-rules.ts` and the `dawn_castle`/`dawn_wheel` database functions; the client only previews, and a drifted preview shows costs the game then refuses.
+- Call castle and wheel actions through `gameAction` (actions prefixed `castle`/`wheel`), which routes them to their own transactional functions under the character lock; wheel spins carry a request ID so a retry never rerolls or charges twice.
+- Paint the Inn and the Castle as an empty stage with separate figure and building sprites layered as live buttons, sized in container units of `.scene-stage`; this keeps hotspots aligned on every window shape without baked-in characters.
+- Keep spoken NPC quotes in `npc-recordings.ts` as lists per speaker and play them through `playNpcVoice`; written chatter stays silent so voices never overlap.
+

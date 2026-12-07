@@ -18,6 +18,14 @@ export const npcVoices: Record<string, NpcVoice> = {
       'Keep your blood close, and your bargains closer.',
     ],
   },
+  'The Castle': {
+    name: 'Steward Mordecai',
+    lines: [
+      'Brick by brick, my liege. Even eternity is built one stone at a time.',
+      'Wood from the dead forest, Stone from the grey cliffs. Gather both.',
+      'Raise the Keep, and the rest may rise beneath it.',
+    ],
+  },
   'The Armory': {
     name: 'Graveforger',
     lines: [

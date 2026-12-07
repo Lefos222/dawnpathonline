@@ -20,9 +20,9 @@ import { ProgressionPanel, DailyReward } from './progression-panels';
 import { playGameSound, setAudioLevels, startAmbientMusic, stopAmbientMusic, setAmbientTrack } from '@/lib/game-audio';
 import { installCursorEffects } from '@/lib/cursor-effects';
 import { uiArt } from '@/lib/crafted-assets';
-import { InnGambler } from './inn-gambler';
 import {InnContracts} from './inn-contracts';
-import {ToiletGuard} from './toilet-guard';
+import { TavernScene } from './tavern-scene';
+import { CastlePanel } from './castle-panel';
 import { GameSettings, defaultPreferences, type GamePreferences } from './game-settings';
 import { readWornTitle, writeWornTitle } from '@/lib/achievements';
 
@@ -35,6 +35,7 @@ const locations = [
   { name: 'The Alchemist', subtitle: 'A remedy for every curse', icon: FlaskConical },
   { name: 'The Stable', subtitle: 'Ride beyond the black gates', icon: Rabbit },
   { name: 'Abyssal Catacombs', subtitle: 'What lies below should stay below', icon: Skull },
+  { name: 'The Castle', subtitle: 'Raised brick by brick', icon: Castle },
   { name: 'The Coven', subtitle: 'Bound by blood, stronger together', icon: Users },
   { name: 'Hall of Fame', subtitle: 'Legends of the eternal night', icon: Trophy },
 ] as const;
@@ -64,6 +65,7 @@ export function DawnGame() {
   const qc = useQueryClient();
   const state = useQuery({ queryKey: ['dawn-character', user?.id], queryFn: () => call({ data: { action: 'state', payload: {} } }), enabled: !!user, refetchInterval: 30000 });
   const character = state.data?.character ?? null;
+  const lands = useQuery({ queryKey: ['dawn-castle', user?.id], queryFn: () => call({ data: { action: 'wheelstate', payload: {} } }), enabled: !!user && !!character, refetchOnWindowFocus: false });
   const characterArt = characterPortrait(character?.class??'Shadow Assassin',character?.gender??'Female');
   const current = locations.find(l => l.name === location);
   const remaining = character?.activity ? Math.max(0, Math.ceil((Date.parse(character.activity.ends) - now - offset) / 1000)) : 0;
@@ -90,15 +92,18 @@ export function DawnGame() {
   useEffect(() => { if (state.data) { setOffset(Date.parse(state.data.serverTime)-Date.now()); if (!state.data.character && user) setCreationOpen(true); } }, [state.data,user]);
 
 
-  async function act(action: Parameters<typeof call>[0]['data']['action'], payload: Record<string,string|number|boolean> = {}) {
-    if (!user) { setAuthOpen(true); return; }
-    if (!character && action !== 'create') { setCreationOpen(true); return; }
+  type Action = Parameters<typeof call>[0]['data']['action'];
+  /** Sends one game action and returns what the game answered, or nothing when it refused. */
+  async function run(action: Action, payload: Record<string,string|number|boolean> = {}): Promise<GameResponse | undefined> {
+    if (!user) { setAuthOpen(true); return undefined; }
+    if (!character && action !== 'create') { setCreationOpen(true); return undefined; }
     // A resolved Catacomb battle starts the thirty-minute rest; missions are unaffected.
     const catacombFight = action === 'battle' && state.data?.character?.activity?.monster !== undefined;
     setBusy(true); setError('');
     try {
       const response = await call({ data: { action, payload } });
       qc.setQueryData(['dawn-character',user.id],response);
+      if (response.castle) qc.setQueryData<GameResponse>(['dawn-castle',user.id],previous=>({...response,wheel:response.wheel??previous?.wheel??{spins:0}}));
       setOffset(Date.parse(response.serverTime)-Date.now());
       if (catacombFight) markCatacombFight(Date.parse(response.serverTime));
       if (response.result?.title) { setResult(response.result); playGameSound(response.result.log?.length?'battle':response.result.victory===false?'defeat':'reward'); }
@@ -106,12 +111,15 @@ export function DawnGame() {
       const afterLevel = response.character?.level ?? beforeLevel;
       if (afterLevel > beforeLevel) playGameSound('levelup',location);
       else if (action==='potionbuy') playGameSound('potion');
-      else if (['gearbuy','mount'].includes(action)) playGameSound('purchase');
+      else if (['gearbuy','mount','castlebuild','castlefinish'].includes(action)) playGameSound('purchase');
+      else if (response.result?.gain) playGameSound('reward');
       else if (response.result?.loot) playGameSound('loot',location);
       if (action === 'create') { setCreationOpen(false);setEnteredUser(user.id); setLocation('The Inn'); }
-    } catch (e) { setError(e instanceof Error ? e.message : 'The night is restless. Please try again.'); playGameSound('error',location); }
+      return response;
+    } catch (e) { setError(e instanceof Error ? e.message : 'The night is restless. Please try again.'); playGameSound('error',location); return undefined; }
     finally { setBusy(false); }
   }
+  async function act(action: Action, payload: Record<string,string|number|boolean> = {}) { await run(action, payload); }
   function go(name: string) {
     playGameSound(name==='Inventory'?'inventory':'navigate');setLocation(name); setMenu(false); setError('');
   }
@@ -129,8 +137,8 @@ export function DawnGame() {
   if(state.isError&&!character)return <div className="dawn-app login-screen"><img className="login-world" src={referenceArt.hub} alt="Moonlit cathedral"/><div className="login-vignette"/><div className="login-content"><h1>DAWN PATH</h1><h2>The realm did not answer</h2><p role="alert">Your character could not be loaded. The night may be restless.</p><Button className="gothic-button" disabled={state.isFetching} onClick={()=>void state.refetch()}>{state.isFetching?<LoaderCircle className="animate-spin"/>:<ChevronRight/>}Try again</Button><Button variant="ghost" onClick={()=>void supabase.auth.signOut()}><LogOut/>Sign out</Button></div></div>;
   if(character&&enteredUser!==user.id)return <div className="dawn-app login-screen character-selection"><img className="login-world" src={referenceArt.hub} alt="Moonlit cathedral"/><div className="login-vignette"/><div className="selection-content"><img className="selection-logo" src={art.logo} alt="DAWN PATH"/><h1>Choose your character</h1><div className="selection-portrait"><img src={characterArt} alt={`${character.gender} ${character.class}`}/><div className="portrait-ornament"/></div><h2>{character.name}</h2><p>Level {character.level} · {character.race} · {character.class}</p><Button className="gothic-button" onClick={()=>{setEnteredUser(user.id);setLocation('The Inn');startAmbientMusic();}}>Enter the realm<ChevronRight/></Button><Button variant="ghost" onClick={()=>supabase.auth.signOut()}><LogOut/>Switch account</Button></div></div>;
   return <div className="dawn-app">
-    <ReferenceStage location={location} character={character} characterArt={characterArt} creation={creationOpen} signedIn={!!user} onGo={name=>{if(character){setCreationOpen(false);go(name);}}} onCreation={()=>setCreationOpen(true)} onSignIn={()=>setAuthOpen(true)} onSettings={()=>setSettingsOpen(true)} onBoard={()=>{setBoard(!board);}} onCloseCreation={()=>{if(character)setCreationOpen(false);}} onRefill={()=>act('refill')} busy={busy} title={wornTitle} worldLayer={location==='The Inn'&&!creationOpen&&!board&&character&&!result?<><InnGambler character={character} busy={busy} act={act}/><ToiletGuard character={character} busy={busy} act={act}/></>:undefined} creationChildren={<CharacterCreation busy={busy} error={error} onCreate={payload=>act('create',payload)}/>}>
-    <div key={location} className={`reference-content ${creationOpen?'hidden':''} ${location==='The Inn'?'inn-live-scene':location==='Cathedral'?'scene-clear':''}`}>
+    <ReferenceStage location={location} character={character} characterArt={characterArt} creation={creationOpen} signedIn={!!user} onGo={name=>{if(character){setCreationOpen(false);go(name);}}} onCreation={()=>setCreationOpen(true)} onSignIn={()=>setAuthOpen(true)} onSettings={()=>setSettingsOpen(true)} onCloseCreation={()=>{if(character)setCreationOpen(false);}} onRefill={()=>act('refill')} busy={busy} title={wornTitle} worldLayer={creationOpen||!character||result?undefined:location==='The Inn'?<TavernScene character={character} busy={busy} act={act} run={run} spins={lands.data?.wheel?.spins} boardOpen={board} onBoard={()=>setBoard(open=>!open)} onRefill={()=>act('refill')}/>:location==='The Castle'?<CastlePanel character={character} castle={lands.data?.castle} busy={busy} now={now+offset} run={run}/>:undefined} creationChildren={<CharacterCreation busy={busy} error={error} onCreate={payload=>act('create',payload)}/>}>
+    <div key={location} className={`reference-content ${creationOpen?'hidden':''} ${['The Inn','The Castle','Cathedral'].includes(location)?'scene-clear':''}`}>
       {error && <div role="alert" className="game-error">{error}<Button variant="ghost" size="icon" aria-label="Dismiss error" onClick={() => setError('')}><X/></Button></div>}
       {state.error && <div className="game-error" role="alert">Your character could not be loaded.<Button variant="ghost" onClick={() => state.refetch()}>Try again</Button></div>}
       {character?.activity && <section className="active-mission"><div className="active-icon"><Clock/></div><div><span className="eyebrow">{remaining ? 'ACTIVITY IN PROGRESS' : 'ACTIVITY COMPLETE'}</span><h2>{character.activity.name}</h2></div><strong className="countdown">{time}</strong>{remaining ? character.activity.type==='mission' ? <Button className="gothic-button" disabled={busy} onClick={() => act('instant')}>Finish now <Currency kind="petals" amount={instantCost(remaining)}/></Button> : <Button variant="outline" disabled={busy} onClick={() => act('cancel')}>Abandon shift</Button> : missionPaused ? <div className="mission-paused" role="status"><Backpack/><span>Backpack full — the mission is paused<small>Sell or equip an item and it resumes by itself.</small></span></div> : <Button className="gothic-button" disabled={busy} onClick={() => act(character.activity?.type==='mission' ? 'battle' : 'complete')}>{character.activity.type==='mission' ? 'Enter battle' : 'Collect Gold'}<Swords/></Button>}</section>}
@@ -141,7 +149,7 @@ export function DawnGame() {
       <WorldPanel location={location} character={character} busy={busy} act={act} userId={user?.id??null} onSignIn={()=>setAuthOpen(true)} now={now+offset} onGo={go} title={wornTitle} onTitle={wearTitle}/>
       {location==='Cathedral'&&character&&<DailyReward character={character} busy={busy} claimable={!dailyClaimed} onClaim={()=>act('daily')}/>}
     </div>
-    {!creationOpen&&!['The Coven','Mail','Hall of Fame'].includes(location)&&<WorldChat userId={user?.id??null} onSignIn={()=>setAuthOpen(true)}/>}
+    {!creationOpen&&!['The Coven','Mail','Hall of Fame','The Castle'].includes(location)&&<WorldChat userId={user?.id??null} onSignIn={()=>setAuthOpen(true)}/>}
     {result&&character&&(result.log?.length?<BattlePanel key={result.title+String(result.maxHp)} result={result} character={character} onClose={()=>setResult(undefined)} onRepeat={location==='Abyssal Catacombs'&&catacombRest===0&&result.monster!==undefined?()=>{const slot=result.monster??0;setResult(undefined);void act('hunt',{slot});}:undefined}/>:<div className="in-frame-result" role="dialog" aria-label={result.title??'Reward'}><h2>{result.title}</h2><div className="result-rewards"><Currency amount={result.gold??0}/><span><Sparkles/>{result.xp??0} XP</span></div><Button className="gothic-button" onClick={()=>setResult(undefined)}>Continue<ChevronRight/></Button></div>)}
     {authOpen&&<div className="in-frame-result auth-modal" role="dialog" aria-label="Sign in"><Button variant="ghost" size="icon" className="result-close" aria-label="Close sign in" onClick={()=>setAuthOpen(false)}><X/></Button><h2>Answer the night’s call</h2><p>Your bloodline. Your character. Your destiny.</p><img src={art.logo} alt="DAWN PATH"/><p className="modal-copy">The cathedral gates await. Enter the eternal night with your Google account.</p><Button className="google-button" disabled={busy} onClick={signIn}>{busy ? <LoaderCircle className="animate-spin"/> : <GoogleMark/>}Continue with Google</Button>{error && <p role="alert" className="text-destructive">{error}</p>}<span className="auth-footnote"><Shield size={13}/> One account. One character. One shared world.</span></div>}
 

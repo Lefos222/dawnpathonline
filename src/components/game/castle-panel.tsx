@@ -1,0 +1,89 @@
+import { useEffect, useRef, useState } from 'react';
+import { X, Hammer, Clock, Sparkles, Droplets, ArrowRight, LoaderCircle, Axe, Pickaxe } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Currency } from './currency';
+import { castleArt, castleBuildingArt } from '@/lib/castle-assets';
+import { currencyArt } from '@/lib/polished-assets';
+import type { Character, GameResponse } from '@/lib/game-rules';
+import { castleBuildings, castleDefinitions, castleLevel, castleCost, castleBuildSeconds, castleStorageCap, castleGatherAmount, castleGatherBlood, castleFinishPetals, castlePending, castleBlocker, castleEffect, castleMaxLevel, castleRate, isProducer, producerYield, type CastleBuilding, type CastleState, type CastleGain } from '@/lib/castle-rules';
+
+type CastleAction = 'castle' | 'castlegather' | 'castlecollect' | 'castlebuild' | 'castlefinish';
+type Run = (action: CastleAction, payload?: Record<string, string>) => Promise<GameResponse | undefined>;
+const BRICKS = 14;
+export const castleClock = (seconds: number) => { const s = Math.max(0, Math.ceil(seconds)); const h = Math.floor(s / 3600); return `${h ? `${h}:` : ''}${String(Math.floor(s / 60) % 60).padStart(h ? 2 : 1, '0')}:${String(s % 60).padStart(2, '0')}`; };
+function YieldIcon({ kind }: { kind: CastleGain['kind'] }) {
+  if (kind === 'xp') return <Sparkles aria-label="Experience" />;
+  return <img src={kind === 'gold' ? currencyArt.gold : kind === 'wood' ? castleArt.wood : castleArt.stone} alt={kind === 'gold' ? 'Gold' : kind === 'wood' ? 'Wood' : 'Stone'} />;
+}
+
+/** The Castle: buildings stand on the painted grounds; the game decides every cost, timer and yield. */
+export function CastlePanel({ character, castle, busy, now, run }: { character: Character; castle: CastleState | undefined; busy: boolean; now: number; run: Run }) {
+  const [selected, setSelected] = useState<CastleBuilding | null>(null);
+  const [float, setFloat] = useState<{ id: number; at: string; gain: CastleGain } | null>(null);
+  const settled = useRef('');
+  const construction = castle?.construction ?? null;
+  const buildLeft = construction ? (Date.parse(construction.ends) - now) / 1000 : 0;
+  useEffect(() => {
+    // A finished construction is settled by the game the moment its timer runs out.
+    if (construction && now > 0 && buildLeft <= 0 && settled.current !== construction.ends) { settled.current = construction.ends; void run('castle'); }
+  }, [construction, buildLeft, now, run]);
+  useEffect(() => { if (!float) return; const clear = setTimeout(() => setFloat(null), 1700); return () => clearTimeout(clear); }, [float]);
+  if (!castle) return <div className="castle-loading" role="status"><LoaderCircle className="animate-spin" />Surveying your lands…</div>;
+
+  const cap = castleStorageCap(castleLevel(castle, 'store'));
+  const gained = async (at: string, job: Promise<GameResponse | undefined>) => { const gain = (await job)?.result?.gain; if (gain) setFloat({ id: Date.now(), at, gain }); };
+  const pick = castle && selected;
+  const level = pick ? castleLevel(castle, pick) : 0;
+  const building = pick && construction?.building === pick;
+  const cost = pick ? castleCost(pick, level + 1) : null;
+  const blocker = pick ? castleBlocker(castle, pick, character.gold) : null;
+  const progress = construction ? Math.max(0, Math.min(1, (now - Date.parse(construction.started)) / Math.max(1, Date.parse(construction.ends) - Date.parse(construction.started)))) : 0;
+
+  return <>
+    <div className="castle-sky" aria-hidden="true"><i className="castle-moon" /><i className="castle-fog f1" /><i className="castle-fog f2" /></div>
+    <div className="castle-stock" aria-label="Castle stock">
+      {(['wood', 'stone'] as const).map(kind => <div className="castle-resource" key={kind}>
+        <img src={castleArt[kind]} alt="" />
+        <span className="castle-amount"><strong>{castle[kind].toLocaleString()}</strong><small>/ {cap.toLocaleString()} {kind === 'wood' ? 'Wood' : 'Stone'}</small></span>
+        <Button variant="ghost" className="castle-gather" aria-label={`Gather ${kind === 'wood' ? 'Wood' : 'Stone'}`} title={`Spend ${castleGatherBlood} Blood to gather by hand`} disabled={busy || character.blood_energy < castleGatherBlood || castle[kind] >= cap} onClick={() => void gained(kind, run('castlegather', { resource: kind }))}>
+          {kind === 'wood' ? <Axe /> : <Pickaxe />}+{Math.min(castleGatherAmount(castleLevel(castle, kind === 'wood' ? 'lumber' : 'quarry')), Math.max(0, cap - castle[kind]))}<span><Droplets />{castleGatherBlood}</span>
+        </Button>
+        {float?.at === kind && <b className="castle-float" key={float.id}>+{float.gain.amount}</b>}
+      </div>)}
+    </div>
+    <div className="castle-grounds">
+      {castleBuildings.map(name => {
+        const built = castleLevel(castle, name);
+        const rising = construction?.building === name;
+        const pending = isProducer(name) ? castlePending(castle, name, character.level, now) : 0;
+        return <div className={`castle-plot castle-${name} ${built ? '' : 'is-ruin'} ${rising ? 'is-rising' : ''} ${selected === name ? 'is-selected' : ''}`} key={name}>
+          <Button variant="ghost" data-game-object className="castle-building" aria-label={`${castleDefinitions[name].name}, level ${built}`} aria-pressed={selected === name} onClick={() => setSelected(name)}>
+            <img src={castleBuildingArt[name]} alt="" draggable={false} />
+            {rising && <img className="castle-scaffold" src={castleArt.scaffold} alt="" draggable={false} />}
+            <span className="castle-tag">{rising ? <><Hammer />{castleClock(buildLeft)}</> : built ? <>Lv {built}</> : <><Hammer />Build</>}</span>
+          </Button>
+          {isProducer(name) && pending >= Math.max(1, Math.floor(castleRate(name, built, character.level) / 6)) && <Button variant="ghost" className="castle-bubble" aria-label={`Collect from ${castleDefinitions[name].name}`} disabled={busy} onClick={() => void gained(name, run('castlecollect', { building: name }))}><YieldIcon kind={producerYield[name]} />{pending.toLocaleString()}</Button>}
+          {float?.at === name && <b className="castle-float" key={float.id}>+{float.gain.amount}</b>}
+        </div>;
+      })}
+    </div>
+    {pick && cost && <section className="castle-inspector" role="dialog" aria-label={castleDefinitions[pick].name}>
+      <header><img src={castleBuildingArt[pick]} alt="" /><div><h2>{castleDefinitions[pick].name}</h2><span>{level ? `Level ${level}` : 'Unbuilt ruin'}</span></div><Button variant="ghost" size="icon" aria-label="Close building" onClick={() => setSelected(null)}><X /></Button></header>
+      <p>{castleDefinitions[pick].blurb}</p>
+      <div className="castle-effect"><span>{castleEffect(pick, level, character.level)}</span>{level < castleMaxLevel && <><ArrowRight /><strong>{castleEffect(pick, level + 1, character.level)}</strong></>}</div>
+      {building && construction ? <>
+        <div className="castle-bricks" role="progressbar" aria-label="Construction progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>{Array.from({ length: BRICKS }, (_, i) => <i key={i} className={i < Math.floor(progress * BRICKS) ? 'laid' : i === Math.floor(progress * BRICKS) ? 'laying' : ''} />)}</div>
+        <div className="castle-timer"><Clock />Level {construction.level} rises in <strong>{castleClock(buildLeft)}</strong></div>
+        <Button className="gothic-button" disabled={busy || buildLeft <= 0 || character.bloodstones < castleFinishPetals(buildLeft)} onClick={() => void run('castlefinish')}>Finish now <Currency kind="petals" amount={castleFinishPetals(buildLeft)} /></Button>
+      </> : level >= castleMaxLevel ? <div className="castle-timer">This building stands complete.</div> : <>
+        <div className="castle-cost">
+          <span className={castle.wood < cost.wood ? 'lacking' : ''}><img src={castleArt.wood} alt="Wood" />{cost.wood.toLocaleString()}</span>
+          <span className={castle.stone < cost.stone ? 'lacking' : ''}><img src={castleArt.stone} alt="Stone" />{cost.stone.toLocaleString()}</span>
+          {cost.gold > 0 && <span className={character.gold < cost.gold ? 'lacking' : ''}><img src={currencyArt.gold} alt="Gold" />{cost.gold.toLocaleString()}</span>}
+          <span><Clock />{castleClock(castleBuildSeconds(level + 1, castleLevel(castle, 'quarters')))}</span>
+        </div>
+        <Button className="gothic-button" disabled={busy || !!blocker} onClick={() => void run('castlebuild', { building: pick })}><Hammer />{blocker ?? (level ? `Raise to level ${level + 1}` : 'Lay the first bricks')}</Button>
+      </>}
+    </section>}
+  </>;
+}

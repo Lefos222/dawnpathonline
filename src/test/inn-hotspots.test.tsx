@@ -1,8 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { InnGambler } from '@/components/game/inn-gambler';
-import { ToiletGuard } from '@/components/game/toilet-guard';
-import { NpcDialogue } from '@/components/game/npc-dialogue';
+import { TavernScene } from '@/components/game/tavern-scene';
 import type { Character } from '@/lib/game-rules';
 
 function character(): Character {
@@ -13,35 +11,32 @@ function character(): Character {
     arena_ready_at: null, potion_inventory: {}, potion_buffs: {},
   };
 }
+function scene(onBoard = vi.fn()) {
+  render(<TavernScene character={character()} busy={false} act={vi.fn().mockResolvedValue(undefined)} run={vi.fn().mockResolvedValue(undefined)} spins={0} boardOpen={false} onBoard={onBoard} onRefill={() => {}} />);
+  return onBoard;
+}
 
-describe('Inn hotpots hide their names', () => {
-  it('keeps the Coinkeeper nameless until pressed, then lights him with a red aura', () => {
-    const act = vi.fn().mockResolvedValue(undefined);
-    render(<InnGambler character={character()} busy={false} act={act} />);
-    const figure = screen.getByLabelText('Speak to the Coinkeeper');
-    expect(figure.className).not.toContain('inn-lit');
-    expect(screen.queryByText('The Coinkeeper')).not.toBeInTheDocument();
-    fireEvent.click(figure);
-    expect(screen.getByLabelText('Speak to the Coinkeeper').className).toContain('inn-lit');
-    expect(screen.getByRole('dialog', { name: 'The Coinkeeper' })).toBeInTheDocument();
+describe('the rebuilt Inn', () => {
+  it('opens the cup game from the Bone Dealer', () => {
+    scene();
+    fireEvent.click(screen.getByLabelText('Play cups with the Bone Dealer'));
+    expect(screen.getByRole('dialog', { name: 'The Bone Dealer' })).toBeInTheDocument();
+    expect(screen.getByText('30% win chance')).toBeInTheDocument();
   });
-
-  it('keeps the toilet nameless until pressed, then lights it with a red aura', () => {
-    const act = vi.fn().mockResolvedValue(undefined);
-    render(<ToiletGuard character={character()} busy={false} act={act} />);
-    const door = screen.getByLabelText('Guard the toilet');
-    expect(screen.queryByText('The toilet')).not.toBeInTheDocument();
-    fireEvent.click(door);
-    expect(screen.getByLabelText('Guard the toilet').className).toContain('inn-lit');
+  it('opens toilet guarding from the far door', () => {
+    scene();
+    fireEvent.click(screen.getByLabelText('Guard the toilet'));
     expect(screen.getByRole('dialog', { name: 'Toilet guarding' })).toBeInTheDocument();
   });
-
-  it('hides the keeper name on the Inn but still shows it elsewhere', () => {
-    const { rerender } = render(<NpcDialogue location="The Inn" />);
-    expect(screen.queryByText('The Innkeeper')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByLabelText('Speak to The Innkeeper'));
-    expect(screen.getByLabelText('Speak to The Innkeeper').className).toContain('inn-lit');
-    rerender(<NpcDialogue location="The Armory" />);
-    expect(screen.getByText('Graveforger')).toBeInTheDocument();
+  it('opens the Wheel of Fate with a free first spin', () => {
+    scene();
+    fireEvent.click(screen.getByLabelText('Speak to Doctor Mortifex'));
+    expect(screen.getByRole('dialog', { name: 'Wheel of Fate' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Free spin' })).toBeEnabled();
+  });
+  it('asks the Innkeeper for the contract board', () => {
+    const onBoard = scene();
+    fireEvent.click(screen.getByLabelText('Ask the Innkeeper for missions'));
+    expect(onBoard).toHaveBeenCalledTimes(1);
   });
 });

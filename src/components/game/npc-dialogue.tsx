@@ -2,27 +2,24 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { MessageCircle } from 'lucide-react';
 import { npcVoiceFor } from '@/lib/npc-lines';
-import { npcRecordings } from '@/lib/npc-recordings';
+import { npcRecording } from '@/lib/npc-recordings';
 import { scheduleNpcVoices } from '@/lib/npc-voice-schedule';
 import { playNpcVoice, stopNpcVoice } from '@/lib/game-audio';
 
-export function NpcDialogue({ location, onSpeak }: { location: string; onSpeak?: () => void }) {
+/** The keeper of a room: a written quote that opens the room, and a spoken one when pressed. */
+export function NpcDialogue({ location }: { location: string }) {
   const [line, setLine] = useState(0);
   const [visible, setVisible] = useState(true);
   const [spoken, setSpoken] = useState<string | null>(null);
-  // The Inn keeps its names hidden; a press wakes the keeper with a red aura.
-  const [lit, setLit] = useState(false);
-  const isInn = location === 'The Inn';
   const voice = npcVoiceFor(location);
   useEffect(() => {
     setLine(0);
     setVisible(true);
-    setLit(false);
     setSpoken(null);
     let hide = setTimeout(() => setVisible(false), 8500);
     const cancelVoices = scheduleNpcVoices(location, (npc) => {
       if (document.visibilityState !== 'visible') return;
-      const recording = npcRecordings[npc];
+      const recording = npcRecording(npc);
       if (!recording) return;
       playNpcVoice(npc);
       setSpoken(recording.line);
@@ -39,24 +36,15 @@ export function NpcDialogue({ location, onSpeak }: { location: string; onSpeak?:
   const speak = () => {
     const next = line + 1;
     setLine(next);
-    setSpoken(npcRecordings[location]?.line ?? null);
-    playNpcVoice(location);
+    setSpoken(npcRecording(location, next)?.line ?? null);
+    playNpcVoice(location, next);
     setVisible(true);
   };
   return (
     <div className="npc-dialogue">
-      <Button
-        variant="ghost"
-        className={`npc-speak ${lit ? 'inn-lit' : ''}`}
-        aria-label={`Speak to ${voice.name}`}
-        onClick={() => {
-          setLit(true);
-          speak();
-          onSpeak?.();
-        }}
-      >
+      <Button variant="ghost" className="npc-speak" aria-label={`Speak to ${voice.name}`} onClick={speak}>
         <MessageCircle />
-        {isInn ? null : voice.name}
+        {voice.name}
       </Button>
       {visible && (
         <p key={`${location}-${line}`} role="status">

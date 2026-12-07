@@ -1,4 +1,4 @@
-import { npcRecordings } from './npc-recordings';
+import { npcRecording } from './npc-recordings';
 import sfxClick from '@/assets/sfx/click.mp3.asset.json';
 import sfxHover from '@/assets/sfx/hover.mp3.asset.json';
 import sfxDrag from '@/assets/sfx/drag.mp3.asset.json';
@@ -112,8 +112,8 @@ export function playGameSound(kind: GameSound, _location?: string) {
 
 /** One recorded NPC voice at a time, using the existing sound preferences. */
 export function stopNpcVoice() { npcAudio?.pause(); npcAudio = undefined; }
-export function playNpcVoice(npc: string) {
-  const recording = npcRecordings[npc];
+export function playNpcVoice(npc: string, turn = 0) {
+  const recording = npcRecording(npc, turn);
   if (!recording || !unlocked || !levels.audio || levels.effects <= 0 || levels.master <= 0) return;
   stopNpcVoice();
   const audio = new Audio(recording.url);

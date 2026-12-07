@@ -63,6 +63,54 @@ export type Database = {
           },
         ]
       }
+      castles: {
+        Row: {
+          buildings: NonNullable<Json>
+          character_id: string
+          construction: Json | null
+          created_at: string
+          gold_at: string
+          stone: number
+          stone_at: string
+          wood: number
+          wood_at: string
+          xp_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          buildings?: NonNullable<Json>
+          character_id: string
+          construction?: Json | null
+          created_at?: string
+          gold_at?: string
+          stone?: number
+          stone_at?: string
+          wood?: number
+          wood_at?: string
+          xp_at?: string
+        }
+        Update: {
+          buildings?: NonNullable<Json>
+          character_id?: string
+          construction?: Json | null
+          created_at?: string
+          gold_at?: string
+          stone?: number
+          stone_at?: string
+          wood?: number
+          wood_at?: string
+          xp_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "castles_character_id_fkey"
+            columns: ["character_id"]
+            isOneToOne: true
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       characters: {
         Row: {
           activity: Json | null
@@ -397,6 +445,48 @@ export type Database = {
           },
         ]
       }
+      wheel_spins: {
+        Row: {
+          amount: number
+          character_id: string
+          cost: number
+          created_at: string
+          prize: string
+          request_id: string
+          segment: number
+          spin_date: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          character_id: string
+          cost: number
+          created_at?: string
+          prize: string
+          request_id: string
+          segment: number
+          spin_date: string
+        }
+        Update: {
+          amount?: number
+          character_id?: string
+          cost?: number
+          created_at?: string
+          prize?: string
+          request_id?: string
+          segment?: number
+          spin_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wheel_spins_character_id_fkey"
+            columns: ["character_id"]
+            isOneToOne: false
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       world_messages: {
         Row: {
           body: string
@@ -441,6 +531,10 @@ export type Database = {
       }
       dawn_arena_opponents: { Args: { p_search?: string }; Returns: Json }
       dawn_battle: { Args: Record<PropertyKey, never>; Returns: Json }
+      dawn_castle: {
+        Args: { p_action: string; p_payload: Json }
+        Returns: Json
+      }
       dawn_chat: { Args: { p_body: string }; Returns: Json }
       dawn_combat: { Args: Record<PropertyKey, never>; Returns: Json }
       dawn_core: { Args: { p_action: string; p_payload?: Json }; Returns: Json }
@@ -470,6 +564,7 @@ export type Database = {
         Args: { p_action: string; p_payload?: Json }
         Returns: Json
       }
+      dawn_wheel: { Args: { p_action: string; p_payload: Json }; Returns: Json }
     }
     Enums: {
       [_ in never]: never

@@ -1,5 +1,10 @@
 # DAWN PATH
 
+- [x] Rebuild the Inn as a painted hall with living figures (Innkeeper, Bone Dealer, Doctor Mortifex, toilet door), animated and voiced.
+- [x] Add the Wheel of Fate (one free spin a day, then 10 Petals, ten a day) with saved, retry-safe prizes.
+- [x] Add Castle mode: seven buildings, Wood and Stone gathering and production, timed construction; verified building, gathering and finishing with a temporary test player on desktop, narrow and phone frames.
+- [ ] Castle next steps (not started): attacking other players' castles, more buildings.
+
 - [x] Correct the supplied Inn, both icons and all four voices to use their owning media host rather than the game-relative missing paths.
 
 - [x] Replace the Inn with the supplied seated-werewolf scene on desktop and phone, keeping the vampire Innkeeper.

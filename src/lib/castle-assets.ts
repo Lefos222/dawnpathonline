@@ -1,0 +1,14 @@
+import grounds from '@/assets/castle/grounds.webp.asset.json';
+import wood from '@/assets/castle/wood.webp.asset.json';
+import stone from '@/assets/castle/stone.webp.asset.json';
+import keep from '@/assets/castle/keep.webp.asset.json';
+import lumber from '@/assets/castle/lumber.webp.asset.json';
+import quarry from '@/assets/castle/quarry.webp.asset.json';
+import store from '@/assets/castle/store.webp.asset.json';
+import vault from '@/assets/castle/vault.webp.asset.json';
+import academy from '@/assets/castle/academy.webp.asset.json';
+import quarters from '@/assets/castle/quarters.webp.asset.json';
+import scaffold from '@/assets/castle/scaffold.webp.asset.json';
+import type { CastleBuilding } from './castle-rules';
+export const castleArt = { grounds: grounds.url, wood: wood.url, stone: stone.url, scaffold: scaffold.url };
+export const castleBuildingArt: Record<CastleBuilding, string> = { keep: keep.url, lumber: lumber.url, quarry: quarry.url, store: store.url, vault: vault.url, academy: academy.url, quarters: quarters.url };
