@@ -1,5 +1,5 @@
-import hallWide from '@/assets/rooms-v3/hall-wide.webp.asset.json';
-import hallTall from '@/assets/rooms-v3/hall-tall.webp.asset.json';
+import hallWide from '@/assets/rooms-v3/hall-wide-dealer.webp.asset.json';
+import hallTall from '@/assets/rooms-v3/hall-tall-dealer.webp.asset.json';
 import wheel from '@/assets/rooms-v3/wheel.webp.asset.json';
 import armory from '@/assets/rooms-v3/armory.webp.asset.json';
 import magic from '@/assets/rooms-v3/magic.webp.asset.json';
@@ -9,7 +9,7 @@ import stable from '@/assets/rooms-v3/stable.webp.asset.json';
 import coven from '@/assets/rooms-v3/coven.webp.asset.json';
 import mail from '@/assets/rooms-v3/mail.webp.asset.json';
 import fame from '@/assets/rooms-v3/fame.webp.asset.json';
-/** The Inn is painted twice: a wide hall for desktop and an upright one for phones. */
+/** The Inn is painted twice: a wide hall for desktop and an upright one for phones. The Bone Dealer sits at a far table in both. */
 export const innHall = { wide: hallWide.url, tall: hallTall.url };
 export const wheelRoom = wheel.url;
 /** Repainted rooms; these replace the older scenery wherever a room is listed. */

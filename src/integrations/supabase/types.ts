@@ -123,6 +123,7 @@ export type Database = {
           board_date: string | null
           board_month: string | null
           bought: NonNullable<Json>
+          catacomb_stage: number
           class: string
           completed_missions: number
           created_at: string
@@ -162,6 +163,7 @@ export type Database = {
           board_date?: string | null
           board_month?: string | null
           bought?: NonNullable<Json>
+          catacomb_stage?: number
           class: string
           completed_missions?: number
           created_at?: string
@@ -200,6 +202,7 @@ export type Database = {
           board_date?: string | null
           board_month?: string | null
           bought?: NonNullable<Json>
+          catacomb_stage?: number
           class?: string
           completed_missions?: number
           created_at?: string
@@ -551,6 +554,7 @@ export type Database = {
         Args: { p_action: string; p_payload: Json }
         Returns: Json
       }
+      dawn_catacomb: { Args: { p_payload: Json }; Returns: Json }
       dawn_chat: { Args: { p_body: string }; Returns: Json }
       dawn_combat: { Args: Record<PropertyKey, never>; Returns: Json }
       dawn_core: { Args: { p_action: string; p_payload?: Json }; Returns: Json }

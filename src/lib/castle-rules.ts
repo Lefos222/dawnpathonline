@@ -63,3 +63,9 @@ export const castleEffect = (building: CastleBuilding, level: number, heroLevel:
   const unit = { wood: 'Wood', stone: 'Stone', gold: 'Gold', xp: 'XP' }[producerYield[building]];
   return `${castleRate(building, level, heroLevel).toLocaleString()} ${unit} / hour`;
 };
+/** The caravan: surplus Wood and Stone leave the castle in loads and come back as Gold and Experience. */
+export const caravanLoad = 100;
+export const caravanMaxLoads = 50;
+export const caravanGold = (heroLevel: number, loads: number) => 40 * heroLevel * loads;
+export const caravanXp = (heroLevel: number, loads: number) => 8 * heroLevel * loads;
+export const caravanLoadsReady = (castle: Pick<CastleState, 'wood' | 'stone'>) => Math.min(caravanMaxLoads, Math.floor(Math.min(castle.wood, castle.stone) / caravanLoad));

@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { X, Hammer, Clock, Sparkles, Droplets, ArrowRight, LoaderCircle, Axe, Pickaxe } from 'lucide-react';
+import { X, Hammer, Minus, Plus, Clock, Sparkles, Droplets, ArrowRight, LoaderCircle, Axe, Pickaxe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Currency } from './currency';
 import { castleArt, castleBuildingArt } from '@/lib/castle-assets';
 import { currencyArt } from '@/lib/polished-assets';
 import type { Character, GameResponse } from '@/lib/game-rules';
-import { castleBuildings, castleDefinitions, castleLevel, castleCost, castleBuildSeconds, castleStorageCap, castleGatherAmount, castleGatherBlood, castleFinishPetals, castlePending, castleBlocker, castleEffect, castleMaxLevel, castleRate, isProducer, producerYield, type CastleBuilding, type CastleState, type CastleGain } from '@/lib/castle-rules';
+import { castleBuildings, castleDefinitions, castleLevel, castleCost, castleBuildSeconds, castleStorageCap, castleGatherAmount, castleGatherBlood, castleFinishPetals, castlePending, castleBlocker, castleEffect, castleMaxLevel, castleRate, caravanGold, caravanLoad, caravanLoadsReady, caravanXp, isProducer, producerYield, type CastleBuilding, type CastleState, type CastleGain } from '@/lib/castle-rules';
 
-type CastleAction = 'castle' | 'castlegather' | 'castlecollect' | 'castlebuild' | 'castlefinish';
-type Run = (action: CastleAction, payload?: Record<string, string>) => Promise<GameResponse | undefined>;
+type CastleAction = 'castle' | 'castlegather' | 'castlecollect' | 'castlebuild' | 'castlefinish' | 'castletribute';
+type Run = (action: CastleAction, payload?: Record<string, string | number>) => Promise<GameResponse | undefined>;
 const BRICKS = 14;
 export const castleClock = (seconds: number) => { const s = Math.max(0, Math.ceil(seconds)); const h = Math.floor(s / 3600); return `${h ? `${h}:` : ''}${String(Math.floor(s / 60) % 60).padStart(h ? 2 : 1, '0')}:${String(s % 60).padStart(2, '0')}`; };
 function YieldIcon({ kind }: { kind: CastleGain['kind'] }) {
@@ -20,6 +20,8 @@ function YieldIcon({ kind }: { kind: CastleGain['kind'] }) {
 export function CastlePanel({ character, castle, busy, now, run }: { character: Character; castle: CastleState | undefined; busy: boolean; now: number; run: Run }) {
   const [selected, setSelected] = useState<CastleBuilding | null>(null);
   const [float, setFloat] = useState<{ id: number; at: string; gain: CastleGain } | null>(null);
+  const [caravan, setCaravan] = useState(false);
+  const [loads, setLoads] = useState(1);
   const settled = useRef('');
   const construction = castle?.construction ?? null;
   const buildLeft = construction ? (Date.parse(construction.ends) - now) / 1000 : 0;
@@ -32,6 +34,8 @@ export function CastlePanel({ character, castle, busy, now, run }: { character: 
 
   const cap = castleStorageCap(castleLevel(castle, 'store'));
   const gained = async (at: string, job: Promise<GameResponse | undefined>) => { const gain = (await job)?.result?.gain; if (gain) setFloat({ id: Date.now(), at, gain }); };
+  const ready = caravanLoadsReady(castle);
+  const sending = Math.max(1, Math.min(loads, ready));
   const pick = castle && selected;
   const level = pick ? castleLevel(castle, pick) : 0;
   const building = pick && construction?.building === pick;
@@ -51,13 +55,18 @@ export function CastlePanel({ character, castle, busy, now, run }: { character: 
         {float?.at === kind && <b className="castle-float" key={float.id}>+{float.gain.amount}</b>}
       </div>)}
     </div>
+    <Button variant="ghost" data-game-object className={`castle-caravan ${ready ? 'is-ready' : ''}`} aria-label="Open the caravan" aria-pressed={caravan} onClick={() => { setSelected(null); setCaravan(!caravan); }}>
+      <img src={castleArt.caravan} alt="" draggable={false} />
+      <span className="castle-tag">Caravan{ready ? ` · ${ready}` : ''}</span>
+      {float?.at === 'caravan' && <b className="castle-float" key={float.id}>+{float.gain.amount}</b>}
+    </Button>
     <div className="castle-grounds">
       {castleBuildings.map(name => {
         const built = castleLevel(castle, name);
         const rising = construction?.building === name;
         const pending = isProducer(name) ? castlePending(castle, name, character.level, now) : 0;
         return <div className={`castle-plot castle-${name} ${built ? '' : 'is-ruin'} ${rising ? 'is-rising' : ''} ${selected === name ? 'is-selected' : ''}`} key={name}>
-          <Button variant="ghost" data-game-object className="castle-building" aria-label={`${castleDefinitions[name].name}, level ${built}`} aria-pressed={selected === name} onClick={() => setSelected(name)}>
+          <Button variant="ghost" data-game-object className="castle-building" aria-label={`${castleDefinitions[name].name}, level ${built}`} aria-pressed={selected === name} onClick={() => { setCaravan(false); setSelected(name); }}>
             <img src={castleBuildingArt[name]} alt="" draggable={false} />
             {rising && <img className="castle-scaffold" src={castleArt.scaffold} alt="" draggable={false} />}
             <span className="castle-tag">{rising ? <><Hammer />{castleClock(buildLeft)}</> : built ? <>Lv {built}</> : <><Hammer />Build</>}</span>
@@ -67,6 +76,22 @@ export function CastlePanel({ character, castle, busy, now, run }: { character: 
         </div>;
       })}
     </div>
+    {caravan && !pick && <section className="castle-inspector" role="dialog" aria-label="The Caravan">
+      <header><img src={castleArt.caravan} alt="" /><div><h2>The Caravan</h2><span>Trade away your surplus</span></div><Button variant="ghost" size="icon" aria-label="Close caravan" onClick={() => setCaravan(false)}><X /></Button></header>
+      <p>When your walls need no more timber, the skeletal caravan hauls it to the valley markets. Each load is {caravanLoad} Wood and {caravanLoad} Stone, and pays more as you grow.</p>
+      <div className="castle-loads">
+        <Button variant="outline" size="icon" aria-label="Fewer loads" disabled={sending <= 1} onClick={() => setLoads(sending - 1)}><Minus /></Button>
+        <strong>{ready ? sending : 0}<small>{ready ? `of ${ready} loads ready` : 'no full load yet'}</small></strong>
+        <Button variant="outline" size="icon" aria-label="More loads" disabled={sending >= ready} onClick={() => setLoads(sending + 1)}><Plus /></Button>
+        <Button variant="outline" disabled={sending >= ready} onClick={() => setLoads(ready)}>All</Button>
+      </div>
+      <div className="castle-cost">
+        <span className={ready ? '' : 'lacking'}><img src={castleArt.wood} alt="Wood" />{(sending * caravanLoad).toLocaleString()}</span>
+        <span className={ready ? '' : 'lacking'}><img src={castleArt.stone} alt="Stone" />{(sending * caravanLoad).toLocaleString()}</span>
+      </div>
+      <div className="castle-effect"><span>Returns</span><ArrowRight /><strong><Currency amount={caravanGold(character.level, sending)} /> · {caravanXp(character.level, sending).toLocaleString()} XP</strong></div>
+      <Button className="gothic-button" disabled={busy || !ready} onClick={() => void gained('caravan', run('castletribute', { loads: sending }))}>{ready ? `Send ${sending} ${sending === 1 ? 'load' : 'loads'}` : `Needs ${caravanLoad} Wood and ${caravanLoad} Stone`}</Button>
+    </section>}
     {pick && cost && <section className="castle-inspector" role="dialog" aria-label={castleDefinitions[pick].name}>
       <header><img src={castleBuildingArt[pick]} alt="" /><div><h2>{castleDefinitions[pick].name}</h2><span>{level ? `Level ${level}` : 'Unbuilt ruin'}</span></div><Button variant="ghost" size="icon" aria-label="Close building" onClick={() => setSelected(null)}><X /></Button></header>
       <p>{castleDefinitions[pick].blurb}</p>

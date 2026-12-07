@@ -3028,18 +3028,16 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
 .tavern-spot { position: absolute; padding: 0 !important; height: auto; min-width: 44px; min-height: 44px; background: none !important; border: 0 !important; border-radius: 12px; overflow: visible; pointer-events: auto; white-space: normal; transition: box-shadow .25s ease, background .25s ease; }
 .tavern-spot:hover, .tavern-spot:focus-visible { background: radial-gradient(closest-side, color-mix(in oklab, var(--blood-bright) 30%, transparent), transparent) !important; box-shadow: 0 0 26px color-mix(in oklab, var(--blood-bright) 55%, transparent); }
 .tavern-spot.tavern-keeper { left: 82%; top: 25%; width: 15%; height: 30%; right: auto; bottom: auto; aspect-ratio: auto; }
-.tavern-spot.tavern-door { left: 29.5%; top: 34%; width: 7%; height: 20%; bottom: auto; aspect-ratio: auto; filter: none; }
+.tavern-spot.tavern-door { left: 29.5%; top: 36%; width: 7%; height: 9.5%; bottom: auto; aspect-ratio: auto; filter: none; }
 .tavern-sign { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); padding: 2px 8px; border: 1px solid var(--gold-muted); border-radius: 3px; background: color-mix(in oklab, var(--background) 82%, transparent); color: var(--gold); font-family: var(--font-heading); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; pointer-events: none; }
 .tavern-spot.tavern-keeper .tavern-bubble { left: auto; right: 10%; transform: none; }
 .tavern-figure, .tavern-figure > img, .tavern-spot { animation: none !important; }
-.tavern-dealer { left: 5%; bottom: 9%; }
 @container stage (max-aspect-ratio: 4/3) {
   .staged-tavern .reference-world-art:not(.tavern-tall-art) { display: none; }
   .staged-tavern .tavern-tall-art { display: block; object-position: 85% center !important; }
   .tavern-plane { left: 85%; width: max(100cqw, 66.667cqh); height: max(100cqh, 150cqw); transform: translate(-85%, -50%); }
   .tavern-spot.tavern-keeper { left: 77%; top: 33%; width: 22%; height: 19%; }
   .tavern-spot.tavern-door { left: 32%; top: 32%; width: 11%; height: 10%; }
-  .tavern-dealer { left: -2%; bottom: 8%; height: min(36cqh, 46cqw); }
 }
 /* Painted keepers answer when pressed. */
 .keeper-hit { position: absolute; z-index: 2; right: 1%; top: 12%; width: 26%; height: 72%; padding: 0; border: 0; border-radius: 40% 40% 8px 8px; background: none; transition: background .25s ease; }
@@ -3182,3 +3180,177 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
   .board-cell strong { font-size: 10px; }
   .dawn-app .tavern-gifts { right: 8px; top: 100px; min-height: 44px; }
 }
+
+/* ── Bone Dealer at his far table (painted into the hall) ── */
+.tavern-spot.tavern-dealer { left: 31%; top: 45.5%; width: 9.5%; height: 21%; right: auto; bottom: auto; aspect-ratio: auto; }
+.tavern-spot.tavern-dealer .tavern-sign { bottom: auto; top: 100%; }
+.tavern-spot.tavern-dealer .tavern-bubble { left: 50%; }
+@container stage (max-aspect-ratio: 4/3) {
+  .tavern-spot.tavern-dealer { left: 31.5%; top: 45.5%; width: 19%; height: 14.5%; }
+}
+
+/* ── Castle caravan ── */
+.castle-caravan { position: absolute; z-index: 6; left: 3%; top: 36%; width: min(150px, 17cqw); height: auto; padding: 0 !important; background: none !important; border: 0 !important; overflow: visible; }
+.castle-caravan > img { width: 100%; height: auto; pointer-events: none; filter: drop-shadow(0 8px 10px color-mix(in oklab, var(--background) 85%, transparent)) grayscale(.5) brightness(.8); }
+.castle-caravan.is-ready > img { filter: drop-shadow(0 0 14px color-mix(in oklab, var(--gold) 55%, transparent)); }
+.castle-caravan:hover > img, .castle-caravan:focus-visible > img { filter: brightness(1.2) drop-shadow(0 0 16px color-mix(in oklab, var(--blood-bright) 70%, transparent)); }
+.castle-loads { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px auto; gap: 8px; align-items: center; }
+.castle-loads button { min-height: 44px; }
+.castle-loads strong { display: grid; text-align: center; color: var(--gold); font-family: var(--font-heading); font-size: 22px; line-height: 1.1; }
+.castle-loads small { color: var(--muted-foreground); font-family: var(--font-sans, inherit); font-size: 11px; font-weight: 400; }
+@media (max-width: 600px) { .castle-caravan { left: 8px; top: 200px; width: 96px; } }
+
+/* ── Catacombs map ── */
+.catacomb-map { position: absolute; inset: 0; z-index: 15; container: catacomb / size; display: grid; grid-template-columns: minmax(0, 1fr) min(320px, 32cqw); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "head head" "road brief" "pages brief"; gap: 8px 14px; padding: 12px 16px 14px; overflow: hidden; background: var(--background); }
+.catacomb-map-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .85; pointer-events: none; }
+.catacomb-map::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 40% 50%, transparent 30%, color-mix(in oklab, var(--background) 82%, transparent) 100%); }
+.catacomb-map > :not(.catacomb-map-art) { position: relative; z-index: 1; }
+.catacomb-head { grid-area: head; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-right: 48px; }
+.catacomb-head h2 { margin: 0; color: var(--gold); font-size: clamp(16px, 2.4cqw, 24px); letter-spacing: .08em; text-shadow: 0 2px 8px var(--background); }
+.catacomb-tabs { display: flex; gap: 6px; }
+.catacomb-tabs button { min-height: 40px; padding: 0 12px; gap: 6px; font-family: var(--font-heading); font-size: 12px; color: var(--muted-foreground); border: 1px solid color-mix(in oklab, var(--gold) 24%, transparent); background: color-mix(in oklab, var(--background) 78%, transparent); }
+.catacomb-tabs button[aria-selected="true"] { color: var(--gold); border-color: var(--gold-muted); background: color-mix(in oklab, var(--primary) 34%, var(--background)); }
+.catacomb-road { grid-area: road; position: relative; min-height: 0; }
+.catacomb-trail { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.catacomb-trail polyline { fill: none; stroke: var(--blood-bright); stroke-width: 3; stroke-dasharray: 2 9; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: .85; filter: drop-shadow(0 0 4px var(--background)); }
+.trail-tall { display: none; }
+.catacomb-node { position: absolute; width: clamp(64px, 13cqw, 132px); height: auto; padding: 0 !important; display: grid; grid-template-columns: 100%; justify-items: center; gap: 2px; transform: translate(-50%, -50%); background: none !important; border: 0 !important; overflow: visible; white-space: normal; }
+.node-0 { left: 9%; top: 70%; } .node-1 { left: 25%; top: 34%; } .node-2 { left: 41%; top: 68%; } .node-3 { left: 58%; top: 32%; } .node-4 { left: 74%; top: 66%; } .node-5 { left: 90%; top: 34%; }
+.catacomb-medal { position: relative; display: block; width: 100%; aspect-ratio: 300/353; }
+.catacomb-face { position: absolute; left: 21%; top: 24%; width: 58%; height: 50%; border-radius: 50%; object-fit: cover; object-position: top; }
+.catacomb-ring { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 6px 8px color-mix(in oklab, var(--background) 85%, transparent)); }
+.catacomb-lock { position: absolute; left: 30%; top: 26%; width: 40%; pointer-events: none; }
+.catacomb-seal { position: absolute; right: -4%; bottom: 2%; width: 44%; pointer-events: none; filter: drop-shadow(0 3px 5px var(--background)); }
+.is-locked .catacomb-face { filter: brightness(0) ; opacity: .85; }
+.is-beaten .catacomb-face { filter: grayscale(.9) brightness(.6); }
+.catacomb-node.is-next .catacomb-ring { filter: drop-shadow(0 0 12px var(--blood-bright)) drop-shadow(0 0 4px var(--gold)); }
+.catacomb-node.is-picked .catacomb-medal { transform: scale(1.1); }
+.catacomb-node:hover .catacomb-medal, .catacomb-node:focus-visible .catacomb-medal { transform: scale(1.08); }
+.catacomb-medal { transition: transform .2s ease; }
+.catacomb-label { display: inline-flex; align-items: center; gap: 5px; max-width: 150%; padding: 2px 8px; font-family: var(--font-heading); font-size: clamp(9px, 1.3cqw, 12px); line-height: 1.2; color: var(--foreground); text-align: center; background: color-mix(in oklab, var(--background) 86%, transparent); border: 1px solid color-mix(in oklab, var(--gold) 26%, transparent); border-radius: 3px; }
+.catacomb-label b { color: var(--gold); }
+.is-next .catacomb-label { border-color: var(--blood-bright); color: var(--gold); }
+.catacomb-pages { grid-area: pages; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; text-align: center; }
+.catacomb-pages button { width: 44px; height: 44px; color: var(--gold); border: 1px solid var(--gold-muted); background: color-mix(in oklab, var(--background) 80%, transparent); }
+.catacomb-pages span { display: grid; font-family: var(--font-heading); font-size: 13px; color: var(--gold); text-shadow: 0 1px 4px var(--background); }
+.catacomb-pages small { color: var(--muted-foreground); font-size: 11px; }
+.catacomb-brief { grid-area: brief; align-self: center; display: flex; flex-direction: column; gap: 9px; min-height: 0; max-height: 100%; padding: 14px; border: 1px solid var(--gold-muted); border-radius: 6px; background: linear-gradient(180deg, color-mix(in oklab, var(--primary) 18%, var(--background)), color-mix(in oklab, var(--background) 94%, transparent)); box-shadow: 0 18px 40px color-mix(in oklab, var(--background) 80%, transparent); }
+.catacomb-brief-head { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: center; }
+.catacomb-brief h3 { margin: 0; color: var(--gold); font-size: 18px; }
+.catacomb-brief.is-locked .catacomb-face { filter: brightness(0); }
+.catacomb-lore { margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted-foreground); font-style: italic; }
+.catacomb-stats { display: grid; gap: 4px; margin: 0; }
+.catacomb-stats div { display: flex; justify-content: space-between; gap: 8px; padding: 5px 8px; font-size: 12px; background: color-mix(in oklab, var(--background) 62%, transparent); border: 1px solid color-mix(in oklab, var(--gold) 16%, transparent); }
+.catacomb-stats dt { display: inline-flex; align-items: center; gap: 6px; color: var(--muted-foreground); }
+.catacomb-stats dt svg { width: 14px; height: 14px; color: var(--blood-bright); }
+.catacomb-stats dd { margin: 0; color: var(--foreground); font-family: var(--font-heading); }
+.catacomb-spoils { display: flex; flex-wrap: wrap; gap: 5px 12px; font-size: 12px; }
+.catacomb-spoils > span { display: inline-flex; align-items: center; gap: 4px; }
+.catacomb-spoils svg { width: 14px; height: 14px; color: var(--gold-muted); }
+.catacomb-note { margin: 0; font-size: 12px; color: var(--blood-bright); }
+.catacomb-note.is-done { color: var(--gold); }
+.catacomb-brief .gothic-button { min-height: 44px; }
+.catacomb-book { grid-column: 1 / -1; grid-row: 2 / 4; min-height: 0; overflow: hidden; }
+.catacomb-book .bestiary-panel { height: 100%; }
+.catacomb-book .bestiary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; flex: 1; min-height: 0; }
+.catacomb-book .bestiary-card { min-height: 0; overflow: hidden; background: color-mix(in oklab, var(--background) 84%, transparent); }
+.bestiary-card.is-unknown > img { filter: brightness(0); opacity: .8; }
+@container catacomb (max-aspect-ratio: 1/1) {
+  .catacomb-map { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; grid-template-areas: "head" "road" "pages" "brief"; padding: 8px 10px 10px; gap: 6px; }
+  .catacomb-head { flex-wrap: wrap; }
+  .trail-wide { display: none; } .trail-tall { display: block; }
+  .node-0 { left: 27%; top: 12%; } .node-1 { left: 73%; top: 26%; } .node-2 { left: 27%; top: 42%; } .node-3 { left: 73%; top: 56%; } .node-4 { left: 27%; top: 72%; } .node-5 { left: 73%; top: 86%; }
+  .catacomb-node { width: clamp(52px, 11cqh, 96px); }
+  .catacomb-label { font-size: 10px; }
+  .catacomb-brief { padding: 10px; gap: 6px; }
+  .catacomb-brief-head { grid-template-columns: 44px minmax(0, 1fr); }
+  .catacomb-brief h3 { font-size: 15px; }
+  .catacomb-lore { display: none; }
+  .catacomb-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .catacomb-stats div { flex-direction: column; align-items: flex-start; gap: 0; padding: 4px 6px; font-size: 10px; }
+  .catacomb-book .bestiary-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ── Quest travel screen ── */
+.quest-journey { position: absolute; inset: 0; z-index: 16; container: journey / size; display: grid; align-items: end; justify-items: center; overflow: hidden; background: var(--background); }
+.journey-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: journey-drift 40s ease-in-out infinite alternate; }
+@keyframes journey-drift { from { transform: scale(1.02) translateX(-1%); } to { transform: scale(1.1) translateX(1.5%); } }
+.quest-journey::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 35%, color-mix(in oklab, var(--background) 92%, transparent) 88%); }
+.journey-card { position: relative; z-index: 1; display: grid; justify-items: center; gap: 6px; width: min(560px, 92cqw); margin-bottom: clamp(14px, 6cqh, 48px); padding: 0 12px; text-align: center; }
+.journey-card h2 { margin: 0; color: var(--gold); font-size: clamp(18px, 3.4cqw, 30px); text-shadow: 0 2px 10px var(--background); }
+.journey-clock { font-family: var(--font-heading); font-size: clamp(40px, 9cqw, 76px); line-height: 1; color: var(--foreground); font-variant-numeric: tabular-nums; text-shadow: 0 0 22px color-mix(in oklab, var(--blood-bright) 75%, transparent), 0 3px 8px var(--background); }
+.journey-sub { font-size: 13px; color: var(--muted-foreground); }
+.journey-bar { position: relative; width: 100%; aspect-ratio: 860/219; max-width: 460px; margin: -6px 0 -10px; }
+.journey-bar > img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.journey-bar > i { position: absolute; left: 14%; top: 39%; height: 22%; max-width: 72%; background: linear-gradient(90deg, var(--primary), var(--blood-bright)); box-shadow: 0 0 10px var(--blood-bright); transition: width 1s linear; }
+.journey-card .gothic-button { min-height: 46px; padding-inline: 22px; }
+.journey-paused { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 12px; font-size: 13px; color: var(--gold); border: 1px solid var(--gold-muted); background: color-mix(in oklab, var(--background) 80%, transparent); }
+@media (prefers-reduced-motion: reduce) { .journey-art { animation: none; } }
+
+/* ── The duel, repainted ── */
+.duel4 { position: absolute; inset: 0; z-index: 30; container: duel / size; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 6px; padding: 10px 16px 12px; overflow: hidden; background: var(--background); }
+.duel4-ground { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.duel4-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, color-mix(in oklab, var(--background) 70%, transparent), transparent 22%, transparent 55%, color-mix(in oklab, var(--background) 94%, transparent)); }
+.duel4 > :not(.duel4-ground):not(.duel4-shade) { position: relative; z-index: 1; }
+.duel4-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.duel4-head > div { display: grid; margin-inline: auto; text-align: center; }
+.duel4-head h2 { margin: 0; color: var(--gold); font-size: clamp(17px, 3cqw, 28px); letter-spacing: .1em; text-shadow: 0 2px 10px var(--background); }
+.duel4-head span { font-size: 12px; color: var(--muted-foreground); letter-spacing: .2em; text-transform: uppercase; }
+.duel4-head button { width: 44px; height: 44px; color: var(--gold); border: 1px solid var(--gold-muted); background: color-mix(in oklab, var(--background) 76%, transparent); }
+.duel4-field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(70px, .6fr) minmax(0, 1fr); align-items: center; gap: 8px; min-height: 0; }
+.duel4-fighter { display: grid; justify-items: center; gap: 4px; min-height: 0; height: 100%; grid-template-rows: minmax(0, 1fr) auto auto; }
+.duel4-arch { position: relative; height: 100%; max-height: 100%; aspect-ratio: 520/847; max-width: 100%; min-height: 0; }
+.duel4-face { position: absolute; left: 13%; top: 17%; width: 74%; height: 71%; object-fit: cover; object-position: top; border-radius: 46% 46% 4% 4% / 22% 22% 2% 2%; background: var(--background); }
+.duel4-enemy .duel4-face { transform: scaleX(-1); }
+.duel4-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 10px 16px color-mix(in oklab, var(--background) 85%, transparent)); }
+.duel4-fighter.is-struck .duel4-arch { animation: duel4-hit .45s ease; }
+.duel4-fighter.is-struck .duel4-face { filter: brightness(1.25) saturate(1.4) sepia(.4) hue-rotate(-35deg); }
+.duel4-fighter.is-fallen .duel4-face { filter: grayscale(1) brightness(.45); }
+@keyframes duel4-hit { 20% { transform: translateX(-2.5%) rotate(-1.2deg); } 55% { transform: translateX(2%) rotate(.8deg); } }
+.duel4-damage { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); font-family: var(--font-heading); font-size: clamp(22px, 5cqw, 46px); color: var(--foreground); text-shadow: 0 0 14px var(--blood-bright), 0 3px 4px var(--background); white-space: nowrap; animation: duel4-number .9s ease-out forwards; pointer-events: none; }
+@keyframes duel4-number { from { opacity: 0; transform: translate(-50%, 20%) scale(.6); } 25% { opacity: 1; transform: translate(-50%, -10%) scale(1.15); } to { opacity: 0; transform: translate(-50%, -120%) scale(1); } }
+.duel4-plate { display: grid; text-align: center; line-height: 1.2; }
+.duel4-plate h3 { margin: 0; color: var(--gold); font-size: clamp(13px, 2cqw, 19px); text-shadow: 0 2px 6px var(--background); }
+.duel4-plate span { font-size: 11px; color: var(--muted-foreground); text-shadow: 0 1px 4px var(--background); }
+.duel4-bar { position: relative; width: min(100%, 340px); aspect-ratio: 860/219; margin: -8px 0 -10px; }
+.duel4-bar > img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.duel4-bar > i { position: absolute; left: 14%; top: 39%; height: 22%; max-width: 72%; background: linear-gradient(90deg, var(--primary), var(--blood-bright)); box-shadow: 0 0 8px var(--blood-bright); transition: width .5s ease; }
+.duel4-bar > span { position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(9px, 1.3cqw, 12px); font-family: var(--font-heading); color: var(--foreground); text-shadow: 0 1px 3px var(--background), 0 0 6px var(--background); font-variant-numeric: tabular-nums; }
+.duel4-lane { position: relative; display: grid; justify-items: center; align-content: center; gap: 8px; height: 100%; }
+.duel4-emblem { width: min(100%, 150px); height: auto; filter: drop-shadow(0 8px 14px var(--background)); }
+.duel4-ability { padding: 3px 12px; font-family: var(--font-heading); font-size: clamp(11px, 1.6cqw, 15px); color: var(--gold); text-align: center; background: color-mix(in oklab, var(--background) 82%, transparent); border: 1px solid var(--gold-muted); border-radius: 3px; }
+.duel4-shot { position: absolute; top: 28%; width: clamp(40px, 9cqw, 96px); height: auto; pointer-events: none; filter: drop-shadow(0 0 12px var(--blood-bright)); }
+.duel4-shot.shot-right { animation: duel4-fly-right .7s ease-in forwards; }
+.duel4-shot.shot-left { animation: duel4-fly-left .7s ease-in forwards; }
+@keyframes duel4-fly-right { from { left: -60%; opacity: 0; } 15% { opacity: 1; } to { left: 130%; opacity: 0; } }
+@keyframes duel4-fly-left { from { left: 130%; opacity: 0; transform: scaleX(-1); } 15% { opacity: 1; } to { left: -60%; opacity: 0; transform: scaleX(-1); } }
+.duel4-chronicle { list-style: none; margin: 0 auto; padding: 6px 12px; width: min(100%, 640px); display: grid; gap: 2px; font-size: 12px; background: color-mix(in oklab, var(--background) 74%, transparent); border: 1px solid color-mix(in oklab, var(--gold) 24%, transparent); border-radius: 4px; }
+.duel4-chronicle li { display: flex; gap: 8px; color: var(--muted-foreground); min-width: 0; }
+.duel4-chronicle li:last-child { color: var(--foreground); }
+.duel4-chronicle b { flex: none; color: var(--gold-muted); font-family: var(--font-heading); font-weight: 400; }
+.duel4-chronicle .by-foe:last-child { color: var(--blood-bright); }
+.duel4-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; }
+.duel4-foot button { min-height: 44px; }
+.duel4-foot > span { font-size: 12px; color: var(--muted-foreground); }
+.duel4-spoils .result-rewards { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.duel4-spoils .combat-loot { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--gold); }
+.duel4-spoils .combat-loot img { width: 44px; height: 44px; object-fit: contain; }
+@container duel (max-aspect-ratio: 1/1) {
+  .duel4 { padding: 8px 8px 10px; }
+  .duel4-field { grid-template-columns: minmax(0, 1fr) 54px minmax(0, 1fr); gap: 2px; }
+  .duel4-ability { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+  .duel4-plate span { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .duel4-fighter.is-struck .duel4-arch, .duel4-shot, .duel4-damage { animation-duration: .01s; } }
+
+/* Upright screens: the overlays query the stage, since a container cannot size itself */
+@media (max-aspect-ratio: 1/1) {
+  .catacomb-map { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; grid-template-areas: "head" "road" "brief" "pages"; padding: 52px 10px 10px; gap: 6px; }
+  .catacomb-pages { padding-left: 118px; }
+  .duel4 { padding: 52px 8px 10px; }
+  .duel4-fighter { align-content: center; grid-template-rows: auto auto auto; height: auto; }
+  .duel4-arch { width: 100%; height: auto; max-height: none; }
+  .quest-journey { padding-top: 52px; }
+}
+@media (max-width: 600px) { .duel4, .quest-journey { inset: 0 0 auto 0; height: 100dvh; } .duel4 { padding-bottom: 62px; } }
+.catacomb-map, .duel4, .quest-journey { box-sizing: border-box; }

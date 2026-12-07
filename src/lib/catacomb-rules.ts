@@ -1,0 +1,27 @@
+/**
+ * The Catacombs path. The database functions `dawn_catacomb` (start) and `dawn_combat`
+ * (enemy strength) apply the same numbers; keep both in step.
+ * Only the next enemy on the path can be fought, and its strength is fixed by its place
+ * on the path — it does not follow the hero's level.
+ */
+export const catacombBlood = 10;
+export const catacombPageSize = 6;
+export const catacombMonsterCount = 36;
+export const catacombStage = (stage: number, race = '') => {
+  const enemyLevel = 1 + 2 * stage;
+  return {
+    enemyLevel,
+    monster: stage % catacombMonsterCount,
+    depth: Math.floor(stage / catacombMonsterCount) + 1,
+    health: Math.floor(8.19 * (12 + 4 * stage) * (2.6 + 0.8 * stage)),
+    attack: Math.floor(0.625 * (13 + 6 * stage) * (2 + 2 * stage)),
+    seconds: Math.min(300, 60 + stage * 10),
+    xp: Math.floor(20 * enemyLevel ** 1.4),
+    gold: Math.floor((40 + 60 * enemyLevel) * (race === 'Human' ? 1.03 : 1)),
+  };
+};
+export type CatacombNodeState = 'beaten' | 'next' | 'locked';
+export const catacombNodeState = (stage: number, progress: number): CatacombNodeState => stage < progress ? 'beaten' : stage === progress ? 'next' : 'locked';
+export const catacombPageOf = (stage: number) => Math.floor(stage / catacombPageSize);
+/** The hero's health as the battle counts it, before potions. */
+export const heroHealth = (vitality: number, level: number, heroClass: string) => Math.floor(vitality * 5 * (level + 1) * (heroClass === 'Bloodwarrior' ? 1.05 : 1));

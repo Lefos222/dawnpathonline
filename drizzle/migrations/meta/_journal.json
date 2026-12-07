@@ -169,6 +169,13 @@
       "when": 1796900000000,
       "tag": "0023_hearts_skip_mission_timers",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796900000001,
+      "tag": "0024_catacomb_path_and_castle_caravan",
+      "breakpoints": true
     }
   ]
 }

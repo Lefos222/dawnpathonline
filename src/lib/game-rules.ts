@@ -100,10 +100,10 @@ export const itemPower=(item:Pick<GameItem,'stat'|'bonus'|'stats'>)=>itemStats(i
 export type Character = {
   id: string; name: string; race: string; class: string; gender: string; level: number; xp: number; gold: number; bloodstones: number; hearts?: number;
   blood_energy: number; attributes: Record<string, number>; bought: Record<string, number>; attribute_points: number;
-  activity: null | { type: string; name: string; ends: string; id?: number; monster?:number; gold: number; xp?: number };
-  completed_missions: number; inventory: GameItem[]; mount: null|{name:string;speed:number;expires:string}; daily_streak:number; daily_date:string|null; shop_sold:number[]; refill_count:number;
+  activity: null | { type: string; name: string; ends: string; id?: number; monster?:number; stage?:number; started?:string; gold: number; xp?: number };
+  completed_missions: number; inventory: GameItem[]; mount: null|{name:string;speed:number;expires:string}; daily_streak:number; daily_date:string|null; shop_sold:number[]; refill_count:number; catacomb_stage?:number;
   equipment:Record<string,GameItem>; honor:number; arena_ready_at:string|null; shop_epoch?:number; board_month?:string|null; board_claims?:number; board_date?:string|null;
   potion_inventory:Record<string,number>;potion_buffs:Record<string,{bonus:number;remaining:number}>;
 };
 export type ArenaOpponent={id:string;name:string;race:string;class:string;gender:string;level:number;honor:number;rating:number;challengeable:boolean};
-export type GameResponse = { character: Character | null; serverTime: string; castle?: CastleState; wheel?: { spins: number }; result?: { board?: BoardGift; gain?: CastleGain; spin?: WheelSpin; title?: string; victory?: boolean; fee?:number; gold?: number; xp?: number; log?: BattleTurn[]; maxHp?: number; enemyMaxHp?: number; loot?:GameItem; monster?:number;honor?:number;opponent?:{name:string;class:string;gender:string;race:string} } };
+export type GameResponse = { character: Character | null; serverTime: string; castle?: CastleState; wheel?: { spins: number }; result?: { board?: BoardGift; gain?: CastleGain; spin?: WheelSpin; title?: string; victory?: boolean; fee?:number; gold?: number; xp?: number; log?: BattleTurn[]; maxHp?: number; enemyMaxHp?: number; loot?:GameItem; monster?:number;stage?:number;caravanXp?:number;honor?:number;opponent?:{name:string;class:string;gender:string;race:string} } };
