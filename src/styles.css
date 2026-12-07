@@ -2786,3 +2786,9 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
   .dawn-app .reference-sidebar { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   .dawn-app .reference-nav-button.clean-nav-item { min-height: 46px; }
 }
+
+/* Phones: the Inn picture fills the whole screen. */
+@media (max-width: 600px) {
+  .reference-stage:not(.reference-creating) .reference-inn .scene-stage { height: 100svh; height: 100dvh; }
+  .reference-inn .scene-stage > .inn-scene-picture > .reference-world-art { object-fit: cover; object-position: center; }
+}
