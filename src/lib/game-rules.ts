@@ -98,7 +98,7 @@ export const itemStats=(item:Pick<GameItem,'stat'|'bonus'|'stats'>):{stat:string
 export const itemStatLabel=(item:Pick<GameItem,'stat'|'bonus'|'stats'>)=>itemStats(item).map(s=>`+${s.bonus} ${s.stat.toUpperCase()}`).join(' · ');
 export const itemPower=(item:Pick<GameItem,'stat'|'bonus'|'stats'>)=>itemStats(item).reduce((total,s)=>total+s.bonus,0);
 export type Character = {
-  id: string; name: string; race: string; class: string; gender: string; level: number; xp: number; gold: number; bloodstones: number;
+  id: string; name: string; race: string; class: string; gender: string; level: number; xp: number; gold: number; bloodstones: number; hearts?: number;
   blood_energy: number; attributes: Record<string, number>; bought: Record<string, number>; attribute_points: number;
   activity: null | { type: string; name: string; ends: string; id?: number; monster?:number; gold: number; xp?: number };
   completed_missions: number; inventory: GameItem[]; mount: null|{name:string;speed:number;expires:string}; daily_streak:number; daily_date:string|null; shop_sold:number[]; refill_count:number;
