@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Settings, Menu, X, Wine, Castle, Shield, Swords, Crosshair, FlaskConical, Rabbit, Skull, Users, Trophy, Mail, Backpack, ChevronRight, Sparkles, Moon, Dices } from 'lucide-react';
+import { Settings, Menu, X, Wine, Castle, Shield, Swords, Crosshair, FlaskConical, Rabbit, Skull, Users, Trophy, Mail, Backpack, ChevronRight, Sparkles, Moon, Dices, Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { referenceArt, referenceNavigation, art, locationArt } from '@/lib/game-assets';
 import type { Character } from '@/lib/game-rules';
@@ -23,6 +23,7 @@ const navIcons: Record<string, typeof Wine> = {
   'Abyssal Catacombs': Skull,
   'The Castle': Castle,
   'Wheel of Fate': Dices,
+  'The Hooded One': Heart,
   'The Coven': Users,
   'Hall of Fame': Trophy,
   'Mail': Mail,

@@ -3425,3 +3425,39 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
   .gate-dais header { grid-column: 1 / -1; }
   .gate-dais header span { display: none; }
 }
+
+/* The Hooded One: price list on the empty side of his stall */
+.reference-content:has(.hooded-screen) { left:37%; right:3%; top:16%; bottom:8%; overflow:hidden; container-type:size; }
+.reference-world:has(.hooded-screen) .npc-dialogue { left:3%; right:auto; bottom:6%; width:30%; }
+.hooded-screen { height:100%; display:grid; grid-template-rows:auto minmax(0,1fr) auto; gap:10px; padding:14px; }
+.hooded-screen header { display:flex; align-items:center; justify-content:space-between; gap:12px; border-bottom:1px solid var(--gold-muted); padding-bottom:8px; }
+.hooded-screen h2 { font-family:var(--font-heading); color:var(--gold); font-size:18px; margin:0; }
+.hooded-screen header p { font-family:var(--font-story); color:var(--muted-foreground); font-size:14px; margin:2px 0 0; }
+.hooded-packs { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:8px; min-height:0; }
+.hooded-packs li { position:relative; min-height:0; display:grid; grid-template-rows:minmax(0,1fr) auto auto auto; justify-items:center; align-content:center; gap:2px; padding:8px 4px; text-align:center; border:1px solid var(--gold-muted); background:linear-gradient(180deg, color-mix(in oklab, var(--blood-bright) 14%, transparent), var(--item-well)); }
+.hooded-packs li.is-hoard { border-color:var(--gold); box-shadow:inset 0 0 18px color-mix(in oklab, var(--blood-bright) 45%, transparent); }
+.hooded-packs img { min-height:0; max-height:100%; width:auto; max-width:60%; object-fit:contain; filter:drop-shadow(0 0 8px color-mix(in oklab, var(--blood-bright) 70%, transparent)); }
+.hooded-packs strong { font-family:var(--font-heading); font-size:20px; color:#ff5a6e; line-height:1; }
+.hooded-packs span { font-family:var(--font-story); font-size:12px; color:var(--muted-foreground); line-height:1.1; }
+.hooded-packs b { font-family:var(--font-heading); color:var(--gold); font-size:16px; }
+.hooded-packs em { position:absolute; top:4px; right:4px; font-style:normal; font-size:10px; padding:1px 5px; color:var(--foreground); background:var(--blood-bright); }
+.hooded-note { margin:0; font-family:var(--font-story); font-size:14px; color:var(--muted-foreground); text-align:center; }
+@container (max-width: 520px) { .hooded-packs { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(4,minmax(0,1fr)); } .hooded-packs span { display:none; } .hooded-packs strong { font-size:16px; } }
+@media (max-width:600px) { .reference-content:has(.hooded-screen) { left:3%; right:3%; top:14%; bottom:22%; } .reference-world:has(.hooded-screen) .npc-dialogue { left:3%; right:3%; width:auto; bottom:4%; } .hooded-screen header p { display:none; } }
+
+/* Coven hall, wars and friends */
+.coven-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:0 0 4px; }
+.coven-stats>div { border:1px solid var(--merchant-line); background:var(--item-well); padding:8px 10px; }
+.coven-stats dt { font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted-foreground); }
+.coven-stats dd { margin:2px 0 0; font-family:var(--font-heading); color:var(--gold); font-size:17px; }
+.coven-actions { display:flex; flex-wrap:wrap; gap:10px; }
+.coven-war-note { font-family:var(--font-story); font-size:15px; color:var(--muted-foreground); margin:0 0 6px; }
+.coven-wars { list-style:none; margin:8px 0 0; padding:0; }
+.coven-wars li { display:flex; gap:10px; align-items:baseline; padding:7px 0; border-bottom:1px solid var(--merchant-line); font-size:12px; color:var(--muted-foreground); }
+.coven-wars strong { font-family:var(--font-heading); min-width:64px; }
+.coven-wars .is-won strong { color:var(--gold); }
+.coven-wars .is-lost strong { color:var(--blood-bright); }
+.guild-members strong svg { width:14px; height:14px; margin-left:6px; color:var(--gold); vertical-align:-2px; }
+.guild-members>div>button { margin-left:8px; flex-shrink:0; }
+.friends-list>div { flex-wrap:wrap; }
+@media (max-width:600px) { .coven-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } .coven-stats dd { font-size:14px; } }

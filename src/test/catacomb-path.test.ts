@@ -20,8 +20,8 @@ describe('the Catacombs path', () => {
   });
   it('matches the numbers the game applies', () => {
     expect(catacombStage(0)).toEqual({ enemyLevel: 1, monster: 0, depth: 1, health: 255, attack: 16, seconds: 60, xp: 20, gold: 100 });
-    expect(catacombStage(3)).toMatchObject({ enemyLevel: 7, health: 982, attack: 155, seconds: 90, gold: 460 });
-    expect(catacombStage(3, 'Human').gold).toBe(473);
+    expect(catacombStage(3)).toMatchObject({ enemyLevel: 7, health: 982, attack: 155, seconds: 90, gold: Math.floor(40 + 60 * 7 ** 0.7) });
+    expect(catacombStage(3, 'Human').gold).toBe(Math.floor((40 + 60 * 7 ** 0.7) * 1.03));
     expect(catacombStage(40)).toMatchObject({ monster: 4, depth: 2, seconds: 300 });
   });
   it('is a real challenge for a hero of the same level', () => {
@@ -39,7 +39,7 @@ describe('the Castle caravan', () => {
     expect(caravanLoadsReady({ wood: 99999, stone: 99999 })).toBe(50);
   });
   it('pays 40 Gold and 8 Experience per load for each hero level', () => {
-    expect(caravanGold(7, 3)).toBe(840);
+    expect(caravanGold(1, 3)).toBe(120); expect(caravanGold(7, 3)).toBe(Math.floor(40 * 7 ** 0.6 * 3));
     expect(caravanXp(7, 3)).toBe(168);
   });
 });

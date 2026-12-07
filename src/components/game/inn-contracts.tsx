@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Clock, Flame, Sparkles, ScrollText, X, Gift, Dices } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Currency } from './currency';
-import { missionDefinitions, missionGoldBase, backpackCapacity, type Character } from '@/lib/game-rules';
+import { missionDefinitions, missionGold, backpackCapacity, type Character } from '@/lib/game-rules';
 import { monsters, equipmentImage } from '@/lib/game-assets';
 import { tavernGear, missionDropChance } from '@/lib/tavern-rules';
 import { missionOffers, missionEpoch, innkeeperLine } from '@/lib/mission-variants';
@@ -37,7 +37,7 @@ export function InnContracts({ character, busy, onClose, onAccept }: { character
         <p>{offer.variant.description}</p>
         <span className="contract-duration"><Clock />{mission.minutes} minutes</span>
         <div className="mission-rewards">
-          <Currency amount={missionGoldBase + Math.floor(mission.gold * character.level * (character.race === 'Human' ? 1.03 : 1))} />
+          <Currency amount={missionGold(mission.gold, character.level, character.race)} />
           <span><Sparkles />{mission.xp * character.level} XP</span>
           <span><Flame />{mission.energy} Blood</span>
         </div>

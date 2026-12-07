@@ -48,7 +48,7 @@ export function TavernScene({ character, busy, act, boardOpen, onBoard, onRefill
       <Button variant="ghost" data-game-object className="tavern-spot tavern-dealer" aria-label="Play cups with the Bone Dealer" onClick={() => { greet('dealer'); setOpen('cups'); }}><span className="tavern-sign" aria-hidden="true">Cups</span>{bubbleFor('dealer')}</Button>
     </div>
     {onGifts && <Button variant="outline" className={`tavern-gifts ${giftReady ? 'is-ready' : ''}`} aria-label="Open the daily board" onClick={onGifts}><CalendarDays />Daily board{giftReady && <i aria-hidden="true" />}</Button>}
-    <Button variant="outline" className="blood-refill tavern-refill" aria-label="Refill 50 Blood" title="Two free refills reset daily at midnight UTC" disabled={busy || character.blood_energy > 50 || character.refill_count >= 2} onClick={onRefill}><Plus /><Droplets />50 Blood <span>{Math.max(0, 2 - character.refill_count)}/2</span></Button>
+    <Button variant="outline" className="blood-refill tavern-refill" aria-label="Refill 50 Blood" title="Two free refills and your Blood reset daily at midnight, Greek time" disabled={busy || character.blood_energy > 50 || character.refill_count >= 2} onClick={onRefill}><Plus /><Droplets />50 Blood <span>{Math.max(0, 2 - character.refill_count)}/2</span></Button>
     {open === 'cups' && <CupGame character={character} busy={busy} act={act} onClose={() => setOpen(null)} />}
     {open === 'toilet' && <ToiletShift character={character} busy={busy} act={act} onClose={() => setOpen(null)} />}
   </>;

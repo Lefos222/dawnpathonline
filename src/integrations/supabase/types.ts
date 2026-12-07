@@ -129,6 +129,7 @@ export type Database = {
           created_at: string
           daily_date: string | null
           daily_streak: number
+          energy_date: string | null
           energy_updated_at: string
           equipment: NonNullable<Json>
           gender: string
@@ -169,6 +170,7 @@ export type Database = {
           created_at?: string
           daily_date?: string | null
           daily_streak?: number
+          energy_date?: string | null
           energy_updated_at?: string
           equipment?: NonNullable<Json>
           gender: string
@@ -208,6 +210,7 @@ export type Database = {
           created_at?: string
           daily_date?: string | null
           daily_streak?: number
+          energy_date?: string | null
           energy_updated_at?: string
           equipment?: NonNullable<Json>
           gender?: string
@@ -244,17 +247,20 @@ export type Database = {
         Row: {
           character_id: string
           coven_id: string
+          donated: number
           joined_at: string
         }
         ComputedFields: never
         Insert: {
           character_id: string
           coven_id: string
+          donated?: number
           joined_at?: string
         }
         Update: {
           character_id?: string
           coven_id?: string
+          donated?: number
           joined_at?: string
         }
         Relationships: [
@@ -274,33 +280,143 @@ export type Database = {
           },
         ]
       }
+      coven_wars: {
+        Row: {
+          attacker_id: string
+          attacker_name: string
+          attacker_power: number
+          attacker_won: boolean
+          created_at: string
+          defender_id: string
+          defender_name: string
+          defender_power: number
+          id: string
+          plunder: number
+        }
+        ComputedFields: never
+        Insert: {
+          attacker_id: string
+          attacker_name: string
+          attacker_power: number
+          attacker_won: boolean
+          created_at?: string
+          defender_id: string
+          defender_name: string
+          defender_power: number
+          id?: string
+          plunder?: number
+        }
+        Update: {
+          attacker_id?: string
+          attacker_name?: string
+          attacker_power?: number
+          attacker_won?: boolean
+          created_at?: string
+          defender_id?: string
+          defender_name?: string
+          defender_power?: number
+          id?: string
+          plunder?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coven_wars_attacker_id_fkey"
+            columns: ["attacker_id"]
+            isOneToOne: false
+            referencedRelation: "covens"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coven_wars_defender_id_fkey"
+            columns: ["defender_id"]
+            isOneToOne: false
+            referencedRelation: "covens"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       covens: {
         Row: {
           created_at: string
+          glory: number
           id: string
           leader_id: string
           level: number
+          losses: number
           name: string
+          treasury: number
+          war_ready_at: string | null
+          wins: number
         }
         ComputedFields: never
         Insert: {
           created_at?: string
+          glory?: number
           id?: string
           leader_id: string
           level?: number
+          losses?: number
           name: string
+          treasury?: number
+          war_ready_at?: string | null
+          wins?: number
         }
         Update: {
           created_at?: string
+          glory?: number
           id?: string
           leader_id?: string
           level?: number
+          losses?: number
           name?: string
+          treasury?: number
+          war_ready_at?: string | null
+          wins?: number
         }
         Relationships: [
           {
             foreignKeyName: "covens_leader_id_fkey"
             columns: ["leader_id"]
+            isOneToOne: false
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      friendships: {
+        Row: {
+          created_at: string
+          id: string
+          recipient_id: string
+          requester_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          recipient_id: string
+          requester_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          recipient_id?: string
+          requester_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friendships_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friendships_requester_id_fkey"
+            columns: ["requester_id"]
             isOneToOne: false
             referencedRelation: "characters"
             referencedColumns: ["id"]
@@ -567,6 +683,7 @@ export type Database = {
         Returns: Json
       }
       dawn_game: { Args: { p_action: string; p_payload?: Json }; Returns: Json }
+      dawn_gold_scale: { Args: { p_level: number }; Returns: number }
       dawn_guess: { Args: { p_payload: Json }; Returns: Json }
       dawn_loadout: {
         Args: { p_action: string; p_payload: Json }

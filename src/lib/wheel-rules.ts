@@ -5,13 +5,13 @@ export const wheelDailySpins = 10;
 export const wheelSpinPetals = 10;
 /** Clockwise from the top spoke. Chances are percentages and add up to 100. */
 export const wheelSegments: { prize: WheelPrize; chance: number; amount: (level: number) => number }[] = [
-  { prize: 'gold', chance: 24, amount: level => 40 * level },
+  { prize: 'gold', chance: 24, amount: level => Math.floor(40 * Math.max(1, level) ** 0.6) },
   { prize: 'wood', chance: 16, amount: level => 40 + 10 * level },
   { prize: 'xp', chance: 18, amount: level => 15 * level },
   { prize: 'petals', chance: 6, amount: () => 5 },
   { prize: 'stone', chance: 16, amount: level => 40 + 10 * level },
   { prize: 'blood', chance: 10, amount: () => 25 },
-  { prize: 'gold', chance: 8, amount: level => 150 * level },
+  { prize: 'gold', chance: 8, amount: level => Math.floor(150 * Math.max(1, level) ** 0.6) },
   { prize: 'petals', chance: 2, amount: () => 25 },
 ];
 export const wheelCost = (spinsToday: number) => (spinsToday === 0 ? 0 : wheelSpinPetals);

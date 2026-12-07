@@ -39,7 +39,7 @@ describe('castle rules', () => {
     expect(castleRate('lumber', 2, 7)).toBe(60);
     expect(castlePending(lands, 'lumber', 7, start + 3600000)).toBe(60);
     expect(castlePending(lands, 'lumber', 7, start + 30 * 3600000)).toBe(480);
-    expect(castlePending(lands, 'vault', 7, start + 3600000)).toBe(70);
+    expect(castlePending(lands, 'vault', 7, start + 3600000)).toBe(Math.floor(10 * 7 ** 0.6));
     expect(castlePending(lands, 'quarry', 7, start + 3600000)).toBe(0);
   });
   it('charges one Petal per five minutes left to finish now', () => {

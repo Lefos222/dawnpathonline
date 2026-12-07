@@ -1,0 +1,4 @@
+- Level-scaled Gold (missions, guarding, shop prices, board, wheel, arena, Tithe Vault, Caravan) goes through `goldScale` in `game-rules.ts` / `dawn_gold_scale` in the database, never `level *`; linear Gold inflates endlessly with infinite levels.
+- Social actions (`guild*`, `mail*`, `friend*`) all run in `dawn_social` under the character lock; Coven wars lock both Covens in id order and rest eight hours, so a retry cannot fight twice.
+- Daily Blood and refill resets use the `Europe/Athens` date in `dawn_core`/`dawn_game`; the daily board and wheel stay on UTC.
+- `hooded-rules.ts` is a display-only price list; add no purchase action for Hearts until payment verification exists.

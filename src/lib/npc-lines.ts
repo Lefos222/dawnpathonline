@@ -18,6 +18,14 @@ export const npcVoices: Record<string, NpcVoice> = {
       'Keep your blood close, and your bargains closer.',
     ],
   },
+  'The Hooded One': {
+    name: 'The Hooded One',
+    lines: [
+      'Every heart has a price. Look as long as you like.',
+      'Fresh hearts… still warm. Soon, traveller. Soon.',
+      'I do not sell tonight. I only let you dream.',
+    ],
+  },
   'The Castle': {
     name: 'Steward Mordecai',
     lines: [

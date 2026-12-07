@@ -43,6 +43,7 @@ const locations = [
   { name: 'Abyssal Catacombs', subtitle: 'What lies below should stay below', icon: Skull },
   { name: 'The Castle', subtitle: 'Raised brick by brick', icon: Castle },
   { name: 'Wheel of Fate', subtitle: 'Eight fates. One is yours.', icon: Castle },
+  { name: 'The Hooded One', subtitle: 'Every heart has a price', icon: Castle },
   { name: 'The Coven', subtitle: 'Bound by blood, stronger together', icon: Users },
   { name: 'Hall of Fame', subtitle: 'Legends of the eternal night', icon: Trophy },
 ] as const;

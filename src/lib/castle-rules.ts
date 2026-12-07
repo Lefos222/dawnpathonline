@@ -34,7 +34,7 @@ export const isProducer = (building: CastleBuilding): building is CastleProducer
 export const producerYield: Record<CastleProducer, CastleGain['kind']> = { lumber: 'wood', quarry: 'stone', vault: 'gold', academy: 'xp' };
 /** Hourly output of a producing building. Gold and Experience also scale with the hero's level. */
 export const castleRate = (building: CastleProducer, level: number, heroLevel: number) =>
-  building === 'lumber' || building === 'quarry' ? 30 * level : building === 'vault' ? 10 * level * heroLevel : 2 * level * heroLevel;
+  building === 'lumber' || building === 'quarry' ? 30 * level : building === 'vault' ? 10 * level * Math.max(1, heroLevel) ** 0.6 : 2 * level * heroLevel;
 const clockOf: Record<CastleProducer, 'wood_at' | 'stone_at' | 'gold_at' | 'xp_at'> = { lumber: 'wood_at', quarry: 'stone_at', vault: 'gold_at', academy: 'xp_at' };
 /** What is waiting at a building right now; it stops growing after eight hours uncollected. */
 export const castlePending = (castle: CastleState, building: CastleProducer, heroLevel: number, nowMs: number) => {
@@ -66,6 +66,6 @@ export const castleEffect = (building: CastleBuilding, level: number, heroLevel:
 /** The caravan: surplus Wood and Stone leave the castle in loads and come back as Gold and Experience. */
 export const caravanLoad = 100;
 export const caravanMaxLoads = 50;
-export const caravanGold = (heroLevel: number, loads: number) => 40 * heroLevel * loads;
+export const caravanGold = (heroLevel: number, loads: number) => Math.floor(40 * Math.max(1, heroLevel) ** 0.6 * loads);
 export const caravanXp = (heroLevel: number, loads: number) => 8 * heroLevel * loads;
 export const caravanLoadsReady = (castle: Pick<CastleState, 'wood' | 'stone'>) => Math.min(caravanMaxLoads, Math.floor(Math.min(castle.wood, castle.stone) / caravanLoad));

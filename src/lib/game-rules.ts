@@ -1,9 +1,14 @@
 import type { BoardGift } from './board-rules';
 import { additionalGear } from './equipment-variety';
 import { tavernGear } from './tavern-rules';
+import { forgeGear } from './equipment-forge';
 import type { CastleState, CastleGain } from './castle-rules';
 import type { WheelSpin } from './wheel-rules';
 export const validName = (name: string) => /^[A-Za-z0-9]{3,16}$/.test(name);
+/** How Gold amounts grow with level: gently, so purses stay in the hundreds and low thousands. Mirrors `dawn_gold_scale` in the database. */
+export const goldScale = (level: number) => Math.max(1, level) ** 0.6;
+/** Gold a contract pays: its base plus a tier amount (30, 55 or 85) grown by `goldScale`. Mirrors `dawn_core`. */
+export const missionGold = (tierGold: number, level: number, race: string) => 20 + Math.floor(goldScale(level) * tierGold * (race === 'Human' ? 1.03 : 1));
 export const xpRequired = (level: number) => Math.floor(40 * level ** 1.4);
 export const attributeCost = (purchased: number) => Math.min(100000000, Math.floor(5 * 1.12 ** Math.min(purchased,130)) + purchased * 2);
 export const statDefinitions = [
@@ -74,9 +79,9 @@ export const gearCatalog:CatalogItem[]=Array.from({length:160},(_,index)=>{
  const tier=Math.floor(index/40),classIndex=Math.floor(index%40/10),piece=index%10;
  const primary=['str','mag','wis','agi'][classIndex]??'str';
  return {name:`${['Initiate','Adept','Elder','Sovereign'][tier]} ${setNames[classIndex]} ${pieces[piece]}`,art:`class-${classIndex}-${piece}`,slot:setSlots[piece]??'Main Hand',stat:[primary,'arm','vit','pre','spd',primary,'lee','lck','res','res'][piece]??primary,class:classNames[classIndex]??'Bloodwarrior',requiredLevel:tierLevels[tier]??1,shop:piece>=5||piece===0&&(classIndex===1||classIndex===2)?'The Alchemist':'The Armory',tier};
-}).concat(additionalGear,tavernGear).map((item,index)=>{const secondary=catalogSecondary(index,item.stat,item.slot);return secondary?{...item,secondary}:item;});
+}).concat(additionalGear,tavernGear,forgeGear).map((item,index)=>{const secondary=catalogSecondary(index,item.stat,item.slot);return secondary?{...item,secondary}:item;});
 /** Shops always sell at the buyer's own level: price and power follow the level, the tier only adds rarity. */
-export const gearPrice=(level:number,index:number)=>Math.floor(Math.max(1,level)*(90+(index%10)*15)*(1+(gearCatalog[index]?.tier??0)*0.75));
+export const gearPrice=(level:number,index:number)=>Math.floor(goldScale(level)*(90+(index%10)*15)*(1+(gearCatalog[index]?.tier??0)*0.75));
 export const gearRarity=(index:number)=>['Common','Uncommon','Rare','Epic'][gearCatalog[index]?.tier??0]??'Common';
 export const gearBonus=(level:number,index:number)=>Math.max(1,level)+1+(gearCatalog[index]?.tier??0)*2;
 export const huntRules=(level:number,index:number)=>({requiredLevel:1+Math.floor(index/3)*3,seconds:300+index*45,energy:5+Math.floor(index/3),gold:Math.floor(level*(20+index*4)),xp:level*(6+Math.floor(index/2))});

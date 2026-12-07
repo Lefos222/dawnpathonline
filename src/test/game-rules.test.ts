@@ -8,9 +8,9 @@ describe('DAWN PATH rules', () => {
   it('gives every class ten equipment positions',()=>{expect(equipmentSlots).toEqual(['Head','Chest','Gloves','Boots','Main Hand','Off-Hand / Relic','Amulet','Ring','Talisman','Cloak']);expect(new Set(equipmentSlots).size).toBe(10);});
   it('limits the independent backpack to exactly ten spaces',()=>{expect(backpackCapacity).toBe(10);expect(backpackHasSpace(9)).toBe(true);expect(backpackHasSpace(10)).toBe(false);});
   it('pauses a finished mission while the backpack is full',()=>{const done={type:'mission',name:'Clear the Forgotten Crypt',ends:'2026-01-01T00:00:00Z',gold:1};expect(missionAwaitingSpace(done,0,10)).toBe(true);expect(missionAwaitingSpace(done,0,9)).toBe(false);expect(missionAwaitingSpace(done,30,10)).toBe(false);expect(missionAwaitingSpace({...done,type:'watch'},0,10)).toBe(false);expect(missionAwaitingSpace(null,0,10)).toBe(false);});
-  it('offers weapons armor rings and relics that fit loadout positions',()=>{for(const item of gearCatalog)expect(equipmentSlots.some(slot=>slot===item.slot)).toBe(true);expect(gearPrice(1,0)).toBe(90);expect(gearPrice(2,5)).toBe(330);});
+  it('offers weapons armor rings and relics that fit loadout positions',()=>{for(const item of gearCatalog)expect(equipmentSlots.some(slot=>slot===item.slot)).toBe(true);expect(gearPrice(1,0)).toBe(90);expect(gearPrice(2,5)).toBe(Math.floor(2**0.6*165));});
   it('preserves the original ten-slot collections for every class in four level-gated tiers',()=>{const original=gearCatalog.slice(0,160);expect(original).toHaveLength(160);for(const name of Object.keys(classPrimaryStats))for(const tier of [0,1,2,3]){const items=original.filter(i=>i.class===name&&i.tier===tier);expect(items).toHaveLength(10);expect(new Set(items.map(i=>i.slot)).size).toBe(10);expect(items[0]?.requiredLevel).toBe([1,5,12,25][tier]);}});
-  it('sells shop equipment at the buyer’s own level, with rarer tiers costing more',()=>{expect(gearPrice(1,40)).toBe(157);expect(gearBonus(1,40)).toBe(4);expect(gearBonus(30,0)).toBe(31);expect(gearPrice(12,80)).toBe(2700);expect(gearBonus(12,80)).toBe(17);});
+  it('sells shop equipment at the buyer’s own level, with rarer tiers costing more',()=>{expect(gearPrice(1,40)).toBe(157);expect(gearBonus(1,40)).toBe(4);expect(gearBonus(30,0)).toBe(31);expect(gearPrice(12,80)).toBe(Math.floor(12**0.6*90*2.5));expect(gearBonus(12,80)).toBe(17);});
   it('preserves dungeon Gold pacing and level gates',()=>{expect(huntRules(1,0)).toEqual({requiredLevel:1,seconds:300,energy:5,gold:20,xp:6});expect(huntRules(10,17)).toEqual({requiredLevel:16,seconds:1065,energy:10,gold:880,xp:140});});
   it('paces mission XP at twelve twenty and thirty-two per level',()=>{expect(missionDefinitions.map(m=>m.xp)).toEqual([12,20,32]);expect(missionGoldBase).toBe(20);});
   it('keeps the early levels short and stretches the later ones',()=>{for(const level of [2,3,5,9,11])expect(xpRequired(level)).toBeGreaterThan(xpRequired(level-1));expect(xpRequired(1)).toBeLessThan(64);expect(xpRequired(2)/xpRequired(1)).toBeGreaterThan(2);});
@@ -25,7 +25,7 @@ describe('DAWN PATH rules', () => {
   it('uses the prescribed mission durations and energy', () => { expect(missionDefinitions.map(m => [m.minutes,m.energy])).toEqual([[5,5],[10,10],[15,15]]); });
   it('rolls a second stat on roughly every third piece of gear',()=>{
     const doubled=gearCatalog.filter(item=>item.secondary);
-    expect(doubled.length).toBe(66);
+    expect(doubled.length).toBe(71);
     for(const [index,item] of gearCatalog.entries()){
       expect(!!item.secondary).toBe(index%3===0);
       if(item.secondary)expect(item.secondary).not.toBe(item.stat);

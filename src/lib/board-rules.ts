@@ -19,7 +19,7 @@ export function boardGift(milliseconds: number, day: number, level: number): Boa
   if (day % 7 === 0) return { day, kind: 'petals', amount: 10 };
   const kind = cycle[(day + seed) % 6]!;
   const lvl = Math.max(1, level);
-  const amount = kind === 'gold' ? lvl * (30 + 2 * day) : kind === 'xp' ? lvl * (8 + day) : kind === 'blood' ? 30 : 40 + 5 * day;
+  const amount = kind === 'gold' ? Math.floor(lvl ** 0.6 * (30 + 2 * day)) : kind === 'xp' ? lvl * (8 + day) : kind === 'blood' ? 30 : 40 + 5 * day;
   return { day, kind, amount };
 }
 type BoardOwner = { board_month?: string | null; board_claims?: number; board_date?: string | null };

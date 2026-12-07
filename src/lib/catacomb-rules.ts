@@ -17,7 +17,7 @@ export const catacombStage = (stage: number, race = '') => {
     attack: Math.floor(0.625 * (13 + 6 * stage) * (2 + 2 * stage)),
     seconds: Math.min(300, 60 + stage * 10),
     xp: Math.floor(20 * enemyLevel ** 1.4),
-    gold: Math.floor((40 + 60 * enemyLevel) * (race === 'Human' ? 1.03 : 1)),
+    gold: Math.floor((40 + 60 * enemyLevel ** 0.7) * (race === 'Human' ? 1.03 : 1)),
   };
 };
 export type CatacombNodeState = 'beaten' | 'next' | 'locked';

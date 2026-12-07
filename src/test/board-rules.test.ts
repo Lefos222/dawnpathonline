@@ -16,7 +16,7 @@ describe('the monthly daily board', () => {
   it('scales Gold and Experience with level and square', () => {
     // December 2026: seed 24324, so square 1 is 24325 % 6 = 1 -> Experience, square 6 -> Gold.
     expect(boardGift(dec, 1, 4)).toEqual({ day: 1, kind: 'xp', amount: 36 });
-    expect(boardGift(dec, 6, 4)).toEqual({ day: 6, kind: 'gold', amount: 168 });
+    expect(boardGift(dec, 6, 4)).toEqual({ day: 6, kind: 'gold', amount: Math.floor(4 ** 0.6 * 42) });
     expect(boardGift(dec, 2, 4)).toEqual({ day: 2, kind: 'wood', amount: 50 });
   });
   it('lays the board out differently when the month changes', () => {
