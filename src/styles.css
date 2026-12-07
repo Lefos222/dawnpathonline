@@ -3420,3 +3420,8 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
 }
 @media (max-height: 620px) { .gate-lures { display: none; } .gate-logo { max-height: 84px; } .gate-oath { padding-block: 12px; gap: 6px; } .gate-plate p, .gate-plate em { display: none; } }
 @media (prefers-reduced-motion: reduce) { .gate-art, .gate-embers i, .gate-oath, .gate-hero { animation: none; } }
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .gate-dais { grid-template-columns: auto auto; grid-template-rows: auto minmax(0, 1fr); justify-content: center; align-items: center; column-gap: 24px; }
+  .gate-dais header { grid-column: 1 / -1; }
+  .gate-dais header span { display: none; }
+}

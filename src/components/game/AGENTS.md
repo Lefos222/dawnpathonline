@@ -3,3 +3,4 @@
 - Show the Blood bar only in the Inn, and keep the Wheel of Fate as its own menu room (`WheelRoom`), not an Inn figure; figures and keepers never get idle breathing or swaying animations.
 - The inventory is `EquipmentInventory` with `hero-vault` classes and `inventory-v3-assets.ts`; it keeps `inventory-vault` only for the shared compact `AttributePanel` styling.
 - `CatacombMap`, `QuestJourney` and `BattlePanel` are overlays inside `.reference-world` with no `stage` container around them: lay out their own root with viewport media queries, their children with their own container queries; on phones the world is taller than the screen, so full-screen overlays use `100dvh`.
+- Pre-game screens (`LoginGate`, `GateNotice`, `CharacterGate` in `gate-screens.tsx`, art in `gate-art.ts`) render before the game shell and hold no game state; `dawn-game.tsx` only decides which one shows.
