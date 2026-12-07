@@ -2799,9 +2799,9 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
 .tavern-figure > img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: bottom; pointer-events: none; filter: drop-shadow(0 14px 14px color-mix(in oklab, var(--background) 85%, transparent)); }
 .tavern-figure:hover, .tavern-figure:focus-visible { filter: brightness(1.18) drop-shadow(0 0 16px color-mix(in oklab, var(--blood-bright) 75%, transparent)); transform: scale(1.03); }
 .tavern-figure:active { transform: scale(.98); }
-.tavern-keeper { left: 66%; bottom: 13%; height: 63%; aspect-ratio: 474/1024; animation: tavern-breathe 5.2s ease-in-out infinite; }
-.tavern-doctor { left: 37%; bottom: 17%; height: 55%; aspect-ratio: 484/1024; animation: tavern-sway 6.4s ease-in-out infinite; }
-.tavern-dealer { left: 6%; bottom: 12%; height: 47%; aspect-ratio: 592/831; animation: tavern-breathe 4.4s ease-in-out infinite .8s; }
+.tavern-keeper { left: 66%; bottom: 13%; height: 63%; aspect-ratio: 474/1024; }
+.tavern-doctor { left: 37%; bottom: 17%; height: 55%; aspect-ratio: 484/1024; }
+.tavern-dealer { left: 6%; bottom: 12%; height: 47%; aspect-ratio: 592/831; }
 .tavern-wheel { left: 49%; bottom: 28%; height: 24%; aspect-ratio: 1; z-index: 2; }
 .tavern-wheel > img { animation: tavern-wheel-idle 26s linear infinite; }
 .tavern-door { left: 27.6%; bottom: 43%; height: 19%; aspect-ratio: 369/523; z-index: 2; filter: brightness(.82); }
@@ -2984,3 +2984,80 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
   .castle-amount small { font-size: 8px; }
   .castle-gather { height: 44px; padding: 0 5px; font-size: 11px; flex-direction: column; gap: 0; }
 }
+
+/* ===== Astrion studio intro ===== */
+.astrion {
+  --astr-bg: oklch(0.14 0.04 300);
+  --astr-surface: oklch(0.2 0.06 300);
+  --astr-border: oklch(0.32 0.09 300);
+  --astr-fg: oklch(0.96 0.02 300);
+  --astr-muted: oklch(0.72 0.05 300);
+  --astr-primary: oklch(0.58 0.24 300);
+  --astr-glow: oklch(0.78 0.17 320);
+  --astr-star: oklch(0.97 0.03 90);
+  background: radial-gradient(ellipse at top, oklch(0.26 0.12 300), var(--astr-bg) 60%);
+  color: var(--astr-fg);
+  min-height: 100vh;
+  overflow-y: auto;
+}
+@media (prefers-reduced-motion: reduce) { .astrion * { animation: none !important; transition: none !important; } }
+.astr-intro { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle, oklch(0.24 0.12 300), oklch(0.08 0.03 300) 70%); cursor: pointer; transition: opacity .6s; overflow: hidden; }
+.astr-intro-out { opacity: 0; }
+.astr-intro-logo { animation: astr-in-logo 1.4s cubic-bezier(.2,.9,.2,1.2) both; filter: drop-shadow(0 0 40px oklch(0.78 0.17 320)); }
+.astr-intro-ring { position: absolute; width: 160px; height: 160px; border-radius: 9999px; border: 2px solid oklch(0.78 0.17 320); animation: astr-in-ring 1.8s .2s ease-out both; }
+.astr-intro-name { margin-top: 28px; font-family: var(--font-display, serif); font-size: 32px; font-weight: 700; letter-spacing: 0; text-align: center; max-width: 100%; animation: astr-in-text 1s .9s ease both; }
+.astr-intro-sub { margin-top: 10px; font-size: 13px; letter-spacing: .5em; text-transform: uppercase; animation: astr-in-text 1s 1.4s ease both; }
+@keyframes astr-in-logo { from { opacity: 0; transform: scale(.3) rotate(-25deg); } to { opacity: 1; transform: none; } }
+@keyframes astr-in-ring { from { opacity: .9; transform: scale(.5); } to { opacity: 0; transform: scale(6); } }
+@keyframes astr-in-text { from { opacity: 0; transform: translateY(14px); letter-spacing: .8em; } to { opacity: 1; transform: none; } }
+
+.astrion .astr-accent { color: var(--astr-glow); }
+.astrion .astr-muted { color: var(--astr-muted); }
+.astr-intro { padding: 24px; }
+.astr-intro:not(.astr-intro-playing) .astr-intro-logo,
+.astr-intro:not(.astr-intro-playing) .astr-intro-name,
+.astr-intro:not(.astr-intro-playing) .astr-intro-sub { animation: none; }
+.astr-intro-skip { position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); color: var(--astr-muted); }
+@media (max-width: 600px) { .astr-intro-name { font-size: 24px; } .astr-intro-name span { display: block; margin-top: 8px; } }
+
+/* ===== Inn v3: the Innkeeper, guests and toilet door are painted in; buttons ride a plane locked to the painting ===== */
+.tavern-tall-art { display: none; }
+.tavern-plane { position: absolute; z-index: 3; left: 50%; top: 50%; width: max(100cqw, 177.778cqh); height: max(100cqh, 56.25cqw); transform: translate(-50%, -50%); pointer-events: none; }
+.tavern-spot { position: absolute; padding: 0 !important; height: auto; min-width: 44px; min-height: 44px; background: none !important; border: 0 !important; border-radius: 12px; overflow: visible; pointer-events: auto; white-space: normal; transition: box-shadow .25s ease, background .25s ease; }
+.tavern-spot:hover, .tavern-spot:focus-visible { background: radial-gradient(closest-side, color-mix(in oklab, var(--blood-bright) 30%, transparent), transparent) !important; box-shadow: 0 0 26px color-mix(in oklab, var(--blood-bright) 55%, transparent); }
+.tavern-spot.tavern-keeper { left: 82%; top: 25%; width: 15%; height: 30%; right: auto; bottom: auto; aspect-ratio: auto; }
+.tavern-spot.tavern-door { left: 29.5%; top: 34%; width: 7%; height: 20%; bottom: auto; aspect-ratio: auto; filter: none; }
+.tavern-sign { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); padding: 2px 8px; border: 1px solid var(--gold-muted); border-radius: 3px; background: color-mix(in oklab, var(--background) 82%, transparent); color: var(--gold); font-family: var(--font-heading); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; pointer-events: none; }
+.tavern-spot.tavern-keeper .tavern-bubble { left: auto; right: 10%; transform: none; }
+.tavern-figure, .tavern-figure > img, .tavern-spot { animation: none !important; }
+.tavern-dealer { left: 5%; bottom: 9%; }
+@container stage (max-aspect-ratio: 1/1) {
+  .staged-tavern .reference-world-art:not(.tavern-tall-art) { display: none; }
+  .staged-tavern .tavern-tall-art { display: block; object-position: 85% center !important; }
+  .tavern-plane { left: 85%; width: max(100cqw, 66.667cqh); height: max(100cqh, 150cqw); transform: translate(-85%, -50%); }
+  .tavern-spot.tavern-keeper { left: 77%; top: 33%; width: 22%; height: 19%; }
+  .tavern-spot.tavern-door { left: 32%; top: 32%; width: 11%; height: 10%; }
+  .tavern-dealer { left: -2%; bottom: 12%; height: min(34cqh, 52cqw); }
+}
+/* Painted keepers answer when pressed. */
+.keeper-hit { position: absolute; z-index: 2; right: 1%; top: 12%; width: 26%; height: 72%; padding: 0; border: 0; border-radius: 40% 40% 8px 8px; background: none; transition: background .25s ease; }
+.keeper-hit:hover, .keeper-hit:focus-visible { background: radial-gradient(closest-side, color-mix(in oklab, var(--gold) 16%, transparent), transparent); outline: none; }
+.reference-world-art.repainted-scene { object-position: 100% center !important; }
+@media (max-width: 900px) { .keeper-hit { display: none; } }
+
+/* ===== Shops v3: forge iron and ember for weapons, night violet for magic ===== */
+:root { --forge-ember: oklch(0.7 0.18 48); --forge-iron: oklch(0.19 0.012 55); --arcane-violet: oklch(0.66 0.19 302); --arcane-night: oklch(0.17 0.05 300); }
+.reference-content:has(.equipment-shop) { border: 0; border-radius: 6px; backdrop-filter: blur(7px); }
+.reference-content:has(.forge-shop) { --shop-accent: var(--forge-ember); background: linear-gradient(165deg, color-mix(in oklab, var(--forge-iron) 90%, transparent), color-mix(in oklab, var(--background) 86%, transparent)); }
+.reference-content:has(.arcane-shop), .reference-content:has(.potion-screen) { --shop-accent: var(--arcane-violet); background: linear-gradient(165deg, color-mix(in oklab, var(--arcane-night) 90%, transparent), color-mix(in oklab, var(--background) 86%, transparent)); }
+.reference-content:has(.equipment-shop), .reference-content:has(.potion-screen) { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--shop-accent) 55%, transparent), inset 0 0 0 4px color-mix(in oklab, var(--background) 80%, transparent), inset 0 0 0 5px color-mix(in oklab, var(--shop-accent) 22%, transparent), inset 0 18px 40px -22px color-mix(in oklab, var(--shop-accent) 45%, transparent), 0 18px 50px color-mix(in oklab, var(--background) 80%, transparent); }
+.equipment-shop .section-header { padding-bottom: 6px; border-bottom: 1px solid color-mix(in oklab, var(--shop-accent) 40%, transparent); }
+.equipment-shop .section-header h2 { color: color-mix(in oklab, var(--shop-accent) 55%, var(--gold)); letter-spacing: .08em; text-shadow: 0 0 14px color-mix(in oklab, var(--shop-accent) 45%, transparent); }
+.equipment-shop .section-header svg { color: var(--shop-accent); }
+.equipment-shop .shop-rotation strong { color: var(--shop-accent); }
+.equipment-shop .merchant-item { border-radius: 6px; transition: transform .15s ease, box-shadow .2s ease; }
+.equipment-shop .merchant-item:hover { transform: translateY(-2px); }
+.equipment-shop .merchant-item.selected { box-shadow: 0 0 0 1px var(--shop-accent), 0 0 18px color-mix(in oklab, var(--shop-accent) 55%, transparent); }
+.equipment-shop .merchant-inspector { padding: 8px; border-radius: 6px; background: linear-gradient(180deg, color-mix(in oklab, var(--shop-accent) 10%, transparent), transparent 60%); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--shop-accent) 30%, transparent); }
+.equipment-shop .merchant-inspector > img { filter: drop-shadow(0 0 16px color-mix(in oklab, var(--shop-accent) 45%, transparent)); }
+.equipment-shop .merchant-inspector h3 { color: color-mix(in oklab, var(--shop-accent) 35%, var(--foreground)); }

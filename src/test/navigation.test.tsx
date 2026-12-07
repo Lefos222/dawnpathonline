@@ -14,9 +14,24 @@ function stage(level: number) {
 describe('navigation availability', () => {
   it('keeps every tab available from level one', () => {
     stage(1);
-    for (const name of ['The Inn', 'Blood Arena', 'The Armory', 'The Alchemist', 'The Stable', 'Abyssal Catacombs', 'The Castle', 'The Coven', 'Mail', 'Hall of Fame']) {
+    for (const name of ['The Inn', 'Blood Arena', 'The Armory', 'The Alchemist', 'The Stable', 'Abyssal Catacombs', 'The Castle', 'Wheel of Fate', 'The Coven', 'Mail', 'Hall of Fame']) {
       expect(screen.getByLabelText(name)).toBeInTheDocument();
     }
     expect(screen.queryByLabelText(/unlocks at level/)).not.toBeInTheDocument();
+  });
+});
+
+describe('the Blood bar', () => {
+  const at = (location: string) => render(<ReferenceStage location={location} character={character(3)} characterArt="portrait.png" creation={false} signedIn worldLayer={undefined} onGo={() => {}} onCreation={() => {}} onSignIn={() => {}} onSettings={() => {}} onCloseCreation={() => {}} onRefill={() => {}} busy={false} />);
+  it('shows in the Inn', () => {
+    at('The Inn');
+    expect(screen.getByLabelText(/Blood energy/)).toBeInTheDocument();
+  });
+  it('is hidden in every other room', () => {
+    for (const room of ['The Armory', 'The Alchemist', 'Blood Arena', 'Abyssal Catacombs', 'The Castle', 'Wheel of Fate', 'Inventory']) {
+      const view = at(room);
+      expect(screen.queryByLabelText(/Blood energy/)).not.toBeInTheDocument();
+      view.unmount();
+    }
   });
 });

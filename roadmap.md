@@ -1,5 +1,7 @@
 # DAWN PATH
 
+- [x] Inn repainted (Innkeeper behind the bar, guest tables, toilet at the end of the walkway), Wheel of Fate moved to the menu, Blood bar only in the Inn, Astrion intro, repainted shops and rooms with speaking shop keepers. Not looked at in the running game, at the user's request.
+
 - [x] Rebuild the Inn as a painted hall with living figures (Innkeeper, Bone Dealer, Doctor Mortifex, toilet door), animated and voiced.
 - [x] Add the Wheel of Fate (one free spin a day, then 10 Petals, ten a day) with saved, retry-safe prizes.
 - [x] Add Castle mode: seven buildings, Wood and Stone gathering and production, timed construction; verified building, gathering and finishing with a temporary test player on desktop, narrow and phone frames.

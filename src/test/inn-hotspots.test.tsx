@@ -12,7 +12,7 @@ function character(): Character {
   };
 }
 function scene(onBoard = vi.fn()) {
-  render(<TavernScene character={character()} busy={false} act={vi.fn().mockResolvedValue(undefined)} run={vi.fn().mockResolvedValue(undefined)} spins={0} boardOpen={false} onBoard={onBoard} onRefill={() => {}} />);
+  render(<TavernScene character={character()} busy={false} act={vi.fn().mockResolvedValue(undefined)} boardOpen={false} onBoard={onBoard} onRefill={() => {}} />);
   return onBoard;
 }
 
@@ -28,11 +28,10 @@ describe('the rebuilt Inn', () => {
     fireEvent.click(screen.getByLabelText('Guard the toilet'));
     expect(screen.getByRole('dialog', { name: 'Toilet guarding' })).toBeInTheDocument();
   });
-  it('opens the Wheel of Fate with a free first spin', () => {
+  it('no longer keeps the Wheel of Fate inside the Inn', () => {
     scene();
-    fireEvent.click(screen.getByLabelText('Speak to Doctor Mortifex'));
-    expect(screen.getByRole('dialog', { name: 'Wheel of Fate' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Free spin' })).toBeEnabled();
+    expect(screen.queryByLabelText('Speak to Doctor Mortifex')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Spin the Wheel of Fate')).not.toBeInTheDocument();
   });
   it('asks the Innkeeper for the contract board', () => {
     const onBoard = scene();

@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Settings, Menu, X, Wine, Castle, Shield, Swords, Crosshair, FlaskConical, Rabbit, Skull, Users, Trophy, Mail, Backpack, ChevronRight, Sparkles, Moon } from 'lucide-react';
+import { Settings, Menu, X, Wine, Castle, Shield, Swords, Crosshair, FlaskConical, Rabbit, Skull, Users, Trophy, Mail, Backpack, ChevronRight, Sparkles, Moon, Dices } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { referenceArt, referenceNavigation, art, locationArt } from '@/lib/game-assets';
 import type { Character } from '@/lib/game-rules';
 import { NpcDialogue } from './npc-dialogue';
 import { BloodMeter } from './blood-meter';
 import { Currency } from './currency';
-import { tavernScene } from '@/lib/tavern-scene-assets';
 import { castleArt } from '@/lib/castle-assets';
+import { innHall, wheelRoom, repaintedRooms, paintedKeepers } from '@/lib/room-art';
 
 /** Rooms painted as an empty stage, with their figures and buildings layered on top. */
-const stagedRooms: Record<string, string> = { 'The Inn': tavernScene.hall, 'The Castle': castleArt.grounds };
+const stagedRooms: Record<string, string> = { 'The Inn': innHall.wide, 'The Castle': castleArt.grounds, 'Wheel of Fate': wheelRoom };
 
 const navIcons: Record<string, typeof Wine> = {
   'The Inn': Wine,
@@ -22,6 +22,7 @@ const navIcons: Record<string, typeof Wine> = {
   'Blood Arena': Swords,
   'Abyssal Catacombs': Skull,
   'The Castle': Castle,
+  'Wheel of Fate': Dices,
   'The Coven': Users,
   'Hall of Fame': Trophy,
   'Mail': Mail,
@@ -83,15 +84,16 @@ export function ReferenceStage({ location, character, characterArt, creation, si
         <Button variant="ghost" className="effects-toggle" aria-label="Settings" title="Settings" onClick={onSettings}><Settings /></Button>
       </footer>
     </aside>
-    <main className={`reference-world ${!creation && stagedRooms[location] ? `reference-staged staged-${location === 'The Inn' ? 'tavern' : 'castle'}` : ''}`}>
+    <main className={`reference-world ${!creation && stagedRooms[location] ? `reference-staged staged-${location === 'The Inn' ? 'tavern' : location === 'The Castle' ? 'castle' : 'wheel'}` : ''}`}>
       <div className="scene-stage">
-        <img key={creation ? 'creation' : location} className={`reference-world-art ${(locationArt[location] || stagedRooms[location]) && !creation ? 'generated-scene' : ''}`} src={creation ? referenceArt.hub : stagedRooms[location] ?? locationArt[location] ?? referenceArt.hub} alt={`${location} gothic scene`} />
+        <img key={creation ? 'creation' : location} className={`reference-world-art ${(locationArt[location] || stagedRooms[location] || repaintedRooms[location]) && !creation ? 'generated-scene' : ''} ${!creation && paintedKeepers.includes(location) ? 'repainted-scene' : ''}`} src={creation ? referenceArt.hub : stagedRooms[location] ?? repaintedRooms[location] ?? locationArt[location] ?? referenceArt.hub} alt={`${location} gothic scene`} />
+        {!creation && location === 'The Inn' && <img className="reference-world-art generated-scene tavern-tall-art" src={innHall.tall} alt="" />}
         <h1 className="sr-only">{creation ? 'Choose your name and character' : location === 'Cathedral' ? 'Choose your destiny' : location}</h1>
         {!creation && worldLayer}
         {creation ? creationChildren : <>
-          {(locationArt[location] || stagedRooms[location]) && <div key={location} className="location-title"><h2>{location === 'The Alchemist' ? 'Magic Shop' : location === 'The Armory' ? 'Weapon Shop' : location}</h2></div>}
-          {character && <BloodMeter value={character.blood_energy ?? 100} />}
-          {location !== 'Inventory' && location !== 'The Inn' && <NpcDialogue location={location} />}
+          {(locationArt[location] || stagedRooms[location] || repaintedRooms[location]) && <div key={location} className="location-title"><h2>{location === 'The Alchemist' ? 'Magic Shop' : location === 'The Armory' ? 'Weapon Shop' : location}</h2></div>}
+          {character && location === 'The Inn' && <BloodMeter value={character.blood_energy ?? 100} />}
+          {location !== 'Inventory' && location !== 'The Inn' && location !== 'Wheel of Fate' && <NpcDialogue location={location} />}
           {!signedIn && location === 'Cathedral' && <Button className="reference-login gothic-button" onClick={onSignIn}>Continue with Google</Button>}
         </>}
         <Button variant="ghost" className="reference-close" aria-label={creation ? 'Close character creation' : 'Return to Inn'} onClick={creation ? onCloseCreation : () => go('The Inn')} />

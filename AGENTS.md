@@ -70,6 +70,7 @@ use the editor.
 
 - Keep Castle and Wheel of Fate numbers (costs, build times, yields, storage, prize table) identical in `src/lib/castle-rules.ts`, `src/lib/wheel-rules.ts` and the `dawn_castle`/`dawn_wheel` database functions; the client only previews, and a drifted preview shows costs the game then refuses.
 - Call castle and wheel actions through `gameAction` (actions prefixed `castle`/`wheel`), which routes them to their own transactional functions under the character lock; wheel spins carry a request ID so a retry never rerolls or charges twice.
-- Paint the Inn and the Castle as an empty stage with separate figure and building sprites layered as live buttons, sized in container units of `.scene-stage`; this keeps hotspots aligned on every window shape without baked-in characters.
+- The Inn's Innkeeper, guests and toilet door are painted into two hall pictures (wide and upright); their buttons sit on `.tavern-plane`, which is sized and anchored exactly like the cover-fitted picture, so change picture, plane ratio and anchor together. The Bone Dealer and Castle buildings stay separate sprites sized in container units of `.scene-stage`.
 - Keep spoken NPC quotes in `npc-recordings.ts` as lists per speaker and play them through `playNpcVoice`; written chatter stays silent so voices never overlap.
-
+- Show the Blood bar only in the Inn, and keep the Wheel of Fate as its own menu room (`WheelRoom`), not an Inn figure; figures and keepers never get idle breathing or swaying animations.
+- Play the Astrion intro from `GameEntry` before `DawnGame` mounts on every opening; it holds no game state, so saves and sign-in are untouched.

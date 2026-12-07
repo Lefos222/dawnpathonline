@@ -5,6 +5,10 @@ import { npcVoiceFor } from '@/lib/npc-lines';
 import { npcRecording } from '@/lib/npc-recordings';
 import { scheduleNpcVoices } from '@/lib/npc-voice-schedule';
 import { playNpcVoice, stopNpcVoice } from '@/lib/game-audio';
+import { paintedKeepers } from '@/lib/room-art';
+
+/** Shopkeepers greet out loud as you walk in. */
+const greeters = ['The Armory', 'The Alchemist'];
 
 /** The keeper of a room: a written quote that opens the room, and a spoken one when pressed. */
 export function NpcDialogue({ location }: { location: string }) {
@@ -17,6 +21,7 @@ export function NpcDialogue({ location }: { location: string }) {
     setVisible(true);
     setSpoken(null);
     let hide = setTimeout(() => setVisible(false), 8500);
+    const greeting = greeters.includes(location) ? setTimeout(() => { const first = npcRecording(location, 0); if (!first) return; playNpcVoice(location, 0); setSpoken(first.line); }, 900) : undefined;
     const cancelVoices = scheduleNpcVoices(location, (npc) => {
       if (document.visibilityState !== 'visible') return;
       const recording = npcRecording(npc);
@@ -29,6 +34,7 @@ export function NpcDialogue({ location }: { location: string }) {
     });
     return () => {
       cancelVoices();
+      clearTimeout(greeting);
       stopNpcVoice();
       clearTimeout(hide);
     };
@@ -40,7 +46,8 @@ export function NpcDialogue({ location }: { location: string }) {
     playNpcVoice(location, next);
     setVisible(true);
   };
-  return (
+  return (<>
+    {paintedKeepers.includes(location) && <button type="button" data-game-object className="keeper-hit" aria-label={`Greet ${voice.name}`} onClick={speak} />}
     <div className="npc-dialogue">
       <Button variant="ghost" className="npc-speak" aria-label={`Speak to ${voice.name}`} onClick={speak}>
         <MessageCircle />
@@ -52,5 +59,5 @@ export function NpcDialogue({ location }: { location: string }) {
         </p>
       )}
     </div>
-  );
+  </>);
 }
