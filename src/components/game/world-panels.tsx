@@ -6,7 +6,6 @@ import { Coins, Flame, Swords, Sparkles, Lock, ChevronLeft, ChevronRight, Scroll
 import { gearImages, monsters } from '@/lib/game-assets';
 import { gearCatalog, gearPrice, gearRarity, huntRules, type Character } from '@/lib/game-rules';
 import { ArenaPanel } from './arena-panel';
-import { WorldChat } from './world-chat';
 import { PotionPanel } from './potion-panel';
 import { SocialPanel } from './social-panel';
 import { dungeonRegions } from '@/lib/inn-rules';

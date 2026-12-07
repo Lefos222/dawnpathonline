@@ -95,8 +95,8 @@ export function DawnGame() {
   useEffect(()=>{ startAmbientMusic(); return stopAmbientMusic; },[]);
   useEffect(()=>installCursorEffects(),[]);
   useEffect(()=>{ setWornTitle(readWornTitle()); },[]);
-  useEffect(()=>{try{const raw=localStorage.getItem('dawn-preferences');if(raw){const saved=JSON.parse(raw);setPreferences({audio:saved.audio!==false,music:typeof saved.music==='number'?Math.max(0,Math.min(100,saved.music)):35,effects:typeof saved.effects==='number'?Math.max(0,Math.min(100,saved.effects)):60,track:saved.track==='original'?'original':'legend'});}}catch{/* Unreadable preferences fall back to the defaults. */}setPreferencesReady(true);},[]);
-  useEffect(()=>{if(!preferencesReady)return;setAmbientTrack(preferences.track);setAudioLevels({audio:preferences.audio,master:60,music:preferences.music,effects:preferences.effects});try{localStorage.setItem('dawn-preferences',JSON.stringify(preferences));}catch{/* Storage may be blocked; the settings then last for this visit. */}},[preferences,preferencesReady]);
+  useEffect(()=>{try{const raw=localStorage.getItem('dawn-preferences');if(raw){const saved=JSON.parse(raw);setPreferences({audio:saved.audio!==false,voices:saved.voices!==false,music:typeof saved.music==='number'?Math.max(0,Math.min(100,saved.music)):35,effects:typeof saved.effects==='number'?Math.max(0,Math.min(100,saved.effects)):60,track:saved.track==='original'?'original':'legend'});}}catch{/* Unreadable preferences fall back to the defaults. */}setPreferencesReady(true);},[]);
+  useEffect(()=>{if(!preferencesReady)return;setAmbientTrack(preferences.track);setAudioLevels({audio:preferences.audio,voices:preferences.voices,master:60,music:preferences.music,effects:preferences.effects});try{localStorage.setItem('dawn-preferences',JSON.stringify(preferences));}catch{/* Storage may be blocked; the settings then last for this visit. */}},[preferences,preferencesReady]);
   useEffect(() => { if (state.data) { setOffset(Date.parse(state.data.serverTime)-Date.now()); if (!state.data.character && user) setCreationOpen(true); } }, [state.data,user]);
 
 

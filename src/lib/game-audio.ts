@@ -19,7 +19,7 @@ import ambientTrack from '@/assets/crafted/ambient.mp3.asset.json';
 import legendTrack from '@/assets/crafted/legend-online-ambient.mp3.asset.json';
 export const ambientTracks = [{id:'legend',name:'Legend Online — Background Music',url:legendTrack.url},{id:'original',name:'Dawn Path — Original Ambient',url:ambientTrack.url}] as const;
 let selectedTrack: string = 'legend';
-type AudioLevels = { audio: boolean; master: number; music: number; effects: number };
+type AudioLevels = { audio: boolean; voices?: boolean; master: number; music: number; effects: number };
 let context: AudioContext | undefined;
 let music: HTMLAudioElement | undefined;
 let unlocked = false;
@@ -54,7 +54,7 @@ export function setAudioLevels(next: AudioLevels) {
   levels = next;
   if (npcAudio) {
     npcAudio.volume = Math.max(0, Math.min(1, levels.master * levels.effects / 10000));
-    if (!levels.audio || levels.effects <= 0) stopNpcVoice();
+    if (!levels.audio || levels.voices === false || levels.effects <= 0) stopNpcVoice();
   }
   syncMusic();
 }
@@ -114,7 +114,7 @@ export function playGameSound(kind: GameSound, _location?: string) {
 export function stopNpcVoice() { npcAudio?.pause(); npcAudio = undefined; }
 export function playNpcVoice(npc: string, turn = 0) {
   const recording = npcRecording(npc, turn);
-  if (!recording || !unlocked || !levels.audio || levels.effects <= 0 || levels.master <= 0) return;
+  if (!recording || !unlocked || !levels.audio || levels.voices === false || levels.effects <= 0 || levels.master <= 0) return;
   stopNpcVoice();
   const audio = new Audio(recording.url);
   npcAudio = audio;

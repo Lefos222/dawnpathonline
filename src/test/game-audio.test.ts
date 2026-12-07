@@ -30,3 +30,22 @@ describe('ambient playback', () => {
     setAmbientTrack('legend');expect(track.src).toBe(ambientTracks[0].url);
   });
 });
+describe('voice lines switch', () => {
+  afterEach(() => { stopAmbientMusic(); vi.unstubAllGlobals(); });
+  it('keeps NPC voices silent while the switch is off and plays them when on', async () => {
+    const { playNpcVoice, stopNpcVoice } = await import('../lib/game-audio');
+    const made: { play: ReturnType<typeof vi.fn>; pause: ReturnType<typeof vi.fn> }[] = [];
+    vi.stubGlobal('Audio', vi.fn(function () { const a = { src:'', loop:false, preload:'', dataset:{}, volume:0, load:vi.fn(), play:vi.fn().mockResolvedValue(undefined), pause:vi.fn(), onended:null }; made.push(a); return a; }));
+    startAmbientMusic(); document.dispatchEvent(new Event('pointerdown'));
+    const before = made.length;
+    setAudioLevels({audio:true,voices:false,master:60,music:35,effects:60});
+    playNpcVoice('The Inn');
+    expect(made.length).toBe(before);
+    setAudioLevels({audio:true,voices:true,master:60,music:35,effects:60});
+    playNpcVoice('The Inn');
+    expect(made.length).toBe(before + 1);
+    setAudioLevels({audio:true,voices:false,master:60,music:35,effects:60});
+    expect(made[before]!.pause).toHaveBeenCalled();
+    stopNpcVoice();
+  });
+});
