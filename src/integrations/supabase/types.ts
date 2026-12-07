@@ -132,6 +132,7 @@ export type Database = {
           equipment: NonNullable<Json>
           gender: string
           gold: number
+          hearts: number
           honor: number
           id: string
           inventory: NonNullable<Json>
@@ -170,6 +171,7 @@ export type Database = {
           equipment?: NonNullable<Json>
           gender: string
           gold?: number
+          hearts?: number
           honor?: number
           id?: string
           inventory?: NonNullable<Json>
@@ -207,6 +209,7 @@ export type Database = {
           equipment?: NonNullable<Json>
           gender?: string
           gold?: number
+          hearts?: number
           honor?: number
           id?: string
           inventory?: NonNullable<Json>
