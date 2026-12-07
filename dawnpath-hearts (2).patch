@@ -1,0 +1,372 @@
+From 20d40fd1f7e1d04bead1ee7ffae952cde9728e6c Mon Sep 17 00:00:00 2001
+From: "gpt-engineer-app[bot]"
+ <159125892+gpt-engineer-app[bot]@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 17:26:24 +0000
+Subject: [PATCH] Add Hearts currency: 100 on character creation, frequent
+ drops, skips mission timers instead of Red Petals
+
+Co-authored-by: Lefos222 <344225904+Lefos222@users.noreply.github.com>
+---
+ .../0023_hearts_skip_mission_timers.sql       |  26 ++++++++++++++++++
+ drizzle/migrations/meta/_journal.json         |   7 +++++
+ src/assets/polished/hearts.webp               | Bin 0 -> 9892 bytes
+ src/components/game/currency.tsx              |   9 ++++--
+ src/components/game/dawn-game.tsx             |   2 +-
+ src/components/game/reference-stage.tsx       |   2 +-
+ src/lib/game-rules.ts                         |   2 +-
+ src/lib/polished-assets.ts                    |   3 +-
+ src/styles.css                                |   1 +
+ 9 files changed, 45 insertions(+), 7 deletions(-)
+ create mode 100644 drizzle/migrations/0023_hearts_skip_mission_timers.sql
+ create mode 100644 src/assets/polished/hearts.webp
+
+diff --git a/drizzle/migrations/0023_hearts_skip_mission_timers.sql b/drizzle/migrations/0023_hearts_skip_mission_timers.sql
+new file mode 100644
+index 0000000..00df66b
+--- /dev/null
++++ b/drizzle/migrations/0023_hearts_skip_mission_timers.sql
+@@ -0,0 +1,26 @@
++-- Hearts: a third currency. Every character holds 100 to start; missions are skipped with Hearts instead of Red Petals (missions only).
++ALTER TABLE public.characters ADD COLUMN IF NOT EXISTS hearts int NOT NULL DEFAULT 100 CHECK (hearts >= 0);
++--> statement-breakpoint
++DO $patch$ DECLARE f text; o text; BEGIN
++ f:=pg_get_functiondef('public.dawn_game(text,jsonb)'::regprocedure); o:=f;
++ f:=replace(f,$old$IF c.bloodstones<cost THEN RAISE EXCEPTION 'Not enough Bloodstones.'; END IF;
++ c.bloodstones:=c.bloodstones-cost; c.activity:=jsonb_set(c.activity,'{ends}',to_jsonb(now()));$old$,$new$IF c.hearts<cost THEN RAISE EXCEPTION 'Not enough Hearts.'; END IF;
++ UPDATE public.characters SET hearts=hearts-cost WHERE id=c.id; c.hearts:=c.hearts-cost; c.activity:=jsonb_set(c.activity,'{ends}',to_jsonb(now()));$new$);
++ IF f=o THEN RAISE EXCEPTION 'Mission skip code not found; hearts patch not applied.'; END IF;
++ EXECUTE f;
++END $patch$;
++--> statement-breakpoint
++-- Frequent drops: each won mission, dungeon hunt or arena duel has a 45% chance to drop 1-3 Hearts.
++CREATE OR REPLACE FUNCTION public.dawn_heart_drop() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
++BEGIN
++ IF NEW.action IN ('mission_result','hunt','arena_duel') AND NEW.gold_delta>0 AND random()<0.45 THEN
++  UPDATE public.characters SET hearts=hearts+1+floor(random()*3)::int WHERE id=NEW.character_id;
++ END IF;
++ RETURN NEW;
++END; $$;
++--> statement-breakpoint
++REVOKE ALL ON FUNCTION public.dawn_heart_drop() FROM PUBLIC,anon,authenticated;
++--> statement-breakpoint
++DROP TRIGGER IF EXISTS dawn_heart_drop ON public.transactions;
++--> statement-breakpoint
++CREATE TRIGGER dawn_heart_drop AFTER INSERT ON public.transactions FOR EACH ROW EXECUTE FUNCTION public.dawn_heart_drop();
+diff --git a/drizzle/migrations/meta/_journal.json b/drizzle/migrations/meta/_journal.json
+index ea9cc10..dbf6610 100644
+--- a/drizzle/migrations/meta/_journal.json
++++ b/drizzle/migrations/meta/_journal.json
+@@ -162,6 +162,13 @@
+       "when": 1796658969531,
+       "tag": "0022_level_shops_daily_board_endless_missions",
+       "breakpoints": true
++    },
++    {
++      "idx": 23,
++      "version": "7",
++      "when": 1796900000000,
++      "tag": "0023_hearts_skip_mission_timers",
++      "breakpoints": true
+     }
+   ]
+ }
+diff --git a/src/assets/polished/hearts.webp b/src/assets/polished/hearts.webp
+new file mode 100644
+index 0000000000000000000000000000000000000000..c0ff440e40fb75281e02b5f21877675257413c43
+GIT binary patch
+literal 9892
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/components/game/currency.tsx b/src/components/game/currency.tsx
+index e15ae03..2b46162 100644
+--- a/src/components/game/currency.tsx
++++ b/src/components/game/currency.tsx
+@@ -1,4 +1,7 @@
+ import { currencyArt } from '@/lib/polished-assets';
+-export function Currency({kind='gold',amount}:{kind?:'gold'|'petals';amount:number|string}){
+- return <span className={`game-currency currency-${kind}`} title={kind==='gold'?'Gold':'Red Petals'}><img src={currencyArt[kind]} alt={kind==='gold'?'Gold coins':'Red Petals'}/><span>{typeof amount==='number'?amount.toLocaleString():amount}</span></span>;
+-}
+\ No newline at end of file
++type Kind='gold'|'petals'|'hearts';
++const names:Record<Kind,[string,string]>={gold:['Gold','Gold coins'],petals:['Red Petals','Red Petals'],hearts:['Hearts — skip mission timers','Hearts']};
++export function Currency({kind='gold',amount}:{kind?:Kind;amount:number|string}){
++ const [title,alt]=names[kind];
++ return <span className={`game-currency currency-${kind}`} title={title}><img src={currencyArt[kind]} alt={alt}/><span>{typeof amount==='number'?amount.toLocaleString():amount}</span></span>;
++}
+diff --git a/src/components/game/dawn-game.tsx b/src/components/game/dawn-game.tsx
+index b966d6b..6bbecdd 100644
+--- a/src/components/game/dawn-game.tsx
++++ b/src/components/game/dawn-game.tsx
+@@ -149,7 +149,7 @@ export function DawnGame() {
+     <div key={location} className={`reference-content ${creationOpen?'hidden':''} ${['The Inn','The Castle','Wheel of Fate','Cathedral'].includes(location)?'scene-clear':''}`}>
+       {error && <div role="alert" className="game-error">{error}<Button variant="ghost" size="icon" aria-label="Dismiss error" onClick={() => setError('')}><X/></Button></div>}
+       {state.error && <div className="game-error" role="alert">Your character could not be loaded.<Button variant="ghost" onClick={() => state.refetch()}>Try again</Button></div>}
+-      {character?.activity && <section className="active-mission"><div className="active-icon"><Clock/></div><div><span className="eyebrow">{remaining ? 'ACTIVITY IN PROGRESS' : 'ACTIVITY COMPLETE'}</span><h2>{character.activity.name}</h2></div><strong className="countdown">{time}</strong>{remaining ? character.activity.type==='mission' ? <Button className="gothic-button" disabled={busy} onClick={() => act('instant')}>Finish now <Currency kind="petals" amount={instantCost(remaining)}/></Button> : <Button variant="outline" disabled={busy} onClick={() => act('cancel')}>Abandon shift</Button> : missionPaused ? <div className="mission-paused" role="status"><Backpack/><span>Backpack full — the mission is paused<small>Sell or equip an item and it resumes by itself.</small></span></div> : <Button className="gothic-button" disabled={busy} onClick={() => act(character.activity?.type==='mission' ? 'battle' : 'complete')}>{character.activity.type==='mission' ? 'Enter battle' : 'Collect Gold'}<Swords/></Button>}</section>}
++      {character?.activity && <section className="active-mission"><div className="active-icon"><Clock/></div><div><span className="eyebrow">{remaining ? 'ACTIVITY IN PROGRESS' : 'ACTIVITY COMPLETE'}</span><h2>{character.activity.name}</h2></div><strong className="countdown">{time}</strong>{remaining ? character.activity.type==='mission' ? <Button className="gothic-button" disabled={busy || (character.hearts ?? 0) < instantCost(remaining)} onClick={() => act('instant')}>Finish now <Currency kind="hearts" amount={instantCost(remaining)}/></Button> : <Button variant="outline" disabled={busy} onClick={() => act('cancel')}>Abandon shift</Button> : missionPaused ? <div className="mission-paused" role="status"><Backpack/><span>Backpack full — the mission is paused<small>Sell or equip an item and it resumes by itself.</small></span></div> : <Button className="gothic-button" disabled={busy} onClick={() => act(character.activity?.type==='mission' ? 'battle' : 'complete')}>{character.activity.type==='mission' ? 'Enter battle' : 'Collect Gold'}<Swords/></Button>}</section>}
+       {location === 'The Inn' && board && character && <InnContracts character={character} busy={busy} onClose={()=>setBoard(false)} onAccept={(id,contract)=>{void act('mission',{id,name:contract.name,look:contract.look});setBoard(false);}}/>}
+       {location === 'The Sanctum' && character && <AttributePanel character={character} busy={busy} act={act}/>}
+       {['Inventory','The Armory','The Stable'].includes(location)&&<ProgressionPanel location={location} character={character} busy={busy} act={act}/>}
+diff --git a/src/components/game/reference-stage.tsx b/src/components/game/reference-stage.tsx
+index fcfd3fd..cbf89b1 100644
+--- a/src/components/game/reference-stage.tsx
++++ b/src/components/game/reference-stage.tsx
+@@ -69,7 +69,7 @@ export function ReferenceStage({ location, character, characterArt, creation, si
+             <span className="player-overline">{character?.class ?? 'Wanderer'}</span>
+             <strong>{character?.name ?? 'WANDERER'}</strong>
+             {character && title && <span className="reference-title">{title}</span>}
+-            <span className="player-currencies"><Currency amount={character?.gold ?? '—'} /><Currency kind="petals" amount={character?.bloodstones ?? '—'} /></span>
++            <span className="player-currencies"><Currency amount={character?.gold ?? '—'} /><Currency kind="petals" amount={character?.bloodstones ?? '—'} /><Currency kind="hearts" amount={character?.hearts ?? '—'} /></span>
+           </span>
+         </Button>
+         <div className="nav-heading"><span>Realm navigation</span><span className="nav-heading-line" /></div>
+diff --git a/src/lib/game-rules.ts b/src/lib/game-rules.ts
+index 7ad4b11..bb802f9 100644
+--- a/src/lib/game-rules.ts
++++ b/src/lib/game-rules.ts
+@@ -98,7 +98,7 @@ export const itemStats=(item:Pick<GameItem,'stat'|'bonus'|'stats'>):{stat:string
+ export const itemStatLabel=(item:Pick<GameItem,'stat'|'bonus'|'stats'>)=>itemStats(item).map(s=>`+${s.bonus} ${s.stat.toUpperCase()}`).join(' · ');
+ export const itemPower=(item:Pick<GameItem,'stat'|'bonus'|'stats'>)=>itemStats(item).reduce((total,s)=>total+s.bonus,0);
+ export type Character = {
+-  id: string; name: string; race: string; class: string; gender: string; level: number; xp: number; gold: number; bloodstones: number;
++  id: string; name: string; race: string; class: string; gender: string; level: number; xp: number; gold: number; bloodstones: number; hearts?: number;
+   blood_energy: number; attributes: Record<string, number>; bought: Record<string, number>; attribute_points: number;
+   activity: null | { type: string; name: string; ends: string; id?: number; monster?:number; gold: number; xp?: number };
+   completed_missions: number; inventory: GameItem[]; mount: null|{name:string;speed:number;expires:string}; daily_streak:number; daily_date:string|null; shop_sold:number[]; refill_count:number;
+diff --git a/src/lib/polished-assets.ts b/src/lib/polished-assets.ts
+index 0359927..8803dd4 100644
+--- a/src/lib/polished-assets.ts
++++ b/src/lib/polished-assets.ts
+@@ -1,5 +1,6 @@
+ import gold from '@/assets/polished/gold.png.asset.json';
+ import petals from '@/assets/polished/petals.png.asset.json';
++import hearts from '@/assets/polished/hearts.webp';
+ import forge from '@/assets/polished/forge.png.asset.json';
+ import magic from '@/assets/polished/magic.png.asset.json';
+ import inn from '@/assets/polished/inn.webp.asset.json';
+@@ -61,7 +62,7 @@ import enemy8 from '@/assets/polished/enemy-8.webp';
+ import enemy9 from '@/assets/polished/enemy-9.webp';
+ import enemy10 from '@/assets/polished/enemy-10.webp';
+ import enemy11 from '@/assets/polished/enemy-11.webp';
+-export const currencyArt={gold:gold.url,petals:petals.url};
++export const currencyArt={gold:gold.url,petals:petals.url,hearts};
+ export const polishedRooms:Record<string,string>={'The Inn':inn.url,'The Armory':forge.url,'The Alchemist':magic.url,'The Stable':stable,'The Sanctum':sanctum,'Abyssal Catacombs':catacombs,'The Coven':coven,'Mail':mail,'Hall of Fame':hall};
+ export const classGearArt:Record<string,string>={'class-0-0':geara00,'class-1-0':geara01,'class-2-0':geara02,'class-3-0':geara03,'class-0-1':geara10,'class-1-1':geara11,'class-2-1':geara12,'class-3-1':geara13,'class-0-2':geara20,'class-1-2':geara21,'class-2-2':geara22,'class-3-2':geara23,'class-0-3':geara30,'class-1-3':geara31,'class-2-3':geara32,'class-3-3':geara33,'class-0-4':geara40,'class-1-4':geara41,'class-2-4':geara42,'class-3-4':geara43,'class-0-5':gearb00,'class-1-5':gearb01,'class-2-5':gearb02,'class-3-5':gearb03,'class-0-6':gearb10,'class-1-6':gearb11,'class-2-6':gearb12,'class-3-6':gearb13,'class-0-7':gearb20,'class-1-7':gearb21,'class-2-7':gearb22,'class-3-7':gearb23,'class-0-8':gearb30,'class-1-8':gearb31,'class-2-8':gearb32,'class-3-8':gearb33,'class-0-9':gearb40,'class-1-9':gearb41,'class-2-9':gearb42,'class-3-9':gearb43};
+ export const extraEnemies=[{name:'Stone Gargoyle',image:enemy0},{name:'Mourning Banshee',image:enemy1},{name:'Bone Bishop',image:enemy2},{name:'Blackwood Werewolf',image:enemy3},{name:'Thorn Witch',image:enemy4},{name:'Crimson Executioner',image:enemy5},{name:'Mire Horror',image:enemy6},{name:'Vampire Revenant',image:enemy7},{name:'Widow Queen',image:enemy8},{name:'Frostbound Soldier',image:enemy9},{name:'Bone Serpent',image:enemy10},{name:'Elder Demon',image:enemy11}];
+diff --git a/src/styles.css b/src/styles.css
+index 81b1de8..31da5b1 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -769,6 +769,7 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
+ .game-currency { display:inline-flex; gap:5px; align-items:center; color:var(--gold); white-space:nowrap; vertical-align:middle; }
+ .game-currency>img { height:24px; width:27px; object-fit:contain; flex-shrink:0; }
+ .game-currency.currency-petals { color:var(--blood-bright); }
++.game-currency.currency-hearts { color:#ff5a6e; }
+ .reference-player-data .game-currency { font-size:14px; }
+ .reference-player-data .game-currency>img { height:22px; width:24px; }
+ .reference-blood { left:26%; width:47%; bottom:7%; height:44px; z-index:2; border:4px ridge var(--gold-muted); background:var(--background); box-shadow:var(--ornate-shadow); }
+-- 
+2.54.0
+
