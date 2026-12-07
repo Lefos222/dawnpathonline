@@ -78,18 +78,20 @@ export function ReferenceStage({ location, character, characterArt, creation, si
       </footer>
     </aside>
     <main className={`reference-world ${location === 'The Inn' && !creation ? 'reference-inn' : ''}`}>
-      {location === 'The Inn' && !creation ? <picture className="inn-scene-picture"><source media="(max-width:600px)" srcSet={referenceArt.innMobile} /><img className="reference-world-art" src={referenceArt.inn} alt="The Inn gothic scene" /></picture> : <img key={creation ? 'creation' : location} className={`reference-world-art ${locationArt[location] && !creation ? 'generated-scene' : ''}`} src={creation ? referenceArt.hub : locationArt[location] ?? referenceArt.hub} alt={`${location} gothic scene`} />}
-      <h1 className="sr-only">{creation ? 'Choose your name and character' : location === 'Cathedral' ? 'Choose your destiny' : location}</h1>
-      {!creation && worldLayer}
-      {creation ? creationChildren : <>
-        {(locationArt[location] || location === 'The Inn') && <div key={location} className="location-title"><h2>{location === 'The Alchemist' ? 'Magic Shop' : location === 'The Armory' ? 'Weapon Shop' : location}</h2></div>}
-        {character && <BloodMeter value={character.blood_energy ?? 100} />}
-        {location === 'The Inn' && <><Button variant="ghost" className="innkeeper-scene-hit" aria-label="Ask the Innkeeper for missions" onClick={() => { onBoard(); }} /><Button variant="outline" className="blood-refill" aria-label="Refill 50 Blood" title="Two free refills reset daily at midnight UTC" disabled={busy || !character || character.blood_energy > 50 || character.refill_count >= 2} onClick={onRefill}><Plus /><Droplets />50 Blood <span>{Math.max(0, 2 - (character?.refill_count ?? 0))}/2</span></Button></>}
-        {location !== 'Inventory' && <NpcDialogue location={location} {...(location === 'The Inn' ? { onSpeak: onBoard } : {})} />}
-        {!signedIn && location === 'Cathedral' && <Button className="reference-login gothic-button" onClick={onSignIn}>Continue with Google</Button>}
-      </>}
+      <div className="scene-stage">
+        {location === 'The Inn' && !creation ? <picture className="inn-scene-picture"><source media="(max-width:600px)" srcSet={referenceArt.innMobile} /><img className="reference-world-art" src={referenceArt.inn} alt="The Inn gothic scene" /></picture> : <img key={creation ? 'creation' : location} className={`reference-world-art ${locationArt[location] && !creation ? 'generated-scene' : ''}`} src={creation ? referenceArt.hub : locationArt[location] ?? referenceArt.hub} alt={`${location} gothic scene`} />}
+        <h1 className="sr-only">{creation ? 'Choose your name and character' : location === 'Cathedral' ? 'Choose your destiny' : location}</h1>
+        {!creation && worldLayer}
+        {creation ? creationChildren : <>
+          {(locationArt[location] || location === 'The Inn') && <div key={location} className="location-title"><h2>{location === 'The Alchemist' ? 'Magic Shop' : location === 'The Armory' ? 'Weapon Shop' : location}</h2></div>}
+          {character && <BloodMeter value={character.blood_energy ?? 100} />}
+          {location === 'The Inn' && <><Button variant="ghost" className="innkeeper-scene-hit" aria-label="Ask the Innkeeper for missions" onClick={() => { onBoard(); }} /><Button variant="outline" className="blood-refill" aria-label="Refill 50 Blood" title="Two free refills reset daily at midnight UTC" disabled={busy || !character || character.blood_energy > 50 || character.refill_count >= 2} onClick={onRefill}><Plus /><Droplets />50 Blood <span>{Math.max(0, 2 - (character?.refill_count ?? 0))}/2</span></Button></>}
+          {location !== 'Inventory' && <NpcDialogue location={location} {...(location === 'The Inn' ? { onSpeak: onBoard } : {})} />}
+          {!signedIn && location === 'Cathedral' && <Button className="reference-login gothic-button" onClick={onSignIn}>Continue with Google</Button>}
+        </>}
+        <Button variant="ghost" className="reference-close" aria-label={creation ? 'Close character creation' : 'Return to Inn'} onClick={creation ? onCloseCreation : () => go('The Inn')} />
+      </div>
       {children}
-      <Button variant="ghost" className="reference-close" aria-label={creation ? 'Close character creation' : 'Return to Inn'} onClick={creation ? onCloseCreation : () => go('The Inn')} />
     </main>
   </div>;
 }

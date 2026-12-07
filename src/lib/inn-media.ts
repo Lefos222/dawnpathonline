@@ -9,7 +9,9 @@ import magicVoice from '@/assets/inn-update/magic_shop.mp3.asset.json';
  * Preserve the generated pointers and resolve them against their owning host.
  */
 const sourceOrigin = 'https://id-preview--1951ede9-2970-481f-9a67-ef0d33b74233.lovable.app';
-const hosted = (asset: { url: string }) => new URL(asset.url, sourceOrigin).href;
+// Only the path travels: the owning host is authoritative even when a preview build
+// has already rewritten the manifest URL to the game's own origin.
+const hosted = (asset: { url: string }) => new URL(new URL(asset.url, sourceOrigin).pathname, sourceOrigin).href;
 export const innMedia = {
   scene: hosted(inn), toilet: hosted(toilet), coinkeeper: hosted(coinkeeper),
   innkeeperVoice: hosted(innkeeperVoice), coinkeeperVoice: hosted(coinkeeperVoice),
