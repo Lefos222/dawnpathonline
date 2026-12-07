@@ -3,7 +3,7 @@ import { dungeonRegions } from './inn-rules';
 
 /**
  * A line of field notes for every huntable creature, in the same order as `monsters`
- * (and the hunt slot the server expects). The Abyss holds eight regions of three.
+ * (and the hunt slot the server expects). The Abyss holds twelve regions of three.
  */
 export const monsterLore: string[] = [
   'A silver-cloaked watcher of the Inquisition, sent to map the cathedral road before the dawn arrives.',
@@ -30,6 +30,18 @@ export const monsterLore: string[] = [
   'A knight bound to a wolf-spirit, sharing one body and arguing about how to use it.',
   'A revenant grown through with thorns, bleeding sap where blood should be.',
   'The Ashlord, crowned in cinders, who rules the last floor of the abyss and knows your name.',
+  'A hound that dug itself out of the pet cemetery and has been fetching bones ever since.',
+  'A nun whose face was taken as penance; she now collects the faces of the faithless.',
+  'A scarecrow stuffed with something that used to scream, left standing in a field nobody harvests.',
+  'A sailor who went down with his ship and walked the whole way back along the seabed.',
+  'A harpy that follows armies for the leftovers and has grown tired of waiting for battles to end.',
+  'A hag who sits on sleeping chests and drinks the breath out of dreamers.',
+  'An ogre stitched together from several smaller mistakes, all of them still angry.',
+  'A torture casket that learned to walk once it ran out of prisoners to hold.',
+  'A scholar who finished every book in the library and then started on the librarians.',
+  'A baron who bathes in his tenants’ blood and still complains about the vintage.',
+  'A thousand bats that think with one hunger and scream with one voice.',
+  'A fallen seraph of the dawn, sworn to burn every vampire from the valley, starting with you.',
 ];
 
 export type BestiaryEntry = {

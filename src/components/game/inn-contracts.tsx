@@ -7,7 +7,7 @@ import { monsters, equipmentImage } from '@/lib/game-assets';
 import { tavernGear, missionDropChance } from '@/lib/tavern-rules';
 import { missionOffers, missionEpoch, innkeeperLine } from '@/lib/mission-variants';
 
-export function InnContracts({ character, busy, onClose, onAccept }: { character: Character; busy: boolean; onClose: () => void; onAccept: (id: number) => void }) {
+export function InnContracts({ character, busy, onClose, onAccept }: { character: Character; busy: boolean; onClose: () => void; onAccept: (id: number, contract: { name: string; look: number }) => void }) {
   const [index, setIndex] = useState(0);
   const [openedAt] = useState(() => Date.now());
   const [reroll, setReroll] = useState(0);
@@ -47,7 +47,7 @@ export function InnContracts({ character, busy, onClose, onAccept }: { character
       {drop && <img src={equipmentImage(drop)} alt={drop.name} />}
       <span><Gift />{missionDropChance * 100}% gear drop on victory<small>Any class · {character.inventory.length < backpackCapacity ? 'Backpack space available' : 'Backpack full: sell an item first'}</small></span>
     </div>
-    <Button className="gothic-button" disabled={busy || !!character.activity || character.blood_energy < mission.energy} onClick={() => onAccept(mission.id)}>
+    <Button className="gothic-button" disabled={busy || !!character.activity || character.blood_energy < mission.energy} onClick={() => onAccept(mission.id, { name: offer.variant.name, look: offer.variant.monster })}>
       <ScrollText />{character.activity ? 'Finish your current activity' : 'Accept contract'}
     </Button>
   </section>;

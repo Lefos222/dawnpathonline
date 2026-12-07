@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Droplets, Plus } from 'lucide-react';
+import { Droplets, Plus, CalendarDays } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { tavernScene } from '@/lib/tavern-scene-assets';
 import { npcRecording } from '@/lib/npc-recordings';
@@ -19,7 +19,7 @@ export const tavernChatter: Record<Figure, string[]> = {
 type Act = (action: 'gamble' | 'watch', payload: Record<string, string | number>) => Promise<void>;
 
 /** The rebuilt Inn: living figures over the painted hall. Each one opens its own business. */
-export function TavernScene({ character, busy, act, boardOpen, onBoard, onRefill }: { character: Character; busy: boolean; act: Act; boardOpen: boolean; onBoard: () => void; onRefill: () => void }) {
+export function TavernScene({ character, busy, act, boardOpen, onBoard, onRefill, giftReady = false, onGifts }: { character: Character; busy: boolean; act: Act; boardOpen: boolean; onBoard: () => void; onRefill: () => void; giftReady?: boolean; onGifts?: () => void }) {
   const [open, setOpen] = useState<'cups' | 'toilet' | null>(null);
   const [bubble, setBubble] = useState<{ who: Figure; text: string } | null>({ who: 'keeper', text: tavernChatter.keeper[0]! });
   const [turn, setTurn] = useState(0);
@@ -51,6 +51,7 @@ export function TavernScene({ character, busy, act, boardOpen, onBoard, onRefill
       <img src={tavernScene.gambler} alt="" draggable={false} />
       {bubbleFor('dealer')}
     </Button>
+    {onGifts && <Button variant="outline" className={`tavern-gifts ${giftReady ? 'is-ready' : ''}`} aria-label="Open the daily board" onClick={onGifts}><CalendarDays />Daily board{giftReady && <i aria-hidden="true" />}</Button>}
     <Button variant="outline" className="blood-refill tavern-refill" aria-label="Refill 50 Blood" title="Two free refills reset daily at midnight UTC" disabled={busy || character.blood_energy > 50 || character.refill_count >= 2} onClick={onRefill}><Plus /><Droplets />50 Blood <span>{Math.max(0, 2 - character.refill_count)}/2</span></Button>
     {open === 'cups' && <CupGame character={character} busy={busy} act={act} onClose={() => setOpen(null)} />}
     {open === 'toilet' && <ToiletShift character={character} busy={busy} act={act} onClose={() => setOpen(null)} />}

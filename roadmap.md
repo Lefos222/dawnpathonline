@@ -1,5 +1,7 @@
 # DAWN PATH
 
+- [x] Inventory rebuilt as the armoury chest; shop gear always at the player's level; monthly daily board; twelve new enemies (36) and generated endless Inn contracts; NPC voices at most once per ten minutes each. Checked with a temporary test player on desktop, wide and phone screens.
+
 - [x] Inn repainted (Innkeeper behind the bar, guest tables, toilet at the end of the walkway), Wheel of Fate moved to the menu, Blood bar only in the Inn, Astrion intro, repainted shops and rooms with speaking shop keepers. Not looked at in the running game, at the user's request.
 
 - [x] Rebuild the Inn as a painted hall with living figures (Innkeeper, Bone Dealer, Doctor Mortifex, toilet door), animated and voiced.

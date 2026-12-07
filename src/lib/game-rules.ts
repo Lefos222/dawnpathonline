@@ -1,3 +1,4 @@
+import type { BoardGift } from './board-rules';
 import { additionalGear } from './equipment-variety';
 import { tavernGear } from './tavern-rules';
 import type { CastleState, CastleGain } from './castle-rules';
@@ -74,9 +75,10 @@ export const gearCatalog:CatalogItem[]=Array.from({length:160},(_,index)=>{
  const primary=['str','mag','wis','agi'][classIndex]??'str';
  return {name:`${['Initiate','Adept','Elder','Sovereign'][tier]} ${setNames[classIndex]} ${pieces[piece]}`,art:`class-${classIndex}-${piece}`,slot:setSlots[piece]??'Main Hand',stat:[primary,'arm','vit','pre','spd',primary,'lee','lck','res','res'][piece]??primary,class:classNames[classIndex]??'Bloodwarrior',requiredLevel:tierLevels[tier]??1,shop:piece>=5||piece===0&&(classIndex===1||classIndex===2)?'The Alchemist':'The Armory',tier};
 }).concat(additionalGear,tavernGear).map((item,index)=>{const secondary=catalogSecondary(index,item.stat,item.slot);return secondary?{...item,secondary}:item;});
-export const gearPrice=(level:number,index:number)=>Math.floor(Math.max(level,gearCatalog[index]?.requiredLevel??1)*(90+(index%10)*15)*(1+(gearCatalog[index]?.tier??0)*0.75));
+/** Shops always sell at the buyer's own level: price and power follow the level, the tier only adds rarity. */
+export const gearPrice=(level:number,index:number)=>Math.floor(Math.max(1,level)*(90+(index%10)*15)*(1+(gearCatalog[index]?.tier??0)*0.75));
 export const gearRarity=(index:number)=>['Common','Uncommon','Rare','Epic'][gearCatalog[index]?.tier??0]??'Common';
-export const gearBonus=(level:number,index:number)=>Math.max(level,gearCatalog[index]?.requiredLevel??1)+1+(gearCatalog[index]?.tier??0)*2;
+export const gearBonus=(level:number,index:number)=>Math.max(1,level)+1+(gearCatalog[index]?.tier??0)*2;
 export const huntRules=(level:number,index:number)=>({requiredLevel:1+Math.floor(index/3)*3,seconds:300+index*45,energy:5+Math.floor(index/3),gold:Math.floor(level*(20+index*4)),xp:level*(6+Math.floor(index/2))});
 export const instantCost = (remainingSeconds: number) => Math.max(0, Math.ceil(remainingSeconds / 300));
 export const regenerateEnergy = (energy: number, elapsedSeconds: number) => Math.min(100, energy + Math.max(0, Math.floor(elapsedSeconds / 300)));
@@ -100,8 +102,8 @@ export type Character = {
   blood_energy: number; attributes: Record<string, number>; bought: Record<string, number>; attribute_points: number;
   activity: null | { type: string; name: string; ends: string; id?: number; monster?:number; gold: number; xp?: number };
   completed_missions: number; inventory: GameItem[]; mount: null|{name:string;speed:number;expires:string}; daily_streak:number; daily_date:string|null; shop_sold:number[]; refill_count:number;
-  equipment:Record<string,GameItem>; honor:number; arena_ready_at:string|null; shop_epoch?:number;
+  equipment:Record<string,GameItem>; honor:number; arena_ready_at:string|null; shop_epoch?:number; board_month?:string|null; board_claims?:number; board_date?:string|null;
   potion_inventory:Record<string,number>;potion_buffs:Record<string,{bonus:number;remaining:number}>;
 };
 export type ArenaOpponent={id:string;name:string;race:string;class:string;gender:string;level:number;honor:number;rating:number;challengeable:boolean};
-export type GameResponse = { character: Character | null; serverTime: string; castle?: CastleState; wheel?: { spins: number }; result?: { gain?: CastleGain; spin?: WheelSpin; title?: string; victory?: boolean; fee?:number; gold?: number; xp?: number; log?: BattleTurn[]; maxHp?: number; enemyMaxHp?: number; loot?:GameItem; monster?:number;honor?:number;opponent?:{name:string;class:string;gender:string;race:string} } };
+export type GameResponse = { character: Character | null; serverTime: string; castle?: CastleState; wheel?: { spins: number }; result?: { board?: BoardGift; gain?: CastleGain; spin?: WheelSpin; title?: string; victory?: boolean; fee?:number; gold?: number; xp?: number; log?: BattleTurn[]; maxHp?: number; enemyMaxHp?: number; loot?:GameItem; monster?:number;honor?:number;opponent?:{name:string;class:string;gender:string;race:string} } };

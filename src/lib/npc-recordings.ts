@@ -13,6 +13,9 @@ import alchemist3 from '@/assets/voices/alchemist-3.mp3.asset.json';
 import stable from '@/assets/voices/stable-1.mp3.asset.json';
 import arena from '@/assets/voices/arena-1.mp3.asset.json';
 import catacombs from '@/assets/voices/catacombs-1.mp3.asset.json';
+import coven from '@/assets/voices/coven-1.mp3.asset.json';
+import mail from '@/assets/voices/mail-1.mp3.asset.json';
+import fame from '@/assets/voices/fame-1.mp3.asset.json';
 export type NpcRecording = { url: string; line: string };
 /** Spoken quotes, keyed by room or by the Inn figure who says them. */
 export const npcRecordings: Record<string, NpcRecording[]> = {
@@ -28,6 +31,13 @@ export const npcRecordings: Record<string, NpcRecording[]> = {
     { url: doctor1.url, line: 'Step right up! Spin the Wheel of Fate!' },
     { url: doctor2.url, line: 'Fortune favours the bold… and devours the foolish.' },
   ],
+  'Wheel of Fate': [
+    { url: doctor1.url, line: 'Step right up! Spin the Wheel of Fate!' },
+    { url: doctor2.url, line: 'Fortune favours the bold… and devours the foolish.' },
+  ],
+  'The Coven': [{ url: coven.url, line: 'Blood binds us… ambition divides us.' }],
+  'Mail': [{ url: mail.url, line: 'The ravens carry every secret… yours included.' }],
+  'Hall of Fame': [{ url: fame.url, line: 'Names fade… deeds remain.' }],
   'The Castle': [
     { url: castle1.url, line: 'Brick by brick, my liege. Even eternity is built one stone at a time.' },
     { url: castle2.url, line: 'The quarry sings tonight. Shall we raise the walls?' },

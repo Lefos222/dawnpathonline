@@ -119,6 +119,9 @@ export type Database = {
           attributes: NonNullable<Json>
           blood_energy: number
           bloodstones: number
+          board_claims: number
+          board_date: string | null
+          board_month: string | null
           bought: NonNullable<Json>
           class: string
           completed_missions: number
@@ -154,6 +157,9 @@ export type Database = {
           attributes?: NonNullable<Json>
           blood_energy?: number
           bloodstones?: number
+          board_claims?: number
+          board_date?: string | null
+          board_month?: string | null
           bought?: NonNullable<Json>
           class: string
           completed_missions?: number
@@ -188,6 +194,9 @@ export type Database = {
           attributes?: NonNullable<Json>
           blood_energy?: number
           bloodstones?: number
+          board_claims?: number
+          board_date?: string | null
+          board_month?: string | null
           bought?: NonNullable<Json>
           class?: string
           completed_missions?: number
@@ -531,6 +540,10 @@ export type Database = {
       }
       dawn_arena_opponents: { Args: { p_search?: string }; Returns: Json }
       dawn_battle: { Args: Record<PropertyKey, never>; Returns: Json }
+      dawn_board: {
+        Args: { p_action: string; p_payload?: Json }
+        Returns: Json
+      }
       dawn_castle: {
         Args: { p_action: string; p_payload: Json }
         Returns: Json

@@ -3,6 +3,10 @@
 // The server still settles the contract by tier id, so presentation can never
 // change what a mission pays out.
 
+import { monsters } from './game-assets';
+
+const defaultMonsterNames = monsters.map(monster => monster.name);
+
 export type MissionVariant = {
   name: string;
   description: string;
@@ -48,12 +52,31 @@ const hash = (value: number) => {
   return h >>> 0;
 };
 
+// Endless contracts: every board is written from these parts, so the Innkeeper
+// practically never offers the same job twice. Names use only letters, spaces,
+// hyphens and ’ because the game keeps the accepted contract's name.
+const verbs: Record<number, string[]> = {
+  1: ['Hunt', 'Silence', 'Chase off', 'Banish', 'Trap', 'Scatter', 'Ambush', 'Unmask'],
+  2: ['Raid', 'Topple', 'Track', 'Break', 'Purge', 'Outwit', 'Bleed', 'Corner'],
+  3: ['Slay', 'Destroy', 'Cast down', 'End', 'Behead', 'Entomb', 'Storm', 'Unmake'],
+};
+const places = ['on the Cathedral Road', 'in the Blackwood', 'at the Old Mill', 'under the Bell Tower', 'in the Burial Vaults', 'at Hangman’s Cross', 'in the Sunken Chapel', 'on Gallows Hill', 'in the Plague Quarter', 'at the Weeping Well', 'in the Ashen Fields', 'at Widow’s Bridge', 'in the Bone Orchard', 'on the Moonless Moor', 'in the Crimson Court', 'at the Drowned Docks', 'in the Thorn Maze', 'at Raven’s Rest', 'in the Salt Mines', 'on the Black Stair', 'at the Leper Gate', 'in the Howling Pass', 'at Saint Varga’s Tomb', 'in the Frozen Abbey'];
+const reasons = ['The Innkeeper wants it finished before the next bell.', 'Three patrons have already failed. Do not be the fourth.', 'Bring back proof, or do not come back.', 'The reward doubles if nobody hears about it.', 'It has been feeding well. That ends tonight.', 'Someone powerful wants this done quietly.', 'The villagers have stopped leaving their doors unbarred.', 'It owes the Inn a debt it cannot pay in coin.', 'The dawn patrols are closing in. Finish it first.', 'An old grudge, and the Innkeeper never forgets one.'];
+/** How many different contracts each tier can produce. */
+export const missionVariety = (monsterCount: number) => monsterCount * verbs[1]!.length * places.length;
+
 /** Three contracts for the current rotation. Ids stay 1-3 so the server tier is unchanged. */
-export function missionOffers(completedMissions: number, epoch: number, reroll = 0) {
-  const seed = hash((completedMissions + 1) * 97 + epoch * 13 + reroll * 31);
-  return [1, 2, 3].map((id, index) => {
-    const pool = missionVariants[id] ?? missionVariants[1]!;
-    const variant = pool[(seed + index * 17) % pool.length] ?? pool[0]!;
+export function missionOffers(completedMissions: number, epoch: number, reroll = 0, monsterNames: readonly string[] = defaultMonsterNames) {
+  const used = new Set<number>();
+  return [1, 2, 3].map((id) => {
+    const seed = hash((completedMissions + 1) * 97 + epoch * 13 + reroll * 31 + id * 7919);
+    let monster = seed % monsterNames.length;
+    while (used.has(monster)) monster = (monster + 1) % monsterNames.length;
+    used.add(monster);
+    const verb = verbs[id]![(seed >>> 8) % verbs[id]!.length]!;
+    const place = places[(seed >>> 12) % places.length]!;
+    const foe = monsterNames[monster]!;
+    const variant: MissionVariant = { name: `${verb} the ${foe} ${place}`, description: `The ${foe} was last seen ${place}. ${reasons[(seed >>> 18) % reasons.length]}`, monster };
     return { id, variant };
   });
 }

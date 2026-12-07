@@ -7,8 +7,6 @@ import { scheduleNpcVoices } from '@/lib/npc-voice-schedule';
 import { playNpcVoice, stopNpcVoice } from '@/lib/game-audio';
 import { paintedKeepers } from '@/lib/room-art';
 
-/** Shopkeepers greet out loud as you walk in. */
-const greeters = ['The Armory', 'The Alchemist'];
 
 /** The keeper of a room: a written quote that opens the room, and a spoken one when pressed. */
 export function NpcDialogue({ location }: { location: string }) {
@@ -21,7 +19,6 @@ export function NpcDialogue({ location }: { location: string }) {
     setVisible(true);
     setSpoken(null);
     let hide = setTimeout(() => setVisible(false), 8500);
-    const greeting = greeters.includes(location) ? setTimeout(() => { const first = npcRecording(location, 0); if (!first) return; playNpcVoice(location, 0); setSpoken(first.line); }, 900) : undefined;
     const cancelVoices = scheduleNpcVoices(location, (npc) => {
       if (document.visibilityState !== 'visible') return;
       const recording = npcRecording(npc);
@@ -34,7 +31,6 @@ export function NpcDialogue({ location }: { location: string }) {
     });
     return () => {
       cancelVoices();
-      clearTimeout(greeting);
       stopNpcVoice();
       clearTimeout(hide);
     };

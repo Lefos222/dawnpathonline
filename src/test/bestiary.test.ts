@@ -6,7 +6,7 @@ import { dungeonRegions } from '@/lib/inn-rules';
 
 describe('bestiary', () => {
   it('records every huntable creature the server knows', () => {
-    expect(bestiary).toHaveLength(24);
+    expect(bestiary).toHaveLength(36);
     expect(bestiary.map((entry) => entry.name)).toEqual(monsters.map((monster) => monster.name));
   });
 
@@ -19,11 +19,12 @@ describe('bestiary', () => {
     expect(monsterLore).toHaveLength(bestiary.length);
   });
 
-  it('groups the eight regions in runs of three', () => {
+  it('groups the twelve regions in runs of three', () => {
     expect(bestiary[0]?.region).toBe(dungeonRegions[0]);
     expect(bestiary[2]?.region).toBe(dungeonRegions[0]);
     expect(bestiary[3]?.region).toBe(dungeonRegions[1]);
     expect(bestiary[23]?.region).toBe(dungeonRegions[7]);
+    expect(bestiary[35]?.region).toBe(dungeonRegions[11]);
   });
 
   it('matches the hunt rules used by the dungeon floor', () => {

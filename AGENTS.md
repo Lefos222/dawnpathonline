@@ -70,7 +70,13 @@ use the editor.
 
 - Keep Castle and Wheel of Fate numbers (costs, build times, yields, storage, prize table) identical in `src/lib/castle-rules.ts`, `src/lib/wheel-rules.ts` and the `dawn_castle`/`dawn_wheel` database functions; the client only previews, and a drifted preview shows costs the game then refuses.
 - Call castle and wheel actions through `gameAction` (actions prefixed `castle`/`wheel`), which routes them to their own transactional functions under the character lock; wheel spins carry a request ID so a retry never rerolls or charges twice.
-- The Inn's Innkeeper, guests and toilet door are painted into two hall pictures (wide and upright); their buttons sit on `.tavern-plane`, which is sized and anchored exactly like the cover-fitted picture, so change picture, plane ratio and anchor together. The Bone Dealer and Castle buildings stay separate sprites sized in container units of `.scene-stage`.
+- The Inn's Innkeeper, guests and toilet door are painted into two hall pictures (wide, and upright below 4:3); their buttons sit on `.tavern-plane`, sized and anchored like the cover-fitted picture, so change picture, ratio and anchor together. The Bone Dealer and Castle buildings stay sprites sized in `.scene-stage` container units.
 - Keep spoken NPC quotes in `npc-recordings.ts` as lists per speaker and play them through `playNpcVoice`; written chatter stays silent so voices never overlap.
 - Show the Blood bar only in the Inn, and keep the Wheel of Fate as its own menu room (`WheelRoom`), not an Inn figure; figures and keepers never get idle breathing or swaying animations.
 - Play the Astrion intro from `GameEntry` before `DawnGame` mounts on every opening; it holds no game state, so saves and sign-in are untouched.
+- Shops sell at the buyer's level with no level lock (`gearPrice`/`gearBonus`, mirrored in `dawn_loadout`); `requiredLevel` only limits victory drops.
+- Inn contracts come from the generator in `mission-variants.ts`; the `mission` action carries the contract `name` and `look` for display only, and the database still pays by tier 1-3.
+- Append monsters only at the end of `monsters`, extending `dawn_expand` hunt names and range, `dungeonRegions` and `monsterLore` together; list position is the Catacomb slot.
+- Keep the monthly board identical in `board-rules.ts` and `dawn_board` (one claim per UTC day, in order, layout seeded by year and month) via action `boardclaim`; the old `daily` action stays refused so both cannot pay.
+- `scheduleNpcVoices` owns every unprompted NPC line and remembers each keeper's last line so none repeats within ten minutes, even across room changes.
+- The inventory is `EquipmentInventory` with `hero-vault` classes and `inventory-v3-assets.ts`; it keeps `inventory-vault` only for the shared compact `AttributePanel` styling.

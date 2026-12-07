@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useServerFn } from '@tanstack/react-start';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { User } from '@supabase/supabase-js';
-import { Castle, Swords, Wine, Shield, FlaskConical, Skull, Rabbit, Users, Trophy, Backpack, Settings, ChevronRight, ChevronDown, Coins, Gem, Flame, Clock, Sparkles, Crosshair, Moon, Menu, X, Volume2, VolumeX, LogOut, Plus, Dices, Check, ArrowLeft, ScrollText, Eye, LoaderCircle } from 'lucide-react';
+import { Castle, Swords, Wine, Shield, FlaskConical, Skull, Rabbit, Users, Trophy, Backpack, Settings, ChevronRight, ChevronDown, Coins, Gem, Flame, Clock, Sparkles, Crosshair, Moon, Menu, X, Volume2, VolumeX, LogOut, Plus, Dices, Check, ArrowLeft, ScrollText, Eye, LoaderCircle, CalendarDays } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { art, races, classes, referenceArt, monsters, characterPortrait } from '@/lib/game-assets';
 import { AttributePanel } from './attribute-panel';
@@ -16,13 +16,15 @@ import { attributeCost, statDefinitions, classPrimaryStats, instantCost, mission
 import { catacombSecondsLeft, markCatacombFight } from '@/lib/catacomb-cooldown';
 import { supabase } from '@/integrations/supabase/client';
 import { lovable } from '@/integrations/lovable';
-import { ProgressionPanel, DailyReward } from './progression-panels';
+import { ProgressionPanel } from './progression-panels';
 import { playGameSound, setAudioLevels, startAmbientMusic, stopAmbientMusic, setAmbientTrack } from '@/lib/game-audio';
 import { installCursorEffects } from '@/lib/cursor-effects';
 import { uiArt } from '@/lib/crafted-assets';
 import {InnContracts} from './inn-contracts';
 import { TavernScene } from './tavern-scene';
 import { WheelRoom } from './wheel-room';
+import { DailyBoard } from './daily-board';
+import { boardClaimable } from '@/lib/board-rules';
 import { CastlePanel } from './castle-panel';
 import { GameSettings, defaultPreferences, type GamePreferences } from './game-settings';
 import { readWornTitle, writeWornTitle } from '@/lib/achievements';
@@ -73,7 +75,11 @@ export function DawnGame() {
   const remaining = character?.activity ? Math.max(0, Math.ceil((Date.parse(character.activity.ends) - now - offset) / 1000)) : 0;
   const missionPaused = missionAwaitingSpace(character?.activity ?? null, remaining, character?.inventory.length ?? 0);
   const catacombRest = now ? catacombSecondsLeft(now + offset) : 0;
-  const dailyClaimed = !!character && character.daily_date === new Date(now + offset).toISOString().slice(0, 10);
+  const [gifts, setGifts] = useState(false);
+  const greeted = useRef(false);
+  const giftReady = !!character && now > 0 && boardClaimable(character, now + offset);
+  // The board greets the player once per visit while today's gift is unclaimed.
+  useEffect(() => { if (giftReady && enteredUser && !greeted.current) { greeted.current = true; setGifts(true); } }, [giftReady, enteredUser]);
 
   useEffect(() => {
     void supabase.auth.getUser().then(({ data }) =>  {setUser(data.user);setAuthReady(true);});
@@ -139,19 +145,19 @@ export function DawnGame() {
   if(state.isError&&!character)return <div className="dawn-app login-screen"><img className="login-world" src={referenceArt.hub} alt="Moonlit cathedral"/><div className="login-vignette"/><div className="login-content"><h1>DAWN PATH</h1><h2>The realm did not answer</h2><p role="alert">Your character could not be loaded. The night may be restless.</p><Button className="gothic-button" disabled={state.isFetching} onClick={()=>void state.refetch()}>{state.isFetching?<LoaderCircle className="animate-spin"/>:<ChevronRight/>}Try again</Button><Button variant="ghost" onClick={()=>void supabase.auth.signOut()}><LogOut/>Sign out</Button></div></div>;
   if(character&&enteredUser!==user.id)return <div className="dawn-app login-screen character-selection"><img className="login-world" src={referenceArt.hub} alt="Moonlit cathedral"/><div className="login-vignette"/><div className="selection-content"><img className="selection-logo" src={art.logo} alt="DAWN PATH"/><h1>Choose your character</h1><div className="selection-portrait"><img src={characterArt} alt={`${character.gender} ${character.class}`}/><div className="portrait-ornament"/></div><h2>{character.name}</h2><p>Level {character.level} · {character.race} · {character.class}</p><Button className="gothic-button" onClick={()=>{setEnteredUser(user.id);setLocation('The Inn');startAmbientMusic();}}>Enter the realm<ChevronRight/></Button><Button variant="ghost" onClick={()=>supabase.auth.signOut()}><LogOut/>Switch account</Button></div></div>;
   return <div className="dawn-app">
-    <ReferenceStage location={location} character={character} characterArt={characterArt} creation={creationOpen} signedIn={!!user} onGo={name=>{if(character){setCreationOpen(false);go(name);}}} onCreation={()=>setCreationOpen(true)} onSignIn={()=>setAuthOpen(true)} onSettings={()=>setSettingsOpen(true)} onCloseCreation={()=>{if(character)setCreationOpen(false);}} onRefill={()=>act('refill')} busy={busy} title={wornTitle} worldLayer={creationOpen||!character||result?undefined:location==='The Inn'?<TavernScene character={character} busy={busy} act={act} boardOpen={board} onBoard={()=>setBoard(open=>!open)} onRefill={()=>act('refill')}/>:location==='The Castle'?<CastlePanel character={character} castle={lands.data?.castle} busy={busy} now={now+offset} run={run}/>:location==='Wheel of Fate'?<WheelRoom character={character} spins={lands.data?.wheel?.spins} run={run} onLeave={()=>go('The Inn')}/>:undefined} creationChildren={<CharacterCreation busy={busy} error={error} onCreate={payload=>act('create',payload)}/>}>
+    <ReferenceStage location={location} character={character} characterArt={characterArt} creation={creationOpen} signedIn={!!user} onGo={name=>{if(character){setCreationOpen(false);go(name);}}} onCreation={()=>setCreationOpen(true)} onSignIn={()=>setAuthOpen(true)} onSettings={()=>setSettingsOpen(true)} onCloseCreation={()=>{if(character)setCreationOpen(false);}} onRefill={()=>act('refill')} busy={busy} title={wornTitle} worldLayer={creationOpen||!character||result?undefined:<>{gifts&&<DailyBoard character={character} now={now+offset} busy={busy} run={action=>run(action)} onClose={()=>setGifts(false)}/>}{location==='The Inn'?<TavernScene character={character} busy={busy} act={act} boardOpen={board} onBoard={()=>setBoard(open=>!open)} giftReady={giftReady} onGifts={()=>setGifts(true)} onRefill={()=>act('refill')}/>:location==='The Castle'?<CastlePanel character={character} castle={lands.data?.castle} busy={busy} now={now+offset} run={run}/>:location==='Wheel of Fate'?<WheelRoom character={character} spins={lands.data?.wheel?.spins} run={run} onLeave={()=>go('The Inn')}/>:undefined}</>} creationChildren={<CharacterCreation busy={busy} error={error} onCreate={payload=>act('create',payload)}/>}>
     <div key={location} className={`reference-content ${creationOpen?'hidden':''} ${['The Inn','The Castle','Wheel of Fate','Cathedral'].includes(location)?'scene-clear':''}`}>
       {error && <div role="alert" className="game-error">{error}<Button variant="ghost" size="icon" aria-label="Dismiss error" onClick={() => setError('')}><X/></Button></div>}
       {state.error && <div className="game-error" role="alert">Your character could not be loaded.<Button variant="ghost" onClick={() => state.refetch()}>Try again</Button></div>}
       {character?.activity && <section className="active-mission"><div className="active-icon"><Clock/></div><div><span className="eyebrow">{remaining ? 'ACTIVITY IN PROGRESS' : 'ACTIVITY COMPLETE'}</span><h2>{character.activity.name}</h2></div><strong className="countdown">{time}</strong>{remaining ? character.activity.type==='mission' ? <Button className="gothic-button" disabled={busy} onClick={() => act('instant')}>Finish now <Currency kind="petals" amount={instantCost(remaining)}/></Button> : <Button variant="outline" disabled={busy} onClick={() => act('cancel')}>Abandon shift</Button> : missionPaused ? <div className="mission-paused" role="status"><Backpack/><span>Backpack full — the mission is paused<small>Sell or equip an item and it resumes by itself.</small></span></div> : <Button className="gothic-button" disabled={busy} onClick={() => act(character.activity?.type==='mission' ? 'battle' : 'complete')}>{character.activity.type==='mission' ? 'Enter battle' : 'Collect Gold'}<Swords/></Button>}</section>}
-      {location === 'The Inn' && board && character && <InnContracts character={character} busy={busy} onClose={()=>setBoard(false)} onAccept={id=>{void act('mission',{id});setBoard(false);}}/>}
+      {location === 'The Inn' && board && character && <InnContracts character={character} busy={busy} onClose={()=>setBoard(false)} onAccept={(id,contract)=>{void act('mission',{id,name:contract.name,look:contract.look});setBoard(false);}}/>}
       {location === 'The Sanctum' && character && <AttributePanel character={character} busy={busy} act={act}/>}
       {['Inventory','The Armory','The Stable'].includes(location)&&<ProgressionPanel location={location} character={character} busy={busy} act={act}/>}
 
       <WorldPanel location={location} character={character} busy={busy} act={act} userId={user?.id??null} onSignIn={()=>setAuthOpen(true)} now={now+offset} onGo={go} title={wornTitle} onTitle={wearTitle}/>
-      {location==='Cathedral'&&character&&<DailyReward character={character} busy={busy} claimable={!dailyClaimed} onClaim={()=>act('daily')}/>}
+      {location==='Cathedral'&&character&&<section className="daily-section"><div><CalendarDays/><div><h2>The daily board</h2><p>{giftReady?'Today’s gift is waiting.':'Today’s gift is claimed. Return tomorrow.'}</p></div></div><Button className="gothic-button" onClick={()=>setGifts(true)}>Open the board</Button></section>}
     </div>
-    {!creationOpen&&!['The Coven','Mail','Hall of Fame','The Castle','Wheel of Fate'].includes(location)&&<WorldChat userId={user?.id??null} onSignIn={()=>setAuthOpen(true)}/>}
+    {!creationOpen&&!['The Coven','Mail','Hall of Fame','The Castle','Wheel of Fate','Inventory'].includes(location)&&<WorldChat userId={user?.id??null} onSignIn={()=>setAuthOpen(true)}/>}
     {result&&character&&(result.log?.length?<BattlePanel key={result.title+String(result.maxHp)} result={result} character={character} onClose={()=>setResult(undefined)} onRepeat={location==='Abyssal Catacombs'&&catacombRest===0&&result.monster!==undefined?()=>{const slot=result.monster??0;setResult(undefined);void act('hunt',{slot});}:undefined}/>:<div className="in-frame-result" role="dialog" aria-label={result.title??'Reward'}><h2>{result.title}</h2><div className="result-rewards"><Currency amount={result.gold??0}/><span><Sparkles/>{result.xp??0} XP</span></div><Button className="gothic-button" onClick={()=>setResult(undefined)}>Continue<ChevronRight/></Button></div>)}
     {authOpen&&<div className="in-frame-result auth-modal" role="dialog" aria-label="Sign in"><Button variant="ghost" size="icon" className="result-close" aria-label="Close sign in" onClick={()=>setAuthOpen(false)}><X/></Button><h2>Answer the night’s call</h2><p>Your bloodline. Your character. Your destiny.</p><img src={art.logo} alt="DAWN PATH"/><p className="modal-copy">The cathedral gates await. Enter the eternal night with your Google account.</p><Button className="google-button" disabled={busy} onClick={signIn}>{busy ? <LoaderCircle className="animate-spin"/> : <GoogleMark/>}Continue with Google</Button>{error && <p role="alert" className="text-destructive">{error}</p>}<span className="auth-footnote"><Shield size={13}/> One account. One character. One shared world.</span></div>}
 

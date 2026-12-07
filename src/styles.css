@@ -3022,7 +3022,8 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
 
 /* ===== Inn v3: the Innkeeper, guests and toilet door are painted in; buttons ride a plane locked to the painting ===== */
 .tavern-tall-art { display: none; }
-.tavern-plane { position: absolute; z-index: 3; left: 50%; top: 50%; width: max(100cqw, 177.778cqh); height: max(100cqh, 56.25cqw); transform: translate(-50%, -50%); pointer-events: none; }
+.staged-tavern .reference-world-art { object-position: 100% center !important; }
+.tavern-plane { position: absolute; z-index: 3; left: 100%; top: 50%; width: max(100cqw, 177.778cqh); height: max(100cqh, 56.25cqw); transform: translate(-100%, -50%); pointer-events: none; }
 .tavern-spot { position: absolute; padding: 0 !important; height: auto; min-width: 44px; min-height: 44px; background: none !important; border: 0 !important; border-radius: 12px; overflow: visible; pointer-events: auto; white-space: normal; transition: box-shadow .25s ease, background .25s ease; }
 .tavern-spot:hover, .tavern-spot:focus-visible { background: radial-gradient(closest-side, color-mix(in oklab, var(--blood-bright) 30%, transparent), transparent) !important; box-shadow: 0 0 26px color-mix(in oklab, var(--blood-bright) 55%, transparent); }
 .tavern-spot.tavern-keeper { left: 82%; top: 25%; width: 15%; height: 30%; right: auto; bottom: auto; aspect-ratio: auto; }
@@ -3031,13 +3032,13 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
 .tavern-spot.tavern-keeper .tavern-bubble { left: auto; right: 10%; transform: none; }
 .tavern-figure, .tavern-figure > img, .tavern-spot { animation: none !important; }
 .tavern-dealer { left: 5%; bottom: 9%; }
-@container stage (max-aspect-ratio: 1/1) {
+@container stage (max-aspect-ratio: 4/3) {
   .staged-tavern .reference-world-art:not(.tavern-tall-art) { display: none; }
   .staged-tavern .tavern-tall-art { display: block; object-position: 85% center !important; }
   .tavern-plane { left: 85%; width: max(100cqw, 66.667cqh); height: max(100cqh, 150cqw); transform: translate(-85%, -50%); }
   .tavern-spot.tavern-keeper { left: 77%; top: 33%; width: 22%; height: 19%; }
   .tavern-spot.tavern-door { left: 32%; top: 32%; width: 11%; height: 10%; }
-  .tavern-dealer { left: -2%; bottom: 12%; height: min(34cqh, 52cqw); }
+  .tavern-dealer { left: -2%; bottom: 8%; height: min(36cqh, 46cqw); }
 }
 /* Painted keepers answer when pressed. */
 .keeper-hit { position: absolute; z-index: 2; right: 1%; top: 12%; width: 26%; height: 72%; padding: 0; border: 0; border-radius: 40% 40% 8px 8px; background: none; transition: background .25s ease; }
@@ -3061,3 +3062,122 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
 .equipment-shop .merchant-inspector { padding: 8px; border-radius: 6px; background: linear-gradient(180deg, color-mix(in oklab, var(--shop-accent) 10%, transparent), transparent 60%); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--shop-accent) 30%, transparent); }
 .equipment-shop .merchant-inspector > img { filter: drop-shadow(0 0 16px color-mix(in oklab, var(--shop-accent) 45%, transparent)); }
 .equipment-shop .merchant-inspector h3 { color: color-mix(in oklab, var(--shop-accent) 35%, var(--foreground)); }
+
+/* ===== Inventory v3: the armoury chest (hero | worn list | backpack and item card) ===== */
+:root { --vault-chest: url('/__l5e/assets-v1/f9372c5d-bad0-4621-af53-f292cbfe418f/chest.webp'); --vault-slot: url('/__l5e/assets-v1/dbf5f114-30ef-4f0b-b4e5-1cde21245e0c/slot.webp'); }
+.dawn-app .reference-content:has(.hero-vault) { inset: 9% 2.5% 4%; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; overflow: hidden; }
+.dawn-app .inventory-vault.hero-vault { height: 100%; max-width: none; margin: 0 !important; display: flex; flex-direction: column; gap: 8px; padding: clamp(26px, 5%, 56px) clamp(22px, 4.2%, 60px) clamp(18px, 3.4%, 44px); background: var(--vault-chest) center / 100% 100% no-repeat !important; overflow: hidden; }
+.vault-tabs { display: none; }
+.vault-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.35fr) minmax(0, 1.05fr); gap: clamp(12px, 2%, 28px); }
+.vault-hero, .vault-worn, .vault-bag { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.hero-vault h3 { display: flex; align-items: center; gap: 7px; margin: 0; font-family: var(--font-heading); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+.hero-vault h3 svg { width: 15px; height: 15px; color: var(--blood-bright); }
+.hero-vault h3 > span { margin-left: auto; font-size: 12px; color: var(--foreground); letter-spacing: 0; }
+.vault-hero { align-items: center; text-align: center; }
+.vault-arch { position: relative; flex: 1 1 0; min-height: 110px; max-height: 420px; aspect-ratio: 2 / 3; max-width: 100%; }
+.vault-portrait { position: absolute; left: 14%; right: 14%; top: 12%; bottom: 9%; width: 72%; height: 79%; object-fit: cover; object-position: top; border-radius: 46% 46% 4px 4px / 30% 30% 4px 4px; }
+.vault-arch-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; filter: drop-shadow(0 6px 10px var(--background)); }
+.vault-hero h2 { margin: 0; font-family: var(--font-heading); font-size: clamp(16px, 1.6vw, 22px); color: var(--gold); overflow-wrap: anywhere; }
+.vault-kin { margin: 0; font-size: 13px; color: var(--muted-foreground); }
+.vault-level { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 8px; font-family: var(--font-heading); font-size: 12px; color: var(--foreground); }
+.vault-level progress { width: 100%; height: 8px; appearance: none; border: 1px solid var(--gold-muted); border-radius: 4px; background: var(--background); overflow: hidden; }
+.vault-level progress::-webkit-progress-bar { background: var(--background); }
+.vault-level progress::-webkit-progress-value { background: linear-gradient(90deg, var(--primary), var(--blood-bright)); }
+.vault-level progress::-moz-progress-bar { background: linear-gradient(90deg, var(--primary), var(--blood-bright)); }
+.vault-level small { grid-column: 1 / -1; font-family: var(--font-sans); font-size: 11px; color: var(--muted-foreground); }
+.vault-tally { width: 100%; margin: 0; display: grid; gap: 3px; }
+.vault-tally > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 9px; border-radius: 3px; background: color-mix(in oklab, var(--background) 72%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold-muted) 45%, transparent); font-size: 12px; }
+.vault-tally dt { display: flex; align-items: center; gap: 6px; color: var(--muted-foreground); }
+.vault-tally dt svg { width: 13px; height: 13px; color: var(--gold); }
+.vault-tally dd { margin: 0; font-family: var(--font-heading); color: var(--foreground); }
+.vault-slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 4px 8px; flex: 1 1 0; min-height: 0; max-height: 300px; }
+.dawn-app .vault-slot { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-content: stretch; gap: 8px; height: 100%; min-height: 40px; padding: 2px 8px 2px 2px; border: 0; border-radius: 4px; background: color-mix(in oklab, var(--background) 62%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold-muted) 35%, transparent); text-align: left; white-space: normal; transition: box-shadow .2s ease, background .2s ease; }
+.dawn-app .vault-slot:hover, .dawn-app .vault-slot.selected { background: color-mix(in oklab, var(--primary) 22%, var(--background)); box-shadow: inset 0 0 0 1px var(--gold); }
+.vault-box { position: relative; display: grid; place-items: center; height: 100%; max-height: 52px; min-height: 36px; aspect-ratio: 1; background: var(--vault-slot) center / 100% 100% no-repeat; }
+.vault-box > img { width: 74%; height: 74%; object-fit: contain; filter: drop-shadow(0 2px 3px var(--background)); }
+.vault-box > svg { width: 42%; height: 42%; color: color-mix(in oklab, var(--gold-muted) 70%, transparent); }
+.vault-slot-text { display: grid; min-width: 0; line-height: 1.15; }
+.vault-slot-text small { font-family: var(--font-heading); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-muted); }
+.vault-slot-text strong { font-size: 12px; font-weight: 600; color: var(--foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vault-slot.empty .vault-slot-text strong { color: var(--muted-foreground); font-weight: 400; font-style: italic; }
+.vault-slot-text em { font-style: normal; font-size: 11px; color: var(--gold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vault-slot.rarity-Uncommon .vault-slot-text strong { color: oklch(0.78 0.12 150); }
+.vault-slot.rarity-Rare .vault-slot-text strong { color: oklch(0.76 0.11 240); }
+.vault-slot.rarity-Epic .vault-slot-text strong { color: oklch(0.74 0.16 310); }
+.hero-vault .vault-worn .inventory-attributes { flex: 0 0 auto; }
+.vault-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; flex: 0 0 auto; }
+.dawn-app .vault-cell { position: relative; aspect-ratio: 1; height: auto; width: 100%; padding: 0; border: 0; border-radius: 0; background: var(--vault-slot) center / 100% 100% no-repeat; opacity: 1; transition: filter .2s ease, transform .15s ease; }
+.dawn-app .vault-cell.empty { filter: brightness(.62) saturate(.7); }
+.dawn-app .vault-cell:not(.empty):hover { transform: translateY(-2px); filter: brightness(1.15); }
+.dawn-app .vault-cell.selected { filter: brightness(1.2) drop-shadow(0 0 8px var(--gold)); }
+.vault-cell > img { width: 70%; height: 70%; object-fit: contain; filter: drop-shadow(0 2px 3px var(--background)); }
+.vault-cell .upgrade-mark { position: absolute; right: 12%; top: 12%; width: 14px; height: 14px; color: oklch(0.8 0.17 150); }
+.vault-cell .dust-mark { position: absolute; left: 12%; top: 12%; width: 12px; height: 12px; color: var(--blood-bright); }
+.vault-potions { display: flex; flex-wrap: wrap; gap: 6px; }
+.vault-potions button { height: 38px; padding: 2px 8px; gap: 4px; }
+.vault-potions img { width: 26px; height: 26px; object-fit: contain; }
+.vault-potions svg { width: 12px; height: 12px; }
+.vault-card, .vault-hint { flex: 1 1 0; min-height: 0; margin: 0; padding: 10px 12px; border-radius: 4px; background: linear-gradient(180deg, color-mix(in oklab, var(--primary) 14%, var(--background)), color-mix(in oklab, var(--background) 88%, transparent)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold-muted) 60%, transparent), inset 0 0 0 4px color-mix(in oklab, var(--background) 70%, transparent); }
+.vault-hint { display: grid; place-items: center; text-align: center; font-family: var(--font-story); font-style: italic; font-size: 15px; color: var(--muted-foreground); }
+.vault-card { display: flex; flex-direction: column; gap: 5px; overflow: hidden; }
+.vault-card-head { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.vault-card-head .vault-box { height: 52px; }
+.vault-card-head h3 { display: block; font-size: 15px; letter-spacing: 0; text-transform: none; overflow-wrap: anywhere; }
+.vault-card .item-rarity { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-muted); }
+.vault-card p { margin: 0; font-size: 13px; }
+.vault-card .item-compare, .vault-card .item-quality { display: flex; align-items: center; gap: 5px; font-size: 12px; }
+.vault-card .item-compare svg, .vault-card .item-quality svg { width: 13px; height: 13px; }
+.vault-card .is-upgrade { color: oklch(0.8 0.17 150); }
+.vault-card .is-downgrade { color: var(--blood-bright); }
+.vault-card-actions, .vault-card .sale-confirm { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; }
+.vault-card .sale-confirm p { grid-column: 1 / -1; }
+.dawn-app .vault-card-actions button, .dawn-app .vault-card .sale-confirm button { min-height: 40px; height: auto; font-size: 12px; white-space: normal; }
+@media (max-width: 1250px) {
+  .vault-body { grid-template-columns: minmax(0, .62fr) minmax(0, 1.3fr) minmax(0, 1fr); gap: 12px; }
+  .vault-tally > div:nth-child(2) { display: none; }
+}
+@media (max-width: 900px) {
+  .dawn-app .reference-world .reference-content:has(.hero-vault) { position: fixed; inset: 56px 6px 6px; width: auto; height: auto; margin: 0; z-index: 9; }
+  .dawn-app .inventory-vault.hero-vault { height: 100%; padding: 14px 16px; gap: 6px; overflow: hidden; }
+  .vault-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; flex-shrink: 0; }
+  .dawn-app .vault-tabs button { min-height: 44px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: color-mix(in oklab, var(--background) 60%, transparent); font-family: var(--font-heading); font-size: 12px; gap: 6px; }
+  .dawn-app .vault-tabs button[aria-selected=true] { border-bottom-color: var(--blood-bright); color: var(--gold); background: color-mix(in oklab, var(--primary) 24%, var(--background)); }
+  .vault-body { grid-template-columns: minmax(0, 1fr); }
+  .vault-pane-hero .vault-worn, .vault-pane-hero .vault-bag, .vault-pane-worn .vault-hero, .vault-pane-worn .vault-bag, .vault-pane-bag .vault-hero, .vault-pane-bag .vault-worn { display: none; }
+  .vault-slots { max-height: none; }
+  .vault-tally > div:nth-child(2) { display: flex; }
+  .vault-grid { gap: 6px; }
+  .dawn-app .vault-card-actions button, .dawn-app .vault-card .sale-confirm button { min-height: 44px; }
+}
+
+/* ===== Daily board ===== */
+.dawn-app .daily-board { width: min(640px, 94%) !important; display: flex; flex-direction: column; gap: 10px; }
+.daily-board > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.daily-board > header > div { display: flex; align-items: center; gap: 8px; color: var(--gold); }
+.daily-board > header h2 { margin: 0; font-family: var(--font-heading); font-size: 17px; }
+.board-grid { width: 100%; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.board-cell { position: relative; display: grid; justify-items: center; align-content: end; gap: 2px; height: clamp(46px, 8cqh, 64px); min-width: 0; padding: 3px 3px 5px; border-radius: 4px; background: color-mix(in oklab, var(--background) 70%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold-muted) 40%, transparent); }
+.board-cell small { position: absolute; left: 4px; top: 2px; font-family: var(--font-heading); font-size: 9px; color: var(--gold-muted); }
+.board-cell img, .board-cell svg:not(.board-check) { width: 24px; height: 24px; object-fit: contain; color: var(--gold); }
+.board-cell svg[aria-label=Blood] { color: var(--blood-bright); }
+.board-cell strong { font-family: var(--font-heading); font-size: 11px; color: var(--foreground); line-height: 1; }
+.board-cell.is-rich { box-shadow: inset 0 0 0 1px var(--blood-bright), inset 0 0 14px color-mix(in oklab, var(--primary) 50%, transparent); }
+.board-cell.is-claimed { filter: grayscale(.8) brightness(.6); }
+.board-cell.is-next { box-shadow: inset 0 0 0 2px var(--gold), 0 0 14px color-mix(in oklab, var(--gold) 55%, transparent); background: color-mix(in oklab, var(--primary) 30%, var(--background)); }
+.board-cell.is-tomorrow { box-shadow: inset 0 0 0 1px var(--gold); }
+.board-check { position: absolute; right: 3px; bottom: 3px; width: 14px; height: 14px; color: oklch(0.8 0.17 150); filter: none; }
+.board-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.board-foot p { margin: 0; font-size: 14px; }
+.board-foot p strong { color: var(--gold); }
+.dawn-app .board-foot button { min-height: 44px; }
+.board-note { color: var(--muted-foreground); font-size: 11px; text-align: center; }
+.dawn-app .tavern-gifts { position: absolute; z-index: 5; right: 3%; top: 11%; min-height: 40px; gap: 6px; padding: 0 12px; border: 1px solid var(--gold-muted); background: color-mix(in oklab, var(--background) 78%, transparent); color: var(--gold); font-family: var(--font-heading); font-size: 12px; }
+.tavern-gifts svg { width: 15px; height: 15px; }
+.tavern-gifts > i { width: 9px; height: 9px; border-radius: 50%; background: var(--blood-bright); box-shadow: 0 0 8px var(--blood-bright); }
+.shop-level { font-family: var(--font-heading); font-size: 11px; color: var(--gold); letter-spacing: .06em; }
+@media (max-width: 900px) {
+  .dawn-app .daily-board { position: fixed !important; }
+  .board-grid { gap: 3px; }
+  .board-cell strong { font-size: 10px; }
+  .dawn-app .tavern-gifts { right: 8px; top: 100px; min-height: 44px; }
+}
