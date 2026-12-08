@@ -3506,3 +3506,44 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
 .gate-error { margin: 0; font-size: 12px; color: var(--destructive); }
 .reference-creation-back { position: absolute; left: 2%; top: 2%; z-index: 5; height: 30px; font-size: 12px; color: var(--gold); background: color-mix(in oklab, var(--background) 70%, transparent); }
 @media (max-height: 620px) { .gate-roster button img { display: none; } .gate-roster button { padding: 3px; } }
+
+/* ==========================================================================
+   Every PC resolution. The shell is locked to the window, so the menu rail and
+   the room panel must fit it: the destination list scrolls inside the rail
+   when the window is short instead of running past the frame, the rail
+   compacts on laptop screens, and short windows hand their freed height to
+   the room panel. Rules stop at 900px, where the phone/tablet layout takes over.
+   ========================================================================== */
+@media (min-width: 901px) {
+  .reference-nav,
+  .reference-creation-links {
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--gold-muted) transparent;
+  }
+}
+
+/* Laptop windows (1366x768, 1280x720, 1152x864, 1440x900): a compact rail fits
+   all thirteen destinations above the footer, and the panel gains height. */
+@media (min-width: 901px) and (max-height: 900px) {
+  .reference-sidebar { gap: 6px; padding: 10px 8px; }
+  .dawn-app .reference-logo-hit.menu-brand { padding: 2px 6px !important; }
+  .brand-sigil { width: 30px; height: 30px; }
+  .brand-sigil img { width: 24px; height: 24px; }
+  .dawn-app .gothic-divider { height: 16px; margin: 2px 0; }
+  .nav-heading { margin: 8px 4px 4px; }
+  .dawn-app .reference-nav { gap: 0; }
+  .dawn-app .reference-nav-button.clean-nav-item,
+  .dawn-app .reference-creation-links .clean-nav-item { height: 34px !important; min-height: 34px; font-size: 12px; }
+  .reference-content { inset: 14% 33% 14% 4%; }
+}
+
+/* Short windows (1024x600 netbooks, small laptop displays): icon-sized rows,
+   and the room panel keeps as much height as the scene can spare. */
+@media (min-width: 901px) and (max-height: 720px) {
+  .nav-heading { display: none; }
+  .dawn-app .reference-nav-button.clean-nav-item,
+  .dawn-app .reference-creation-links .clean-nav-item { height: 30px !important; min-height: 30px; font-size: 11px; }
+  .reference-content { inset: 11% 33% 11% 4%; }
+}

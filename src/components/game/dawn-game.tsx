@@ -12,7 +12,7 @@ import { ReferenceStage } from './reference-stage';
 import { WorldPanel } from './world-panels';
 import { WorldChat } from './world-chat';
 import { gameAction } from '@/lib/game.functions';
-import { attributeCost, statDefinitions, classPrimaryStats, instantCost, missionDefinitions, validName, xpRequired, missionAwaitingSpace, type Character, type GameResponse } from '@/lib/game-rules';
+import { attributeCost, statDefinitions, classPrimaryStats, instantCost, missionDefinitions, validName, cleanName, xpRequired, missionAwaitingSpace, type Character, type GameResponse } from '@/lib/game-rules';
 import { catacombSecondsLeft, markCatacombFight } from '@/lib/catacomb-cooldown';
 import { supabase } from '@/integrations/supabase/client';
 import { lovable } from '@/integrations/lovable';
@@ -211,16 +211,16 @@ function CharacterCreation({busy,error,onCreate,onBack}:{busy:boolean;error:stri
   const orderedRaces=[races[0],races[1],races[3],races[2]];
   const orderedClasses=[classes[2],classes[0],classes[1],classes[3]];
   const preview=characterPortrait(chosenClass,gender);
-  return <form className="reference-character-form" onSubmit={e=>{e.preventDefault();if(validName(name))onCreate({name,race,class:chosenClass,gender});}}>
+  return <form className="reference-character-form" onSubmit={e=>{e.preventDefault();const named=cleanName(name);if(validName(named))onCreate({name:named,race,class:chosenClass,gender});}}>
     <div className="reference-creation-title"><img src={uiArt.title} alt=""/><h2>CHOOSE YOUR NAME AND CHARACTER!</h2></div>
     <div className="reference-selections">
       <h3>RACE</h3><div className="reference-choice-grid">{orderedRaces.map(r=><Button key={r.name} variant="ghost" type="button" className={`reference-choice ${race===r.name?'selected':''}`} onClick={()=>setRace(r.name)} aria-pressed={race===r.name}><img src={r.image} alt=""/><span>{r.name}</span></Button>)}</div>
       <h3>CLASS</h3><div className="reference-choice-grid">{orderedClasses.map(c=><Button key={c.name} variant="ghost" type="button" className={`reference-choice ${chosenClass===c.name?'selected':''}`} onClick={()=>setClass(c.name)} aria-pressed={chosenClass===c.name}><img src={characterPortrait(c.name,gender)} alt=""/><span>{c.name}</span></Button>)}</div>
       <div className="reference-class-copy"><strong>{selected.name.toUpperCase()}:</strong><p>{selected.description.toUpperCase()}</p></div>
     </div>
-    <div className="reference-character-preview"><h3>YOUR CHARACTER</h3><div className="reference-portrait"><div className="portrait-ornament"/><img className="reference-portrait-face" src={preview} alt={`${gender} ${race} ${chosenClass}`}/><div className="reference-gender">{['Female','Male'].map(g=><Button key={g} variant="ghost" type="button" className={gender===g?'selected':''} aria-label={g} aria-pressed={gender===g} onClick={()=>setGender(g)}>{g==='Female'?'♀':'♂'}</Button>)}</div></div><label htmlFor="character-name">YOUR NAME</label><div className="reference-name"><img src={referenceArt.name} alt=""/><input id="character-name" aria-label="YOUR NAME" value={name} onChange={e=>setName(e.target.value)} minLength={3} maxLength={16} pattern="[A-Za-z0-9]{3,16}" required autoComplete="off"/><Button variant="ghost" type="button" aria-label="Generate character name" onClick={()=>setName(['Nyx','Vesper','Morrigan','Ashborn'][Math.floor(Math.random()*4)]??'Nyx')}><Dices/></Button></div></div>
+    <div className="reference-character-preview"><h3>YOUR CHARACTER</h3><div className="reference-portrait"><div className="portrait-ornament"/><img className="reference-portrait-face" src={preview} alt={`${gender} ${race} ${chosenClass}`}/><div className="reference-gender">{['Female','Male'].map(g=><Button key={g} variant="ghost" type="button" className={gender===g?'selected':''} aria-label={g} aria-pressed={gender===g} onClick={()=>setGender(g)}>{g==='Female'?'♀':'♂'}</Button>)}</div></div><label htmlFor="character-name">YOUR NAME</label><div className="reference-name"><img src={referenceArt.name} alt=""/><input id="character-name" aria-label="YOUR NAME" value={name} onChange={e=>setName(e.target.value)} minLength={3} maxLength={16} pattern="[A-Za-z0-9]+( [A-Za-z0-9]+)*" title="Letters, numbers and single spaces" required autoComplete="off"/><Button variant="ghost" type="button" aria-label="Generate character name" onClick={()=>setName(['Nyx Ashborn','Vesper Morrigan','Morrigan Vale','Ashborn Nyx'][Math.floor(Math.random()*4)]??'Nyx Ashborn')}><Dices/></Button></div></div>
     {onBack&&<Button variant="ghost" type="button" className="reference-creation-back" onClick={onBack}><ChevronLeft/>My characters</Button>}
     {error&&<p className="reference-creation-error" role="alert">{error}</p>}
-    <Button variant="ghost" className="reference-save" type="submit" aria-label="Save & enter" disabled={busy||!validName(name)}><img src={referenceArt.save} alt="Save & enter"/></Button>
+    <Button variant="ghost" className="reference-save" type="submit" aria-label="Save & enter" disabled={busy||!validName(cleanName(name))}><img src={referenceArt.save} alt="Save & enter"/></Button>
   </form>;
 }
