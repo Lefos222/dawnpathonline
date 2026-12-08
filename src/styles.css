@@ -747,7 +747,8 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
 }
 .reference-world-art.generated-scene { object-position:78% center; }
 .reference-content:has(.arena-screen) { right:33%; }
-.arena-opponents { grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); }
+.arena-opponents { grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); align-content:start; }
+.arena-opponent { min-width:0; }
 .backpack-cell { aspect-ratio:1.8; }
 .reference-world:has(.arena-screen) .npc-dialogue { bottom:18%; right:5%; width:25%; }
 .reference-world:has(.arena-screen) .npc-dialogue p { display:block; }

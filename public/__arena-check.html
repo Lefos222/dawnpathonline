@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>arena layout check</title>
+<link rel="stylesheet" href="/src/styles.css?direct">
+<style>body{margin:0;background:#0b0709;color:#e8dcc6;font-family:serif}</style>
+</head>
+<body>
+<div class="arena-opponents" id="grid"></div>
+<script>
+const names=['Dark Lady','Yolanda Wilson','Shadow Executioner','Plague Bringer'];
+const box=document.getElementById('grid');
+document.getElementById('grid').innerHTML=Array.from({length:12},(_,i)=>
+  '<article class="arena-opponent"><div class="opponent-portrait"><img src="/favicon.ico" alt=""><div class="portrait-ornament"></div></div>'+
+  '<h3>'+names[i%4]+' '+(i+1)+'</h3><p>Human · Shadow Assassin</p>'+
+  '<div class="opponent-numbers"><span>Level '+(i+3)+'</span><span>'+(120+i*7)+' Honor</span></div>'+
+  '<small>Combat rating '+(88+i)+'</small><button class="gothic-button">Challenge</button></article>').join('');
+</script>
+</body>
+</html>
