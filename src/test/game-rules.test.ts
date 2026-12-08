@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validName, xpRequired, attributeCost, instantCost, regenerateEnergy, missionDefinitions, statDefinitions, classPrimaryStats, equipmentSlots, backpackCapacity, backpackHasSpace, missionAwaitingSpace, gearCatalog, gearPrice, arenaCooldownSeconds, gearBonus, huntRules,adventureCost,dailyBloodRefills,bloodRefillAmount,refillRemaining,potionPrice,potionBonus,missionGoldBase,secondaryGearBonus,itemStats,itemStatLabel,itemPower,catalogStatLabel } from '@/lib/game-rules';
+import { validName, cleanName, xpRequired, attributeCost, instantCost, regenerateEnergy, missionDefinitions, statDefinitions, classPrimaryStats, equipmentSlots, backpackCapacity, backpackHasSpace, missionAwaitingSpace, gearCatalog, gearPrice, arenaCooldownSeconds, gearBonus, huntRules,adventureCost,dailyBloodRefills,bloodRefillAmount,refillRemaining,potionPrice,potionBonus,missionGoldBase,secondaryGearBonus,itemStats,itemStatLabel,itemPower,catalogStatLabel } from '@/lib/game-rules';
 describe('DAWN PATH rules', () => {
   it('charges zero Gold for adventure completion',()=>expect(adventureCost).toBe(0));
   it('allows exactly two daily refills',()=>{expect(dailyBloodRefills).toBe(2);expect(refillRemaining(0)).toBe(2);expect(refillRemaining(1)).toBe(1);expect(refillRemaining(2)).toBe(0);});
@@ -17,7 +17,8 @@ describe('DAWN PATH rules', () => {
   it('keeps the player Arena cooldown at ten minutes',()=>{expect(arenaCooldownSeconds).toBe(600);});
   it('offers exactly twelve independently trainable stats to every class',()=>{expect(statDefinitions.length).toBe(12);expect(new Set(statDefinitions.map(s=>s.key)).size).toBe(12);for(const keys of Object.values(classPrimaryStats))for(const k of keys)expect(statDefinitions.some(s=>s.key===k)).toBe(true);});
   it('continues increasing XP requirements beyond the old level cap',()=>{expect(xpRequired(151)).toBeGreaterThan(xpRequired(150));expect(xpRequired(1000)).toBe(Math.floor(40*1000**1.4));});
-  it('accepts only alphanumeric names of 3–16 characters', () => { expect(validName('Nyx')).toBe(true); expect(validName('Ab')).toBe(false); expect(validName('a'.repeat(17))).toBe(false); expect(validName('Dark Lady')).toBe(false); });
+  it('accepts letters, numbers and single spaces in 3–16 characters', () => { expect(validName('Nyx')).toBe(true); expect(validName('Dark Lady')).toBe(true); expect(validName('Ab')).toBe(false); expect(validName('a'.repeat(17))).toBe(false); expect(validName(' Dark Lady')).toBe(false); expect(validName('Dark  Lady')).toBe(false); expect(validName('Dark-Lady')).toBe(false); });
+  it('trims and collapses the spaces a player types into a name', () => { expect(cleanName('  Dark   Lady ')).toBe('Dark Lady'); expect(validName(cleanName('  Dark   Lady '))).toBe(true); });
   it('requires floor(40 × level^1.4) XP', () => { expect(xpRequired(1)).toBe(40); expect(xpRequired(10)).toBe(Math.floor(40 * 10 ** 1.4)); });
   it('prices each purchased attribute independently', () => { expect(attributeCost(0)).toBe(5); expect(attributeCost(1)).toBe(7); });
   it('regenerates one energy per five minutes and stops at 100', () => { expect(regenerateEnergy(90,299)).toBe(90); expect(regenerateEnergy(90,300)).toBe(91); expect(regenerateEnergy(99,600)).toBe(100); });

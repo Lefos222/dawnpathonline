@@ -5,7 +5,10 @@ import { forgeGear } from './equipment-forge';
 import { relicGear } from './equipment-relics';
 import type { CastleState, CastleGain } from './castle-rules';
 import type { WheelSpin } from './wheel-rules';
-export const validName = (name: string) => /^[A-Za-z0-9]{3,16}$/.test(name);
+/** Letters and numbers, with single spaces between words: 3–16 characters, no leading or trailing space. */
+export const validName = (name: string) => /^[A-Za-z0-9]+(?: [A-Za-z0-9]+)*$/.test(name) && name.length >= 3 && name.length <= 16;
+/** What the name field sends on: trim the ends and collapse repeated spaces to one. */
+export const cleanName = (name: string) => name.trim().replace(/\s+/g, ' ');
 /** How Gold amounts grow with level: gently, so purses stay in the hundreds and low thousands. Mirrors `dawn_gold_scale` in the database. */
 export const goldScale = (level: number) => Math.max(1, level) ** 0.6;
 /** Gold a contract pays: its base plus a tier amount (30, 55 or 85) grown by `goldScale`. Mirrors `dawn_core`. */
