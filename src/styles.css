@@ -3129,7 +3129,8 @@ img { -webkit-user-drag: none; }
 .dawn-app .vault-slot.is-over { background: color-mix(in oklab, var(--primary) 42%, var(--background)); box-shadow: inset 0 0 0 2px var(--blood-bright), 0 0 16px color-mix(in oklab, var(--blood-bright) 50%, transparent); }
 .dawn-app .vault-grid.is-over { outline: 2px dashed var(--gold); outline-offset: 4px; }
 .vault-place-hint { margin: 0; padding: 4px 8px; border-radius: 3px; background: color-mix(in oklab, var(--primary) 20%, var(--background)); font-size: 11px; line-height: 1.3; color: var(--gold); }
-.vault-bag { position: relative; }
+.vault-bag { position: relative; overflow-y: auto; }
+.dawn-app .vault-bag .vault-card, .dawn-app .vault-bag .vault-hint { flex: 1 0 auto; }
 .vault-sell-zone { position: absolute; left: 0; right: 0; bottom: 8px; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; border: 2px dashed var(--gold-muted); border-radius: 4px; background: color-mix(in oklab, var(--background) 94%, transparent); font-family: var(--font-heading); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); transition: background-color .2s ease, border-color .2s ease, transform .2s ease; }
 .vault-sell-zone.is-over { border-color: var(--gold); background: color-mix(in oklab, var(--gold) 18%, var(--background)); transform: scale(1.02); }
 .vault-sell-zone svg { width: 15px; height: 15px; }
@@ -3166,7 +3167,7 @@ img { -webkit-user-drag: none; }
   .vault-pane-hero .vault-worn, .vault-pane-hero .vault-bag, .vault-pane-worn .vault-hero, .vault-pane-worn .vault-bag, .vault-pane-bag .vault-hero, .vault-pane-bag .vault-worn { display: none; }
   .vault-slots { max-height: none; }
   .vault-tally > div:nth-child(2) { display: flex; }
-  .vault-grid { gap: 6px; }
+  .vault-grid { gap: 6px; max-width: 420px; }
   .dawn-app .vault-card-actions button, .dawn-app .vault-card .sale-confirm button { min-height: 44px; }
 }
 
