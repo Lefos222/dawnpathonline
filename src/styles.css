@@ -3121,6 +3121,18 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
 .vault-cell > img { width: 70%; height: 70%; object-fit: contain; filter: drop-shadow(0 2px 3px var(--background)); }
 .vault-cell .upgrade-mark { position: absolute; right: 12%; top: 12%; width: 14px; height: 14px; color: oklch(0.8 0.17 150); }
 .vault-cell .dust-mark { position: absolute; left: 12%; top: 12%; width: 12px; height: 12px; color: var(--blood-bright); }
+/* Gear moves by dragging it onto a slot, or by tapping a piece and then its slot. */
+img { -webkit-user-drag: none; }
+.dawn-app .vault-cell[draggable="true"], .dawn-app .vault-slot[draggable="true"] { cursor: grab; }
+.dawn-app .vault-cell.is-dragging, .dawn-app .vault-slot.is-dragging { opacity: .38; }
+.dawn-app .vault-slot.is-target { box-shadow: inset 0 0 0 1px var(--gold), 0 0 10px color-mix(in oklab, var(--gold) 45%, transparent); }
+.dawn-app .vault-slot.is-over { background: color-mix(in oklab, var(--primary) 42%, var(--background)); box-shadow: inset 0 0 0 2px var(--blood-bright), 0 0 16px color-mix(in oklab, var(--blood-bright) 50%, transparent); }
+.dawn-app .vault-grid.is-over { outline: 2px dashed var(--gold); outline-offset: 4px; }
+.vault-place-hint { margin: 0; padding: 4px 8px; border-radius: 3px; background: color-mix(in oklab, var(--primary) 20%, var(--background)); font-size: 11px; line-height: 1.3; color: var(--gold); }
+.vault-bag { position: relative; }
+.vault-sell-zone { position: absolute; left: 0; right: 0; bottom: 8px; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; border: 2px dashed var(--gold-muted); border-radius: 4px; background: color-mix(in oklab, var(--background) 94%, transparent); font-family: var(--font-heading); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); transition: background-color .2s ease, border-color .2s ease, transform .2s ease; }
+.vault-sell-zone.is-over { border-color: var(--gold); background: color-mix(in oklab, var(--gold) 18%, var(--background)); transform: scale(1.02); }
+.vault-sell-zone svg { width: 15px; height: 15px; }
 .vault-potions { display: flex; flex-wrap: wrap; gap: 6px; }
 .vault-potions button { height: 38px; padding: 2px 8px; gap: 4px; }
 .vault-potions img { width: 26px; height: 26px; object-fit: contain; }
