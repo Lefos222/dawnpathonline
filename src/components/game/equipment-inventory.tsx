@@ -47,6 +47,7 @@ export function EquipmentInventory({ character, busy, act }: { character: Charac
   const gearPower = worn.reduce((total, item) => total + itemPower(item), 0);
   const level = character?.level ?? 1;
   const pick = (item: GameItem) => { setSelected(item); setSale(false); };
+  const closeCard = () => { setSelected(null); setSale(false); };
   const potions = character ? potionDefinitions.filter(p => (character.potion_inventory?.[p.stat] ?? 0) > 0) : [];
   const fitsSlot = (item: GameItem, slot: string) => !item.equipped && item.slot === slot;
   const startDrag = (event: DragEvent<HTMLButtonElement>, item: GameItem) => {
@@ -161,7 +162,13 @@ export function EquipmentInventory({ character, busy, act }: { character: Charac
         {pages > 1 && <div className="item-pagination"><Button variant="ghost" size="icon" aria-label="Previous stored items" disabled={page === 0} onClick={() => setBackpackPage(page - 1)}><ChevronLeft /></Button><span>Surplus gear · {page + 1} / {pages}</span><Button variant="ghost" size="icon" aria-label="Next stored items" disabled={page === pages - 1} onClick={() => setBackpackPage(page + 1)}><ChevronRight /></Button></div>}
         {character && potions.length > 0 && <div className="vault-potions">{potions.map(p => <Button variant="outline" key={p.stat} title={`Drink ${p.name}`} aria-label={`Drink ${p.name}`} disabled={busy || !!character.activity || (character.potion_buffs?.[p.stat]?.remaining ?? 0) > 0} onClick={() => act('potionuse', { stat: p.stat })}><img src={potionArt[p.stat]} alt="" draggable={false} /><span>{character.potion_inventory[p.stat]}</span><FlaskConical /></Button>)}</div>}
 
-        {chosen ? <div className={`vault-card rarity-${chosen.rarity}`} role="dialog" aria-label="Item details">
+        {!chosen && <p className="vault-hint">Choose a piece to see what it does, wear it or sell it.</p>}
+      </div>
+    </div>
+
+    {/* The item card sits over the chest so its Equip and Sell buttons are always on screen, whatever the window size. */}
+    {chosen && <div className="vault-card-overlay" onClick={closeCard}>
+      <div className={`vault-card rarity-${chosen.rarity}`} role="dialog" aria-label="Item details" onClick={event => event.stopPropagation()}>
           <div className="vault-card-head">
             <span className="vault-box"><img src={equipmentImage(chosen)} alt={chosen.name} draggable={false} /></span>
             <div><span className="item-rarity">{chosen.rarity} · {chosen.slot}</span><h3>{chosen.name}</h3></div>
@@ -180,8 +187,7 @@ export function EquipmentInventory({ character, busy, act }: { character: Charac
                 ? <Button variant="outline" disabled title="Unequip this piece before selling it"><Coins />Unequip to sell</Button>
                 : <Button variant="outline" disabled={busy} onClick={() => setSale(true)}><Coins />Sell · {chosen.sell}</Button>}
             </div>}
-        </div> : <p className="vault-hint">Choose a piece to see what it does, wear it or sell it.</p>}
       </div>
-    </div>
+    </div>}
   </section>;
 }

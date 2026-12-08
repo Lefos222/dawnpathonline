@@ -51,10 +51,17 @@ export const arenaCooldownSeconds=600;
 export const adventureCost=0;
 export const dailyBloodRefills=2;
 export const bloodRefillAmount=50;
+/** Once the day's free refills are spent, one Red Petal still restores this much Blood. */
+export const petalRefillAmount=20;
+export const petalRefillCost=1;
 export const potionDefinitions=[{stat:'str',name:'Bloodfire Elixir'},{stat:'mag',name:'Soulglass Draught'},{stat:'agi',name:'Nightwind Tonic'},{stat:'vit',name:'Golden Revenant'}] as const;
 export const potionPrice=(level:number)=>Math.max(1,level)*40;
 export const potionBonus=(level:number)=>Math.max(3,level*2);
 export const refillRemaining=(count:number)=>Math.max(0,dailyBloodRefills-count);
+/** Free refills come first; once the day's two are spent, one Red Petal still buys twenty Blood. */
+export const refillIsFree=(count:number)=>count<dailyBloodRefills;
+export const refillEnergy=(count:number)=>refillIsFree(count)?bloodRefillAmount:petalRefillAmount;
+export const refillPrice=(count:number)=>refillIsFree(count)?0:petalRefillCost;
 export const legacyGearCatalog=[
  {name:'Bloodforged Blade',art:'blade',slot:'Main Hand',stat:'str'}, {name:'Soulglass Staff',art:'staff',slot:'Main Hand',stat:'mag'},
  {name:'Pestilent Scythe',art:'scythe',slot:'Main Hand',stat:'wis'}, {name:'Nightfang Daggers',art:'daggers',slot:'Main Hand',stat:'agi'},

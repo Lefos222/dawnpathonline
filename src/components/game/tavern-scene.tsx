@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { npcRecording } from '@/lib/npc-recordings';
 import { scheduleNpcVoices } from '@/lib/npc-voice-schedule';
 import { playNpcVoice, stopNpcVoice } from '@/lib/game-audio';
-import type { Character } from '@/lib/game-rules';
+import { dailyBloodRefills, petalRefillCost, refillEnergy, refillIsFree, type Character } from '@/lib/game-rules';
 import { CupGame } from './inn-gambler';
 import { ToiletShift } from './toilet-guard';
 
@@ -23,6 +23,10 @@ export function TavernScene({ character, busy, act, boardOpen, onBoard, onRefill
   const [bubble, setBubble] = useState<{ who: Figure; text: string } | null>({ who: 'keeper', text: tavernChatter.keeper[0]! });
   const [turn, setTurn] = useState(0);
   const quiet = open !== null || boardOpen;
+  // The day's two free refills come first; once they are spent a Red Petal still buys 20 Blood.
+  const freeRefill = refillIsFree(character.refill_count);
+  const refillBlood = refillEnergy(character.refill_count);
+  const refillBlocked = busy || character.blood_energy >= 100 || (freeRefill ? character.blood_energy > 50 : character.bloodstones < petalRefillCost);
   useEffect(() => {
     // Ambient chatter is written only; voices play when a figure is pressed or on the ten-minute bell.
     const order: Figure[] = ['dealer', 'keeper'];
@@ -48,7 +52,7 @@ export function TavernScene({ character, busy, act, boardOpen, onBoard, onRefill
       <Button variant="ghost" data-game-object className="tavern-spot tavern-dealer" aria-label="Play cups with the Bone Dealer" onClick={() => { greet('dealer'); setOpen('cups'); }}><span className="tavern-sign" aria-hidden="true">Cups</span>{bubbleFor('dealer')}</Button>
     </div>
     {onGifts && <Button variant="outline" className={`tavern-gifts ${giftReady ? 'is-ready' : ''}`} aria-label="Open the daily board" onClick={onGifts}><CalendarDays />Daily board{giftReady && <i aria-hidden="true" />}</Button>}
-    <Button variant="outline" className="blood-refill tavern-refill" aria-label="Refill 50 Blood" title="Two free refills and your Blood reset daily at midnight, Greek time" disabled={busy || character.blood_energy > 50 || character.refill_count >= 2} onClick={onRefill}><Plus /><Droplets />50 Blood <span>{Math.max(0, 2 - character.refill_count)}/2</span></Button>
+    <Button variant="outline" className={`blood-refill tavern-refill${freeRefill ? '' : ' paid-refill'}`} aria-label={`Refill ${refillBlood} Blood`} title={freeRefill ? 'Two free refills and your Blood reset daily at midnight, Greek time' : 'Your free refills are spent. One Red Petal restores 20 Blood until midnight, Greek time'} disabled={refillBlocked} onClick={onRefill}><Plus /><Droplets />{refillBlood} Blood <span>{freeRefill ? `${Math.max(0, dailyBloodRefills - character.refill_count)}/${dailyBloodRefills}` : `${petalRefillCost} Petal`}</span></Button>
     {open === 'cups' && <CupGame character={character} busy={busy} act={act} onClose={() => setOpen(null)} />}
     {open === 'toilet' && <ToiletShift character={character} busy={busy} act={act} onClose={() => setOpen(null)} />}
   </>;
