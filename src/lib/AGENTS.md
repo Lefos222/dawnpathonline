@@ -4,3 +4,4 @@
 - `hooded-rules.ts` is a display-only price list; add no purchase action for Hearts, Petals or Gold until payment verification exists.
 - Every game function finds the hero by `characters.user_id = auth.uid()`; only the active character carries `user_id`, parked ones keep `owner_id` alone and are switched through `dawn_roster`, so new functions must not look heroes up by `owner_id`.
 - A paid shop shipment moves the stock seed (`shopSeed` = epoch + `shop_reroll`) in both `equipment-shop.tsx` and `dawn_loadout`; steed prices live in `steeds` and `dawn_game` `mount`; keep each pair identical or purchases are refused.
+- Shop rarity gate: `shopSells`/`fineGearLevel` in `game-rules.ts` must match the tier check in `dawn_loadout` `gearbuy`; a drifted preview lists gear the game refuses to sell.

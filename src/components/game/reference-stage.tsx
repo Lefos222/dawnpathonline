@@ -89,6 +89,7 @@ export function ReferenceStage({ location, character, characterArt, creation, si
       <div className="scene-stage">
         <img key={creation ? 'creation' : location} className={`reference-world-art ${(locationArt[location] || stagedRooms[location] || repaintedRooms[location]) && !creation ? 'generated-scene' : ''} ${!creation && paintedKeepers.includes(location) ? 'repainted-scene' : ''}`} src={creation ? referenceArt.hub : stagedRooms[location] ?? repaintedRooms[location] ?? locationArt[location] ?? referenceArt.hub} alt={`${location} gothic scene`} />
         {!creation && location === 'The Inn' && <img className="reference-world-art generated-scene tavern-tall-art" src={innHall.tall} alt="" />}
+        {!creation && location === 'The Castle' && <img className="reference-world-art generated-scene castle-tall-art" src={castleArt.groundsTall} alt="" />}
         <h1 className="sr-only">{creation ? 'Choose your name and character' : location === 'Cathedral' ? 'Choose your destiny' : location}</h1>
         {!creation && worldLayer}
         {creation ? creationChildren : <>

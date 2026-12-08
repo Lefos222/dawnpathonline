@@ -3547,3 +3547,29 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
   .dawn-app .reference-creation-links .clean-nav-item { height: 30px !important; min-height: 30px; font-size: 11px; }
   .reference-content { inset: 11% 33% 11% 4%; }
 }
+
+/* Walled bailey: buildings stand inside the painted curtain wall; the caravan waits on the drawbridge. */
+.castle-tall-art { display: none; }
+.castle-keep { left: 42.5%; bottom: 49%; width: 15%; }
+.castle-academy { left: 24%; bottom: 50%; width: 11.5%; }
+.castle-quarters { left: 63%; bottom: 50%; width: 12.5%; }
+.castle-lumber { left: 13%; bottom: 38%; width: 13.5%; z-index: 1; }
+.castle-store { left: 30%; bottom: 37%; width: 11.5%; z-index: 1; }
+.castle-vault { left: 57.5%; bottom: 37%; width: 11%; z-index: 1; }
+.castle-quarry { left: 73%; bottom: 38%; width: 12.5%; z-index: 1; }
+.castle-caravan { left: 50%; top: auto; bottom: 1%; width: min(150px, 11cqw); transform: translateX(-50%); }
+.castle-caravan .castle-tag { bottom: 4px; }
+.castle-moon { left: 36%; top: -2%; }
+@container stage (max-aspect-ratio: 6/5) {
+  .staged-castle .reference-world-art:not(.castle-tall-art) { display: none; }
+  .staged-castle .castle-tall-art { display: block; }
+  .castle-keep { left: 35%; bottom: 60%; width: min(30cqw, 16cqh); }
+  .castle-academy { left: 7%; bottom: 59%; width: min(25cqw, 13.5cqh); }
+  .castle-quarters { left: 67%; bottom: 60%; width: min(26cqw, 14cqh); }
+  .castle-lumber { left: 9%; bottom: 45%; width: min(31cqw, 16.5cqh); }
+  .castle-quarry { left: 60%; bottom: 45%; width: min(30cqw, 16cqh); }
+  .castle-store { left: 12%; bottom: 31%; width: min(27cqw, 14.5cqh); }
+  .castle-vault { left: 61%; bottom: 31%; width: min(26cqw, 14cqh); }
+  .castle-caravan { left: 50%; top: auto; bottom: 1.5%; width: min(96px, 24cqw); }
+  .castle-moon { left: 41%; }
+}

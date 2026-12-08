@@ -190,6 +190,13 @@
       "when": 1796900000003,
       "tag": "0026_three_characters_shop_shipments_steed_prices_new_gear",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796900000004,
+      "tag": "0027_fine_gear_from_level_thirty",
+      "breakpoints": true
     }
   ]
 }

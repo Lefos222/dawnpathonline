@@ -95,6 +95,9 @@ export const gearCatalog:CatalogItem[]=Array.from({length:160},(_,index)=>{
 /** Shops always sell at the buyer's own level: price and power follow the level, the tier only adds rarity. */
 export const gearPrice=(level:number,index:number)=>Math.floor(goldScale(level)*(90+(index%10)*15)*(1+(gearCatalog[index]?.tier??0)*0.75));
 export const gearRarity=(index:number)=>['Common','Uncommon','Rare','Epic'][gearCatalog[index]?.tier??0]??'Common';
+/** Rare and Epic pieces (tier 2+) reach the shops only from this level; mirrors the purchase gate in `dawn_loadout`. */
+export const fineGearLevel=30;
+export const shopSells=(level:number,index:number)=>(gearCatalog[index]?.tier??0)<2||level>=fineGearLevel;
 export const gearBonus=(level:number,index:number)=>Math.max(1,level)+1+(gearCatalog[index]?.tier??0)*2;
 export const huntRules=(level:number,index:number)=>({requiredLevel:1+Math.floor(index/3)*3,seconds:300+index*45,energy:5+Math.floor(index/3),gold:Math.floor(level*(20+index*4)),xp:level*(6+Math.floor(index/2))});
 export const instantCost = (remainingSeconds: number) => Math.max(0, Math.ceil(remainingSeconds / 300));
