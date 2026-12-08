@@ -8,6 +8,7 @@ import { catacombMapArt } from '@/lib/path-art';
 import { catacombBlood, catacombNodeState, catacombPageOf, catacombPageSize, catacombStage, heroHealth } from '@/lib/catacomb-rules';
 import { catacombCountdown } from '@/lib/catacomb-cooldown';
 import { backpackHasSpace, type Character } from '@/lib/game-rules';
+import { weekendGold, weekendXp } from '@/lib/weekend-rules';
 import { Currency } from './currency';
 import { BestiaryPanel } from './bestiary-panel';
 
@@ -27,6 +28,7 @@ export function CatacombMap({ character, busy, rest, onFight }: { character: Cha
   const first = page * catacombPageSize;
   const stages = Array.from({ length: catacombPageSize }, (_, i) => first + i);
   const info = catacombStage(picked, character.race);
+  const spoils = { gold: weekendGold(info.gold, Date.now()), xp: weekendXp(info.xp, Date.now()) };
   const foe = monsters[info.monster];
   const state = catacombNodeState(picked, progress);
   const region = dungeonRegions[Math.floor(info.monster / 3)] ?? 'The Elder Abyss';
@@ -79,7 +81,7 @@ export function CatacombMap({ character, busy, rest, onFight }: { character: Cha
           <div><dt><Shield />Your health</dt><dd>{heroHealth(character.attributes['vit'] ?? 10, character.level, character.class).toLocaleString()}</dd></div>
         </dl>}
         {state === 'next' && <>
-          <div className="catacomb-spoils"><Currency amount={info.gold} /><span><Sparkles />{info.xp.toLocaleString()} XP</span><span><Gift />Gear</span><span><Flame />{catacombBlood} Blood</span><span><Clock />{catacombCountdown(info.seconds)}</span></div>
+          <div className="catacomb-spoils"><Currency amount={spoils.gold} /><span><Sparkles />{spoils.xp.toLocaleString()} XP</span><span><Gift />Gear</span><span><Flame />{catacombBlood} Blood</span><span><Clock />{catacombCountdown(info.seconds)}</span></div>
           {!backpackHasSpace(character.inventory.length) && <p className="catacomb-note">Your backpack is full — make room to carry the gear home.</p>}
           <Button className="gothic-button" disabled={busy || !!blocker} onClick={() => onFight(picked)}>{rest > 0 ? <Clock /> : <Swords />}{blocker ?? 'Descend and fight'}</Button>
         </>}

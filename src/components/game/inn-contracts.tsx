@@ -6,6 +6,7 @@ import { missionDefinitions, missionGold, backpackCapacity, type Character } fro
 import { monsters, equipmentImage } from '@/lib/game-assets';
 import { tavernGear, missionDropChance } from '@/lib/tavern-rules';
 import { missionOffers, missionEpoch, innkeeperLine } from '@/lib/mission-variants';
+import { weekendGold, weekendXp } from '@/lib/weekend-rules';
 
 export function InnContracts({ character, busy, onClose, onAccept }: { character: Character; busy: boolean; onClose: () => void; onAccept: (id: number, contract: { name: string; look: number }) => void }) {
   const [index, setIndex] = useState(0);
@@ -18,6 +19,8 @@ export function InnContracts({ character, busy, onClose, onAccept }: { character
   const enemy = monsters[offer.variant.monster] ?? monsters[0];
   const drop = tavernGear.find(item => item.requiredLevel <= character.level);
   const line = innkeeperLine(epoch + reroll + character.completed_missions);
+  const gold = weekendGold(missionGold(mission.gold, character.level, character.race), Date.now());
+  const xp = weekendXp(mission.xp * character.level, Date.now());
 
   return <section className="inn-contracts tavern-board" role="dialog" aria-label="Innkeeper contracts">
     <header>
@@ -37,8 +40,8 @@ export function InnContracts({ character, busy, onClose, onAccept }: { character
         <p>{offer.variant.description}</p>
         <span className="contract-duration"><Clock />{mission.minutes} minutes</span>
         <div className="mission-rewards">
-          <Currency amount={missionGold(mission.gold, character.level, character.race)} />
-          <span><Sparkles />{mission.xp * character.level} XP</span>
+          <Currency amount={gold} />
+          <span><Sparkles />{xp} XP</span>
           <span><Flame />{mission.energy} Blood</span>
         </div>
       </div>

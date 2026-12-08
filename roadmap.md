@@ -1,5 +1,7 @@
 # DAWN PATH
 
+- [x] Add the weekend event (Blood Moon Weekend): +15% XP and Gold and Heart drops from Saturday 00:00 to Monday 00:00 UTC, announced above every location and mirrored in the Inn contract and Catacomb reward previews. The matching change to the database reward functions (`dawn_combat`, the hunt branch of `dawn_expand`, `dawn_arena`, `dawn_heart_drop`) still has to be applied through Lovable; until then the database pays the base amounts. Checked with 146 passing tests; the banner sits behind sign-in, so it was not looked at in the running game.
+
 - [x] Add a generated blood-fang icon for browser tabs and phone/desktop installation.
 
 - [x] Shops sell Rare and Epic gear only from level 30 (user's choice); Castle repainted as a walled bailey with gatehouse, wide and upright paintings. Not looked at in the running game, at the user's request.
