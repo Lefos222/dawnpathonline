@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "DAWN PATH",
+  "short_name": "DAWN PATH",
+  "description": "A gothic fantasy world in the eternal night.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "/__l5e/assets-v1/0464417c-aae8-47f9-840e-35299953ff28/blood-fang-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/__l5e/assets-v1/6da8e820-d93a-4e99-9be4-76ecc637f1de/blood-fang-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

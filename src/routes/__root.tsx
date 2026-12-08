@@ -11,6 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import appleTouchIcon from "../assets/app-icon/apple-touch.png.asset.json";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -84,6 +85,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "DAWN PATH" },
       { name: "description", content: "A gothic fantasy world in the eternal night." },
       { name: "author", content: "DAWN PATH" },
+      { name: "apple-mobile-web-app-title", content: "DAWN PATH" },
       { property: "og:title", content: "DAWN PATH" },
       { property: "og:description", content: "A gothic fantasy world in the eternal night." },
       { property: "og:type", content: "website" },
@@ -94,7 +96,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.png", type: "image/png", sizes: "64x64" },
+      { rel: "apple-touch-icon", href: appleTouchIcon.url, sizes: "180x180" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Barlow:wght@400;500;600;700&display=swap" },
     ],
   }),

@@ -1,5 +1,7 @@
 # DAWN PATH
 
+- [x] Add a generated blood-fang icon for browser tabs and phone/desktop installation.
+
 - [x] Shops sell Rare and Epic gear only from level 30 (user's choice); Castle repainted as a walled bailey with gatehouse, wide and upright paintings. Not looked at in the running game, at the user's request.
 
 - [x] Inventory rebuilt as the armoury chest; shop gear always at the player's level; monthly daily board; twelve new enemies (36) and generated endless Inn contracts; NPC voices at most once per ten minutes each. Checked with a temporary test player on desktop, wide and phone screens.
