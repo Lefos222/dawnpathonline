@@ -1,5 +1,9 @@
 # DAWN PATH
 
+- [x] Castle world map rebuilt as a scrolling realm: every castle holds its own cell of a grid that grows with the realm, the map opens centred on your own castle, and the land drags or scrolls under the pointer. The game still sends the eight nearest rivals; showing more needs the target query in `dawn_raid` changed through Lovable.
+
+- [x] Inn repainted with the supplied vampire hall (wide and upright paintings) and the innkeeper's two recorded lines; the painted innkeeper, toilet door and Bone Dealer keep their hotspots.
+
 - [x] Castle world map: three raids a day on other players' castles for Gold, Wood and Stone (`dawn_raid`, `raid-map.tsx`).
 
 - [x] Add the weekend event (Blood Moon Weekend): +15% XP and Gold and Heart drops from Saturday 00:00 to Monday 00:00 UTC, announced above every location and mirrored in the Inn contract and Catacomb reward previews. The matching change to the database reward functions (`dawn_combat`, the hunt branch of `dawn_expand`, `dawn_arena`, `dawn_heart_drop`) still has to be applied through Lovable; until then the database pays the base amounts. Checked with 146 passing tests; the banner sits behind sign-in, so it was not looked at in the running game.

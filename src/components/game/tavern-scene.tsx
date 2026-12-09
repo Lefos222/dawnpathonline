@@ -12,7 +12,7 @@ type Figure = 'keeper' | 'dealer';
 const voiceKey: Record<Figure, string> = { keeper: 'The Inn', dealer: 'The Coinkeeper' };
 /** Written tavern chatter; each figure mutters one of these now and then. */
 export const tavernChatter: Record<Figure, string[]> = {
-  keeper: ['Another round, darling? The cellar never runs dry.', 'I have contracts for those who do not fear the dark.', 'Mind the stains. They are older than you.'],
+  keeper: ['Another glass? The cellar never runs dry… I made sure of it.', 'I have contracts for those who do not fear the dark.', 'Mind the stains, friend. Most of them are mine.'],
   dealer: ['Rattle, rattle… which cup, which cup?', 'I lost my flesh at this very table.', 'Gold in, gold out. Mostly in.'],
 };
 type Act = (action: 'gamble' | 'watch', payload: Record<string, string | number>) => Promise<void>;

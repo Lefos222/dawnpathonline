@@ -3638,11 +3638,18 @@ img { -webkit-user-drag: none; }
 .castle-mapgate span { font-size: 14px; line-height: 1.1; }
 .castle-mapgate small { font-family: var(--font-story); font-size: 12px; color: var(--muted-foreground); line-height: 1.1; }
 .castle-mapgate:hover, .castle-mapgate:focus-visible { filter: brightness(1.25); color: var(--gold); }
-.raid-map { position: absolute; inset: 0; z-index: 20; overflow: hidden; background: var(--background); color: var(--foreground); animation: raid-unroll .35s ease-out; }
+.raid-map { position: absolute; inset: 0; z-index: 20; overflow: hidden; background: var(--background); color: var(--foreground); animation: raid-unroll .35s ease-out; --raid-cell-w: 64%; --raid-cell-h: 72%; }
 @keyframes raid-unroll { from { opacity: 0; transform: scale(1.04); } }
+/* The realm is larger than the screen: the viewport scrolls, the painted world carries every castle. */
+.raid-viewport { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; scrollbar-width: thin; scrollbar-color: var(--gold-muted) color-mix(in oklab, var(--background) 70%, transparent); cursor: grab; }
+.raid-map.is-panning .raid-viewport { cursor: grabbing; user-select: none; }
+.raid-world { position: relative; width: calc(var(--raid-cols) * var(--raid-cell-w)); height: calc(var(--raid-rows) * var(--raid-cell-h)); min-width: 100%; min-height: 100%; }
 .raid-map-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .raid-map-tall { display: none; }
 .raid-map::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 90px 30px color-mix(in oklab, var(--background) 85%, transparent); }
+.raid-hint { position: absolute; z-index: 4; left: 50%; bottom: 10px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border: 1px solid var(--frame-muted, var(--frame)); border-radius: 999px; background: color-mix(in oklab, var(--background) 82%, transparent); color: var(--muted-foreground); font-family: var(--font-story); font-size: 12px; pointer-events: none; }
+.raid-hint svg { width: 13px; height: 13px; }
+.raid-map:has(.raid-inspector) .raid-hint { display: none; }
 .raid-head { position: absolute; z-index: 4; left: 50%; top: 2.5%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 6px 8px 6px 18px; border: 1px solid var(--frame); border-radius: 6px; background: color-mix(in oklab, var(--background) 86%, transparent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--background) 70%, transparent); }
 .raid-head h2 { margin: 0; color: var(--gold); font-size: 18px; line-height: 1.1; white-space: nowrap; }
 .raid-head span { font-family: var(--font-story); font-size: 13px; color: var(--muted-foreground); white-space: nowrap; }
@@ -3680,7 +3687,8 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
 @container stage (max-aspect-ratio: 6/5) {
   .raid-map-wide { display: none; }
   .raid-map-tall { display: block; }
-  .raid-site { left: var(--tx); top: var(--ty); width: min(19cqw, 10.5cqh); }
+  .raid-map { --raid-cell-w: 78%; --raid-cell-h: 58%; }
+  .raid-site { width: min(19cqw, 10.5cqh); }
   .raid-home { width: min(24cqw, 13cqh); }
   .raid-site .castle-tag { max-width: 44cqw; font-size: 10px; }
   .raid-head { top: 8px; gap: 8px; padding: 4px 4px 4px 10px; }
@@ -3688,6 +3696,7 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
   .raid-head span { display: none; }
   .raid-log { left: 8px; right: 8px; bottom: 8px; width: auto; font-size: 12px; }
   .raid-log li:nth-child(n+3) { display: none; }
+  .raid-hint { bottom: 58px; }
   .raid-inspector { left: 2%; right: 2%; top: auto; bottom: 8px; width: auto; }
   .castle-mapgate { right: 8px; bottom: 8px; min-height: 48px; padding: 5px 10px 5px 8px; }
   .castle-mapgate small { display: none; }

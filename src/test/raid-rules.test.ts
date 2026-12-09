@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { raidsPerDay, raidLoot, raidGold, raidPower, raidDefence, raidOdds, raidSites } from '@/lib/raid-rules';
+import { raidsPerDay, raidLoot, raidGold, raidPower, raidDefence, raidOdds, raidLayout } from '@/lib/raid-rules';
 
 describe('castle raids', () => {
   it('allows three attacks a day', () => { expect(raidsPerDay).toBe(3); });
@@ -22,5 +22,13 @@ describe('castle raids', () => {
     expect(raidOdds(200, 200)).toBe('even');
     expect(raidOdds(100, 200)).toBe('hopeless');
   });
-  it('has a site for each of the eight castles shown', () => { expect(raidSites).toHaveLength(8); });
+  it('lays every castle on its own cell of a world larger than the screen', () => {
+    const realm = raidLayout(8);
+    expect(realm.sites).toHaveLength(8);
+    expect([realm.columns, realm.rows]).toEqual([3, 3]);
+    expect(new Set(realm.sites.map(site => `${site.x.toFixed(2)}:${site.y.toFixed(2)}`)).size).toBe(8);
+    expect(realm.sites.every(site => site.x > 0 && site.x < 100 && site.y > 0 && site.y < 100)).toBe(true);
+    expect(raidLayout(20).columns).toBe(5);
+    expect(raidLayout(0).sites).toHaveLength(0);
+  });
 });

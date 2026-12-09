@@ -17,9 +17,31 @@ export const raidGold = (heroLevel: number, keepLevel: number) => Math.floor(60 
 /** Luck swings each side by a tenth, so only clear gaps are certain. */
 export const raidOdds = (power: number, defence: number): 'sure' | 'even' | 'hopeless' => power * 0.9 > defence * 1.1 ? 'sure' : power * 1.1 <= defence * 0.9 ? 'hopeless' : 'even';
 export const raidClock = (seconds: number) => { const s = Math.max(0, Math.ceil(seconds)); const h = Math.floor(s / 3600); return `${h ? `${h}:` : ''}${String(Math.floor(s / 60) % 60).padStart(h ? 2 : 1, '0')}:${String(s % 60).padStart(2, '0')}`; };
-/** Where rival castles stand on the painted map, in percent: wide painting first, upright painting second. */
-export const raidSites: ReadonlyArray<{ wide: readonly [number, number]; tall: readonly [number, number] }> = [
-  { wide: [21, 27], tall: [33, 22] }, { wide: [70, 28], tall: [75, 31] }, { wide: [16, 56], tall: [27, 58] }, { wide: [87, 52], tall: [77, 61] },
-  { wide: [23, 83], tall: [30, 77] }, { wide: [61, 81], tall: [75, 80] }, { wide: [44, 17], tall: [70, 15] }, { wide: [79, 73], tall: [20, 39] },
+/** A place on the painted world, in percent of the whole map. */
+export type RaidSite = { x: number; y: number };
+export type RaidLayout = { columns: number; rows: number; home: RaidSite; sites: RaidSite[] };
+/** Fixed nudges keep a castle off the exact centre of its cell without moving between renders. */
+const raidNudges: ReadonlyArray<readonly [number, number]> = [
+  [0.16, -0.12], [-0.18, 0.08], [0.05, 0.2], [-0.1, -0.2], [0.2, 0.05], [-0.2, 0.16], [0.12, 0.18], [-0.05, -0.1],
 ];
-export const raidHome = { wide: [48, 46], tall: [50, 46] } as const;
+/**
+ * The world map is larger than the screen and scrolls. Every castle gets one cell of a grid that grows with the
+ * realm, so any number of castles stands apart; your own castle holds the middle cell and the map opens on it.
+ */
+export const raidLayout = (castles: number): RaidLayout => {
+  const count = Math.max(0, Math.floor(castles));
+  if (count < 1) return { columns: 1, rows: 1, home: { x: 50, y: 50 }, sites: [] };
+  const cells = count + 1;
+  const columns = Math.max(3, Math.ceil(Math.sqrt(cells)));
+  const rows = Math.ceil(cells / columns);
+  const homeCol = Math.floor((columns - 1) / 2);
+  const homeRow = Math.floor((rows - 1) / 2);
+  const centre = (col: number, row: number): RaidSite => ({ x: ((col + 0.5) / columns) * 100, y: ((row + 0.5) / rows) * 100 });
+  const sites: RaidSite[] = [];
+  for (let row = 0; row < rows && sites.length < count; row++) for (let col = 0; col < columns && sites.length < count; col++) {
+    if (col === homeCol && row === homeRow) continue;
+    const [nudgeX, nudgeY] = raidNudges[(row * columns + col) % raidNudges.length]!;
+    sites.push({ x: ((col + 0.5 + nudgeX) / columns) * 100, y: ((row + 0.5 + nudgeY) / rows) * 100 });
+  }
+  return { columns, rows, home: centre(homeCol, homeRow), sites };
+};
