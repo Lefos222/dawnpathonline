@@ -63,6 +63,73 @@ export type Database = {
           },
         ]
       }
+      castle_raids: {
+        Row: {
+          attack: number
+          attacker_id: string
+          attacker_name: string
+          created_at: string
+          defence: number
+          defender_id: string
+          defender_name: string
+          gold: number
+          id: string
+          raid_day: string
+          request_id: string
+          stone: number
+          won: boolean
+          wood: number
+        }
+        ComputedFields: never
+        Insert: {
+          attack: number
+          attacker_id: string
+          attacker_name: string
+          created_at?: string
+          defence: number
+          defender_id: string
+          defender_name: string
+          gold?: number
+          id?: string
+          raid_day: string
+          request_id: string
+          stone?: number
+          won: boolean
+          wood?: number
+        }
+        Update: {
+          attack?: number
+          attacker_id?: string
+          attacker_name?: string
+          created_at?: string
+          defence?: number
+          defender_id?: string
+          defender_name?: string
+          gold?: number
+          id?: string
+          raid_day?: string
+          request_id?: string
+          stone?: number
+          won?: boolean
+          wood?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "castle_raids_attacker_id_fkey"
+            columns: ["attacker_id"]
+            isOneToOne: false
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "castle_raids_defender_id_fkey"
+            columns: ["defender_id"]
+            isOneToOne: false
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       castles: {
         Row: {
           buildings: NonNullable<Json>
@@ -70,6 +137,7 @@ export type Database = {
           construction: Json | null
           created_at: string
           gold_at: string
+          shield_until: string | null
           stone: number
           stone_at: string
           wood: number
@@ -83,6 +151,7 @@ export type Database = {
           construction?: Json | null
           created_at?: string
           gold_at?: string
+          shield_until?: string | null
           stone?: number
           stone_at?: string
           wood?: number
@@ -95,6 +164,7 @@ export type Database = {
           construction?: Json | null
           created_at?: string
           gold_at?: string
+          shield_until?: string | null
           stone?: number
           stone_at?: string
           wood?: number
@@ -699,6 +769,7 @@ export type Database = {
         Args: { p_action: string; p_payload: Json }
         Returns: Json
       }
+      dawn_raid: { Args: { p_action: string; p_payload: Json }; Returns: Json }
       dawn_roster: {
         Args: { p_action: string; p_payload?: Json }
         Returns: Json

@@ -5,3 +5,4 @@
 - Every game function finds the hero by `characters.user_id = auth.uid()`; only the active character carries `user_id`, parked ones keep `owner_id` alone and are switched through `dawn_roster`, so new functions must not look heroes up by `owner_id`.
 - A paid shop shipment moves the stock seed (`shopSeed` = epoch + `shop_reroll`) in both `equipment-shop.tsx` and `dawn_loadout`; steed prices live in `steeds` and `dawn_game` `mount`; keep each pair identical or purchases are refused.
 - Shop rarity gate: `shopSells`/`fineGearLevel` in `game-rules.ts` must match the tier check in `dawn_loadout` `gearbuy`; a drifted preview lists gear the game refuses to sell.
+- Castle raids run in `dawn_raid` (actions prefixed `raid`, routed by `gameAction`): the raider's character lock, both castles locked in id order, a request ID per attack, and only Wood and Stone leave the defender. Keep `raid-rules.ts` identical to it; raid Gold uses `dawn_gold_scale`.

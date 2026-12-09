@@ -169,6 +169,7 @@ export function DawnGame() {
       if (afterLevel > beforeLevel) playGameSound('levelup',location);
       else if (action==='potionbuy') playGameSound('potion');
       else if (['gearbuy','mount','castlebuild','castlefinish'].includes(action)) playGameSound('purchase');
+      else if (response.result?.raid) playGameSound(response.result.raid.won ? 'victory' : 'defeat', location);
       else if (response.result?.gain) playGameSound('reward');
       else if (response.result?.loot) playGameSound('loot',location);
       if (action === 'create') { setCreationOpen(false);setNewHero(false);setEnteredUser(user.id); setLocation('The Inn'); void qc.invalidateQueries({ queryKey: ['dawn-roster', user.id] }); }

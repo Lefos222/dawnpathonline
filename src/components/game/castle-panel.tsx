@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { X, Hammer, Minus, Plus, Clock, Sparkles, Droplets, ArrowRight, LoaderCircle, Axe, Pickaxe } from 'lucide-react';
+import { X, Map as MapIcon, Hammer, Minus, Plus, Clock, Sparkles, Droplets, ArrowRight, LoaderCircle, Axe, Pickaxe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Currency } from './currency';
 import { castleArt, castleBuildingArt } from '@/lib/castle-assets';
 import { currencyArt } from '@/lib/polished-assets';
 import type { Character, GameResponse } from '@/lib/game-rules';
+import { RaidMap } from './raid-map';
 import { castleBuildings, castleDefinitions, castleLevel, castleCost, castleBuildSeconds, castleStorageCap, castleGatherAmount, castleGatherBlood, castleFinishPetals, castlePending, castleBlocker, castleEffect, castleMaxLevel, castleRate, caravanGold, caravanLoad, caravanLoadsReady, caravanXp, isProducer, producerYield, type CastleBuilding, type CastleState, type CastleGain } from '@/lib/castle-rules';
 
-type CastleAction = 'castle' | 'castlegather' | 'castlecollect' | 'castlebuild' | 'castlefinish' | 'castletribute';
-type Run = (action: CastleAction, payload?: Record<string, string | number>) => Promise<GameResponse | undefined>;
+export type CastleAction = 'raidmap' | 'raidattack' | 'castle' | 'castlegather' | 'castlecollect' | 'castlebuild' | 'castlefinish' | 'castletribute';
+export type CastleRun = (action: CastleAction, payload?: Record<string, string | number>) => Promise<GameResponse | undefined>;
 const BRICKS = 14;
 export const castleClock = (seconds: number) => { const s = Math.max(0, Math.ceil(seconds)); const h = Math.floor(s / 3600); return `${h ? `${h}:` : ''}${String(Math.floor(s / 60) % 60).padStart(h ? 2 : 1, '0')}:${String(s % 60).padStart(2, '0')}`; };
 function YieldIcon({ kind }: { kind: CastleGain['kind'] }) {
@@ -17,11 +18,12 @@ function YieldIcon({ kind }: { kind: CastleGain['kind'] }) {
 }
 
 /** The Castle: buildings stand on the painted grounds; the game decides every cost, timer and yield. */
-export function CastlePanel({ character, castle, busy, now, run }: { character: Character; castle: CastleState | undefined; busy: boolean; now: number; run: Run }) {
+export function CastlePanel({ character, castle, busy, now, run }: { character: Character; castle: CastleState | undefined; busy: boolean; now: number; run: CastleRun }) {
   const [selected, setSelected] = useState<CastleBuilding | null>(null);
   const [float, setFloat] = useState<{ id: number; at: string; gain: CastleGain } | null>(null);
   const [caravan, setCaravan] = useState(false);
   const [loads, setLoads] = useState(1);
+  const [mapOpen, setMapOpen] = useState(false);
   const settled = useRef('');
   const construction = castle?.construction ?? null;
   const buildLeft = construction ? (Date.parse(construction.ends) - now) / 1000 : 0;
@@ -60,6 +62,8 @@ export function CastlePanel({ character, castle, busy, now, run }: { character: 
       <span className="castle-tag">Caravan{ready ? ` · ${ready}` : ''}</span>
       {float?.at === 'caravan' && <b className="castle-float" key={float.id}>+{float.gain.amount}</b>}
     </Button>
+    <Button variant="ghost" data-game-object className="castle-mapgate" aria-label="Open the world map" onClick={() => { setSelected(null); setCaravan(false); setMapOpen(true); }}><MapIcon /><span>World Map</span><small>Raid rival castles</small></Button>
+    {mapOpen && <RaidMap character={character} castle={castle} busy={busy} now={now} run={run} onClose={() => setMapOpen(false)} />}
     <div className="castle-grounds">
       {castleBuildings.map(name => {
         const built = castleLevel(castle, name);

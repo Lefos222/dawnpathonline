@@ -4,6 +4,7 @@ import { tavernGear } from './tavern-rules';
 import { forgeGear } from './equipment-forge';
 import { relicGear } from './equipment-relics';
 import type { CastleState, CastleGain } from './castle-rules';
+import type { RaidState, RaidOutcome } from './raid-rules';
 import type { WheelSpin } from './wheel-rules';
 /** Letters and numbers, with single spaces between words: 3–16 characters, no leading or trailing space. */
 export const validName = (name: string) => /^[A-Za-z0-9]+(?: [A-Za-z0-9]+)*$/.test(name) && name.length >= 3 && name.length <= 16;
@@ -133,4 +134,4 @@ export type Character = {
   potion_inventory:Record<string,number>;potion_buffs:Record<string,{bonus:number;remaining:number}>;
 };
 export type ArenaOpponent={id:string;name:string;race:string;class:string;gender:string;level:number;honor:number;rating:number;challengeable:boolean};
-export type GameResponse = { character: Character | null; serverTime: string; castle?: CastleState; wheel?: { spins: number }; result?: { board?: BoardGift; gain?: CastleGain; spin?: WheelSpin; title?: string; victory?: boolean; fee?:number; gold?: number; xp?: number; log?: BattleTurn[]; maxHp?: number; enemyMaxHp?: number; loot?:GameItem; monster?:number;stage?:number;caravanXp?:number;honor?:number;opponent?:{name:string;class:string;gender:string;race:string} } };
+export type GameResponse = { character: Character | null; serverTime: string; castle?: CastleState; wheel?: { spins: number }; raids?: RaidState; result?: { raid?: RaidOutcome; board?: BoardGift; gain?: CastleGain; spin?: WheelSpin; title?: string; victory?: boolean; fee?:number; gold?: number; xp?: number; log?: BattleTurn[]; maxHp?: number; enemyMaxHp?: number; loot?:GameItem; monster?:number;stage?:number;caravanXp?:number;honor?:number;opponent?:{name:string;class:string;gender:string;race:string} } };

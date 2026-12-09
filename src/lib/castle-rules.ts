@@ -5,6 +5,8 @@ export type CastleState = {
   wood: number; stone: number; buildings: Partial<Record<CastleBuilding, number>>;
   wood_at: string; stone_at: string; gold_at: string; xp_at: string;
   construction: null | { building: CastleBuilding; level: number; started: string; ends: string };
+  /** Set after the castle is sacked: no one can raid it again until this time. */
+  shield_until?: string | null;
 };
 export type CastleGain = { kind: 'wood' | 'stone' | 'gold' | 'xp'; amount: number };
 export const castleMaxLevel = 20;
