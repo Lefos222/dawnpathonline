@@ -1,5 +1,4 @@
-import inn1 from '@/assets/voices/inn-1.mp3.asset.json';
-import inn2 from '@/assets/voices/inn-2.mp3.asset.json';
+import { vampireKeeper } from './vampire-keeper-media';
 import dealer1 from '@/assets/voices/dealer-1.mp3.asset.json';
 import dealer2 from '@/assets/voices/dealer-2.mp3.asset.json';
 import doctor1 from '@/assets/voices/doctor-1.mp3.asset.json';
@@ -20,8 +19,8 @@ export type NpcRecording = { url: string; line: string };
 /** Spoken quotes, keyed by room or by the Inn figure who says them. */
 export const npcRecordings: Record<string, NpcRecording[]> = {
   'The Inn': [
-    { url: inn1.url, line: 'Welcome back, darling. The night is young… and so is the blood.' },
-    { url: inn2.url, line: 'I have work for you… if you have the stomach for it.' },
+    { url: vampireKeeper.voice1, line: 'Ahh, fresh blood walks in… Sit, sit. I have work for those with an appetite.' },
+    { url: vampireKeeper.voice2, line: 'Mmm, a fine vintage. Bring me back a contract done, and I will pour you one.' },
   ],
   'The Coinkeeper': [
     { url: dealer1.url, line: 'Three cups. One coin. Feeling lucky, mortal?' },
