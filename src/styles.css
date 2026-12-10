@@ -3641,11 +3641,17 @@ img { -webkit-user-drag: none; }
 .raid-map { position: absolute; inset: 0; z-index: 20; overflow: hidden; background: var(--background); color: var(--foreground); animation: raid-unroll .35s ease-out; --raid-cell-w: 64%; --raid-cell-h: 72%; }
 @keyframes raid-unroll { from { opacity: 0; transform: scale(1.04); } }
 /* The realm is larger than the screen: the viewport scrolls, the painted world carries every castle. */
-.raid-viewport { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; scrollbar-width: thin; scrollbar-color: var(--gold-muted) color-mix(in oklab, var(--background) 70%, transparent); cursor: grab; }
-.raid-map.is-panning .raid-viewport { cursor: grabbing; user-select: none; }
-.raid-world { position: relative; width: calc(var(--raid-cols) * var(--raid-cell-w)); height: calc(var(--raid-rows) * var(--raid-cell-h)); min-width: 100%; min-height: 100%; }
-.raid-map-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-.raid-map-tall { display: none; }
+.raid-viewport { position: absolute; inset: 0; overflow: hidden; touch-action: none; overscroll-behavior: contain; cursor: grab; background-color: var(--background); background-repeat: repeat; user-select: none; }
+.raid-zoom { position: absolute; z-index: 4; right: 2.5%; top: 2.5%; display: grid; gap: 4px; padding: 4px; border: 1px solid var(--frame); border-radius: 6px; background: color-mix(in oklab, var(--background) 86%, transparent); }
+.raid-zoom button { width: 44px; height: 44px; color: var(--gold); }
+.raid-map:has(.raid-inspector) .raid-zoom { display: none; }
+.raid-map.is-panning .raid-viewport { cursor: grabbing; }
+.raid-map.is-panning .raid-site { pointer-events: none; }
+.raid-map.is-far .raid-site .castle-tag { display: none; }
+.raid-map.is-far .raid-home .castle-tag { display: inline-flex; transform: translateX(-50%) scale(2.6); transform-origin: top center; }
+.raid-world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; will-change: transform; }
+
+
 .raid-map::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 90px 30px color-mix(in oklab, var(--background) 85%, transparent); }
 .raid-hint { position: absolute; z-index: 4; left: 50%; bottom: 10px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border: 1px solid var(--frame-muted, var(--frame)); border-radius: 999px; background: color-mix(in oklab, var(--background) 82%, transparent); color: var(--muted-foreground); font-family: var(--font-story); font-size: 12px; pointer-events: none; }
 .raid-hint svg { width: 13px; height: 13px; }
@@ -3658,15 +3664,17 @@ img { -webkit-user-drag: none; }
 .raid-pips i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--blood-bright); background: color-mix(in oklab, var(--primary) 45%, var(--background)); color: var(--gold); }
 .raid-pips i.is-spent { opacity: .35; filter: grayscale(1); }
 .raid-pips svg { width: 15px; height: 15px; }
-.raid-site { position: absolute; z-index: 2; left: var(--x); top: var(--y); width: min(9.5cqw, 17cqh); height: auto; aspect-ratio: 349/522; transform: translate(-50%, -62%); padding: 0 !important; background: none !important; border: 0 !important; border-radius: 0; overflow: visible; transition: filter .2s ease, transform .2s ease; }
+.raid-site { position: absolute; z-index: 2; width: 96px; height: auto; aspect-ratio: 349/522; transform: translate(-50%, -62%); padding: 0 !important; background: none !important; border: 0 !important; border-radius: 0; overflow: visible; transition: filter .2s ease, transform .2s ease; }
 .raid-site > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; pointer-events: none; filter: drop-shadow(0 8px 8px color-mix(in oklab, var(--background) 90%, transparent)); }
-.raid-site .castle-tag { bottom: -14px; max-width: 26cqw; overflow: hidden; text-overflow: ellipsis; }
+.raid-site .castle-tag { bottom: -14px; max-width: 210px; overflow: hidden; text-overflow: ellipsis; }
 .raid-site .castle-tag svg { flex: none; }
 button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected { filter: brightness(1.25) drop-shadow(0 0 14px color-mix(in oklab, var(--blood-bright) 80%, transparent)); transform: translate(-50%, -62%) scale(1.06); }
 .raid-site.is-sure .castle-tag svg { color: var(--gold); }
 .raid-site.is-hopeless .castle-tag { border-color: var(--blood-bright); color: var(--blood-bright); }
 .raid-site.is-shielded > img { filter: grayscale(.9) brightness(.6); }
-.raid-home { width: min(12cqw, 21cqh); z-index: 3; }
+.raid-home { width: 124px; z-index: 3; }
+.raid-own { opacity: .8; }
+.raid-own > img { filter: sepia(.5) drop-shadow(0 0 10px color-mix(in oklab, var(--gold) 40%, transparent)); }
 .raid-home > img { filter: drop-shadow(0 0 16px color-mix(in oklab, var(--gold) 55%, transparent)); }
 .raid-home .castle-tag { border-color: var(--gold); }
 .raid-empty { position: absolute; z-index: 3; left: 50%; bottom: 14%; transform: translateX(-50%); width: min(420px, 86%); margin: 0; padding: 10px 14px; text-align: center; font-family: var(--font-story); font-size: 16px; border: 1px solid var(--frame); border-radius: 6px; background: color-mix(in oklab, var(--background) 88%, transparent); }
@@ -3685,12 +3693,12 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
 .raid-outcome.is-lost strong { color: var(--blood-bright); }
 .raid-note { font-family: var(--font-story); font-size: 12px; color: var(--muted-foreground); }
 @container stage (max-aspect-ratio: 6/5) {
-  .raid-map-wide { display: none; }
-  .raid-map-tall { display: block; }
-  .raid-map { --raid-cell-w: 78%; --raid-cell-h: 58%; }
-  .raid-site { width: min(19cqw, 10.5cqh); }
-  .raid-home { width: min(24cqw, 13cqh); }
-  .raid-site .castle-tag { max-width: 44cqw; font-size: 10px; }
+
+
+
+
+
+  .raid-zoom { top: 62px; right: 8px; }
   .raid-head { top: 8px; gap: 8px; padding: 4px 4px 4px 10px; }
   .raid-head h2 { font-size: 15px; }
   .raid-head span { display: none; }

@@ -137,6 +137,9 @@ export type Database = {
           construction: Json | null
           created_at: string
           gold_at: string
+          map_slot: number
+          map_x: number | null
+          map_y: number | null
           shield_until: string | null
           stone: number
           stone_at: string
@@ -151,6 +154,9 @@ export type Database = {
           construction?: Json | null
           created_at?: string
           gold_at?: string
+          map_slot?: number
+          map_x?: never
+          map_y?: never
           shield_until?: string | null
           stone?: number
           stone_at?: string
@@ -164,6 +170,9 @@ export type Database = {
           construction?: Json | null
           created_at?: string
           gold_at?: string
+          map_slot?: number
+          map_x?: never
+          map_y?: never
           shield_until?: string | null
           stone?: number
           stone_at?: string
@@ -765,6 +774,7 @@ export type Database = {
         Args: { p_action: string; p_payload: Json }
         Returns: Json
       }
+      dawn_map_site: { Args: { axis: number; n: number }; Returns: number }
       dawn_potion: {
         Args: { p_action: string; p_payload: Json }
         Returns: Json
