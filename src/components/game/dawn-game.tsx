@@ -8,6 +8,7 @@ import { art, races, classes, referenceArt, monsters, characterPortrait } from '
 import { AttributePanel } from './attribute-panel';
 import { BattlePanel } from './battle-panel';
 import { Currency } from './currency';
+import { DiamondShop } from './diamond-shop';
 import { ReferenceStage } from './reference-stage';
 import { WorldPanel } from './world-panels';
 import { WorldChat } from './world-chat';
@@ -206,6 +207,7 @@ export function DawnGame() {
 
       <WorldPanel location={location} character={character} busy={busy} act={act} userId={user?.id??null} onSignIn={()=>setAuthOpen(true)} now={now+offset} onGo={go} title={wornTitle} onTitle={wearTitle}/>
       {location==='Cathedral'&&character&&<section className="daily-section"><div><CalendarDays/><div><h2>The daily board</h2><p>{giftReady?'Today’s gift is waiting.':'Today’s gift is claimed. Return tomorrow.'}</p></div></div><Button className="gothic-button" onClick={()=>setGifts(true)}>Open the board</Button></section>}
+      {location==='Cathedral'&&!creationOpen&&<DiamondShop userId={user?.id??null} onSignIn={()=>setAuthOpen(true)}/>}
     </div>
     {!creationOpen&&!['The Coven','Mail','Hall of Fame','The Castle','Wheel of Fate','Inventory'].includes(location)&&<WorldChat userId={user?.id??null} onSignIn={()=>setAuthOpen(true)}/>}
     {character&&!creationOpen&&!result&&location==='Abyssal Catacombs'&&!onJourney&&<CatacombMap character={character} busy={busy} rest={catacombRest} onFight={stage=>void act('hunt',{slot:stage})}/>}
