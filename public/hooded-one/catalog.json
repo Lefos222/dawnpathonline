@@ -1,0 +1,262 @@
+{
+  "shop": "The Hooded One",
+  "source": "src/lib/hooded-rules.ts",
+  "currency": "EUR",
+  "note": "Display-only price list. Nothing here is purchasable until payment verification exists. Gold amounts scale with the buyer's level: floor(base * level^0.6).",
+  "roomImage": "/hooded-one/room.webp",
+  "wares": [
+    { "ware": "hearts", "label": "Hearts", "image": "/hooded-one/hearts.webp" },
+    { "ware": "petals", "label": "Red Petals", "image": "/hooded-one/petals.png" },
+    { "ware": "gold", "label": "Gold", "image": "/hooded-one/gold.png" }
+  ],
+  "items": [
+    {
+      "sku": "HOOD-HEARTS-01",
+      "name": "A Pinch of Hearts",
+      "ware": "hearts",
+      "amount": 50,
+      "price": 10,
+      "currency": "EUR",
+      "bonusPercent": 0,
+      "image": "/hooded-one/hearts.webp"
+    },
+    {
+      "sku": "HOOD-HEARTS-02",
+      "name": "A Handful of Hearts",
+      "ware": "hearts",
+      "amount": 150,
+      "price": 25,
+      "currency": "EUR",
+      "bonusPercent": 20,
+      "image": "/hooded-one/hearts.webp"
+    },
+    {
+      "sku": "HOOD-HEARTS-03",
+      "name": "A Pouch of Hearts",
+      "ware": "hearts",
+      "amount": 250,
+      "price": 40,
+      "currency": "EUR",
+      "bonusPercent": 25,
+      "image": "/hooded-one/hearts.webp"
+    },
+    {
+      "sku": "HOOD-HEARTS-04",
+      "name": "A Jar of Hearts",
+      "ware": "hearts",
+      "amount": 400,
+      "price": 60,
+      "currency": "EUR",
+      "bonusPercent": 33,
+      "image": "/hooded-one/hearts.webp"
+    },
+    {
+      "sku": "HOOD-HEARTS-05",
+      "name": "A Casket of Hearts",
+      "ware": "hearts",
+      "amount": 700,
+      "price": 100,
+      "currency": "EUR",
+      "bonusPercent": 40,
+      "image": "/hooded-one/hearts.webp"
+    },
+    {
+      "sku": "HOOD-HEARTS-06",
+      "name": "A Coffer of Hearts",
+      "ware": "hearts",
+      "amount": 1100,
+      "price": 150,
+      "currency": "EUR",
+      "bonusPercent": 47,
+      "image": "/hooded-one/hearts.webp"
+    },
+    {
+      "sku": "HOOD-HEARTS-07",
+      "name": "A Reliquary of Hearts",
+      "ware": "hearts",
+      "amount": 1550,
+      "price": 200,
+      "currency": "EUR",
+      "bonusPercent": 55,
+      "image": "/hooded-one/hearts.webp"
+    },
+    {
+      "sku": "HOOD-HEARTS-08",
+      "name": "The Hooded One’s Hoard",
+      "ware": "hearts",
+      "amount": 2500,
+      "price": 300,
+      "currency": "EUR",
+      "bonusPercent": 67,
+      "image": "/hooded-one/hearts.webp"
+    },
+    {
+      "sku": "HOOD-PETALS-01",
+      "name": "A Pinch of Red Petals",
+      "ware": "petals",
+      "amount": 100,
+      "price": 10,
+      "currency": "EUR",
+      "bonusPercent": 0,
+      "image": "/hooded-one/petals.png"
+    },
+    {
+      "sku": "HOOD-PETALS-02",
+      "name": "A Handful of Red Petals",
+      "ware": "petals",
+      "amount": 300,
+      "price": 25,
+      "currency": "EUR",
+      "bonusPercent": 20,
+      "image": "/hooded-one/petals.png"
+    },
+    {
+      "sku": "HOOD-PETALS-03",
+      "name": "A Pouch of Red Petals",
+      "ware": "petals",
+      "amount": 500,
+      "price": 40,
+      "currency": "EUR",
+      "bonusPercent": 25,
+      "image": "/hooded-one/petals.png"
+    },
+    {
+      "sku": "HOOD-PETALS-04",
+      "name": "A Jar of Red Petals",
+      "ware": "petals",
+      "amount": 800,
+      "price": 60,
+      "currency": "EUR",
+      "bonusPercent": 33,
+      "image": "/hooded-one/petals.png"
+    },
+    {
+      "sku": "HOOD-PETALS-05",
+      "name": "A Casket of Red Petals",
+      "ware": "petals",
+      "amount": 1400,
+      "price": 100,
+      "currency": "EUR",
+      "bonusPercent": 40,
+      "image": "/hooded-one/petals.png"
+    },
+    {
+      "sku": "HOOD-PETALS-06",
+      "name": "A Coffer of Red Petals",
+      "ware": "petals",
+      "amount": 2200,
+      "price": 150,
+      "currency": "EUR",
+      "bonusPercent": 47,
+      "image": "/hooded-one/petals.png"
+    },
+    {
+      "sku": "HOOD-PETALS-07",
+      "name": "A Reliquary of Red Petals",
+      "ware": "petals",
+      "amount": 3100,
+      "price": 200,
+      "currency": "EUR",
+      "bonusPercent": 55,
+      "image": "/hooded-one/petals.png"
+    },
+    {
+      "sku": "HOOD-PETALS-08",
+      "name": "The Hooded One’s Hoard",
+      "ware": "petals",
+      "amount": 5000,
+      "price": 300,
+      "currency": "EUR",
+      "bonusPercent": 67,
+      "image": "/hooded-one/petals.png"
+    },
+    {
+      "sku": "HOOD-GOLD-01",
+      "name": "A Pinch of Gold",
+      "ware": "gold",
+      "amount": 1000,
+      "price": 10,
+      "currency": "EUR",
+      "bonusPercent": 0,
+      "amountNote": "at level 1; floor(amount * level^0.6) otherwise",
+      "image": "/hooded-one/gold.png"
+    },
+    {
+      "sku": "HOOD-GOLD-02",
+      "name": "A Handful of Gold",
+      "ware": "gold",
+      "amount": 3000,
+      "price": 25,
+      "currency": "EUR",
+      "bonusPercent": 20,
+      "amountNote": "at level 1; floor(amount * level^0.6) otherwise",
+      "image": "/hooded-one/gold.png"
+    },
+    {
+      "sku": "HOOD-GOLD-03",
+      "name": "A Pouch of Gold",
+      "ware": "gold",
+      "amount": 5000,
+      "price": 40,
+      "currency": "EUR",
+      "bonusPercent": 25,
+      "amountNote": "at level 1; floor(amount * level^0.6) otherwise",
+      "image": "/hooded-one/gold.png"
+    },
+    {
+      "sku": "HOOD-GOLD-04",
+      "name": "A Jar of Gold",
+      "ware": "gold",
+      "amount": 8000,
+      "price": 60,
+      "currency": "EUR",
+      "bonusPercent": 33,
+      "amountNote": "at level 1; floor(amount * level^0.6) otherwise",
+      "image": "/hooded-one/gold.png"
+    },
+    {
+      "sku": "HOOD-GOLD-05",
+      "name": "A Casket of Gold",
+      "ware": "gold",
+      "amount": 14000,
+      "price": 100,
+      "currency": "EUR",
+      "bonusPercent": 40,
+      "amountNote": "at level 1; floor(amount * level^0.6) otherwise",
+      "image": "/hooded-one/gold.png"
+    },
+    {
+      "sku": "HOOD-GOLD-06",
+      "name": "A Coffer of Gold",
+      "ware": "gold",
+      "amount": 22000,
+      "price": 150,
+      "currency": "EUR",
+      "bonusPercent": 47,
+      "amountNote": "at level 1; floor(amount * level^0.6) otherwise",
+      "image": "/hooded-one/gold.png"
+    },
+    {
+      "sku": "HOOD-GOLD-07",
+      "name": "A Reliquary of Gold",
+      "ware": "gold",
+      "amount": 31000,
+      "price": 200,
+      "currency": "EUR",
+      "bonusPercent": 55,
+      "amountNote": "at level 1; floor(amount * level^0.6) otherwise",
+      "image": "/hooded-one/gold.png"
+    },
+    {
+      "sku": "HOOD-GOLD-08",
+      "name": "The Hooded One’s Hoard",
+      "ware": "gold",
+      "amount": 50000,
+      "price": 300,
+      "currency": "EUR",
+      "bonusPercent": 67,
+      "amountNote": "at level 1; floor(amount * level^0.6) otherwise",
+      "image": "/hooded-one/gold.png"
+    }
+  ]
+}
