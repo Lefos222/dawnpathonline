@@ -55,3 +55,22 @@ describe('castle raids', () => {
     expect(raidWithin(raidBounds(view, 1000, 600, 0.5), seen)).toBe(false);
   });
 });
+
+import { raidRegion, raidRegionOf, raidRegionsIn, raidRegionSize, raidBiomes } from '@/lib/raid-rules';
+describe('world map regions', () => {
+  it('gives every place the same region for every player', () => {
+    expect(raidRegion(3, -7)).toEqual(raidRegion(3, -7));
+    expect(raidRegion(3, -7).name).toMatch(/^The \S+ \S+$/);
+  });
+  it('centres the first region on the first castle and keeps a whole block of cells together', () => {
+    const origin = raidRegionOf({ x: 0, y: 0 });
+    expect([origin.rx, origin.ry]).toEqual([0, 0]);
+    expect(raidRegionOf({ x: raidRegionSize / 2 - 1, y: -raidRegionSize / 2 }).name).toBe(origin.name);
+    expect(raidRegionOf({ x: raidRegionSize / 2, y: 0 }).rx).toBe(1);
+  });
+  it('lists only the regions a window touches and uses every kind of land', () => {
+    expect(raidRegionsIn({ x0: 0, y0: 0, x1: 1, y1: 1 })).toHaveLength(1);
+    const kinds = new Set(raidRegionsIn({ x0: -80, y0: -80, x1: 80, y1: 80 }).map(region => region.biome));
+    expect(kinds.size).toBe(raidBiomes.length);
+  });
+});

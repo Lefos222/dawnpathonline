@@ -59,3 +59,43 @@ export const raidBounds = (view: RaidView, width: number, height: number, pad = 
   x1: Math.ceil((width * (1 + pad) - view.x) / view.z / raidCell + 0.5), y1: Math.ceil((height * (1 + pad) - view.y) / view.z / raidCell + 0.5),
 });
 export const raidWithin = (inner: RaidBounds, outer: RaidBounds) => inner.x0 >= outer.x0 && inner.y0 >= outer.y0 && inner.x1 <= outer.x1 && inner.y1 <= outer.y1;
+
+/**
+ * Regions of the endless map. The land is divided into square regions of `raidRegionSize` cells; each has a fixed
+ * kind of land and a name worked out from its position alone, so every player sees the same realm and the map
+ * never needs a list of regions. Regions are presentation only: `dawn_raid` pays the same in every land.
+ */
+export const raidRegionSize = 8;
+export const raidBiomes = ['marsh', 'ash', 'thornwood', 'frost', 'bone', 'moor'] as const;
+export type RaidBiome = typeof raidBiomes[number];
+export type RaidRegion = { rx: number; ry: number; biome: RaidBiome; name: string; flipX: boolean; flipY: boolean; x: number; y: number; size: number };
+const regionWords: Record<RaidBiome, { first: readonly string[]; last: readonly string[] }> = {
+  marsh: { first: ['Weeping', 'Crimson', 'Drowned', 'Leech', 'Rotting', 'Scarlet', 'Sunken', 'Bleeding'], last: ['Marsh', 'Fen', 'Mire', 'Bog'] },
+  ash: { first: ['Ashen', 'Cinder', 'Smouldering', 'Charred', 'Ember', 'Sulphur', 'Scorched', 'Burning'], last: ['Wastes', 'Fields', 'Scar', 'Reach'] },
+  thornwood: { first: ['Black', 'Hanging', 'Whispering', 'Thorn', 'Gallows', 'Howling', 'Rootbound', 'Starless'], last: ['Wood', 'Thicket', 'Forest', 'Grove'] },
+  frost: { first: ['Frostfang', 'Pale', 'Shivering', 'Hollow', 'Wintertomb', 'Glass', 'White', 'Silent'], last: ['Peaks', 'Glacier', 'Heights', 'Pass'] },
+  bone: { first: ['Bone', 'Bleached', 'Skull', 'Marrow', 'Carrion', 'Vulture', 'Dust', 'Ribcage'], last: ['Barrens', 'Dunes', 'Desert', 'Flats'] },
+  moor: { first: ['Grave', 'Mourning', 'Widow\u2019s', 'Lantern', 'Crypt', 'Fogbound', 'Restless', 'Forsaken'], last: ['Moor', 'Downs', 'Heath', 'Barrows'] },
+};
+const regionMix = (a: number, b: number, seed: number) => {
+  let h = Math.imul(a ^ seed, 0x9e3779b1) ^ Math.imul(b + seed, 0x85ebca6b);
+  h ^= h >>> 15; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 13;
+  return h >>> 0;
+};
+const half = raidRegionSize / 2;
+/** The region at region coordinates (rx, ry); region (0, 0) is centred on the first castle of the realm. */
+export const raidRegion = (rx: number, ry: number): RaidRegion => {
+  const hash = regionMix(rx, ry, 0x51ed), biome = raidBiomes[hash % raidBiomes.length] ?? 'moor', words = regionWords[biome];
+  const first = words.first[(hash >>> 8) % words.first.length] ?? '', last = words.last[(hash >>> 16) % words.last.length] ?? '';
+  const size = raidRegionSize * raidCell;
+  return { rx, ry, biome, name: `The ${first} ${last}`, flipX: (hash >>> 20 & 1) === 1, flipY: (hash >>> 21 & 1) === 1, x: (rx * raidRegionSize - half - 0.5) * raidCell, y: (ry * raidRegionSize - half - 0.5) * raidCell, size };
+};
+/** The region a castle's cell belongs to. */
+export const raidRegionOf = (cell: RaidCell) => raidRegion(Math.floor((cell.x + half) / raidRegionSize), Math.floor((cell.y + half) / raidRegionSize));
+/** Every region touching a window of cells. */
+export const raidRegionsIn = (bounds: RaidBounds): RaidRegion[] => {
+  const list: RaidRegion[] = [];
+  for (let ry = Math.floor((bounds.y0 + half) / raidRegionSize); ry <= Math.floor((bounds.y1 + half) / raidRegionSize); ry++)
+    for (let rx = Math.floor((bounds.x0 + half) / raidRegionSize); rx <= Math.floor((bounds.x1 + half) / raidRegionSize); rx++) list.push(raidRegion(rx, ry));
+  return list;
+};

@@ -1,5 +1,8 @@
 # DAWN PATH
 
+- [x] World map regions: six painted lands with generated names replace the repeating map tile; the region layer was checked on a test page, the signed-in map itself was not opened. Regions do not change raid rewards.
+- [ ] Still open: world chat remake; Inn phone artwork.
+
 - [x] Castle world map rebuilt as a scrolling realm: every castle holds its own cell of a grid that grows with the realm, the map opens centred on your own castle, and the land drags or scrolls under the pointer. The game still sends the eight nearest rivals; showing more needs the target query in `dawn_raid` changed through Lovable.
 
 - [x] Inn repainted with the supplied vampire hall (wide and upright paintings) and the innkeeper's two recorded lines; the painted innkeeper, toilet door and Bone Dealer keep their hotspots.

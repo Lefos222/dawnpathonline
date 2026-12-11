@@ -3,16 +3,14 @@ import { useServerFn } from '@tanstack/react-start';
 import { X, Swords, ShieldHalf, LoaderCircle, Skull, Trophy, LocateFixed, Move, Plus, Minus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Currency } from './currency';
-import { castleArt, castleBuildingArt } from '@/lib/castle-assets';
+import { castleArt, castleBuildingArt, raidRegionArt } from '@/lib/castle-assets';
 import { characterPortrait } from '@/lib/game-assets';
 import { gameAction } from '@/lib/game.functions';
 import type { Character } from '@/lib/game-rules';
 import { castleLevel, type CastleState } from '@/lib/castle-rules';
-import { raidsPerDay, raidOdds, raidClock, raidShieldHours, raidSite, raidBounds, raidWithin, raidCentreOn, raidZoomAt, raidWheelZoom, raidFarZoom, raidWindowLimit, type RaidBounds, type RaidCell, type RaidState, type RaidOutcome, type RaidEntry, type RaidTarget, type RaidView } from '@/lib/raid-rules';
+import { raidsPerDay, raidOdds, raidClock, raidShieldHours, raidSite, raidBounds, raidWithin, raidCentreOn, raidZoomAt, raidWheelZoom, raidFarZoom, raidWindowLimit, raidRegionsIn, raidRegionOf, raidCell, type RaidBounds, type RaidCell, type RaidState, type RaidOutcome, type RaidEntry, type RaidTarget, type RaidView } from '@/lib/raid-rules';
 import type { CastleRun } from './castle-panel';
 
-/** The repeating painting covers this many map pixels at zoom 1; its mirrored halves join without a seam. */
-const TILE = { width: 5120, height: 2880 };
 const CACHE_LIMIT = 4000;
 const oddsText = { sure: 'Their walls will fall', even: 'An even fight', hopeless: 'Their walls are too strong' } as const;
 const place = (cell: RaidCell): CSSProperties => { const site = raidSite(cell); return { left: site.x, top: site.y }; };
@@ -57,8 +55,7 @@ export function RaidMap({ character, castle, busy, now, run, onClose }: { charac
   /** Moves the painted land and the castle layer without re-drawing every castle; the castles catch up shortly after. */
   const paint = () => {
     const { x, y, z } = view.current;
-    if (world.current) world.current.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${z})`;
-    if (port.current) { port.current.style.backgroundSize = `${TILE.width * z}px ${TILE.height * z}px`; port.current.style.backgroundPosition = `${x}px ${y}px`; }
+    if (world.current) { world.current.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${z})`; world.current.style.setProperty('--raid-z', String(z)); }
     if (settle.current === null) settle.current = window.setTimeout(() => { settle.current = null; setSeen({ view: { ...view.current }, ...size() }); }, 160);
   };
   const move = (next: RaidView) => { view.current = next; paint(); };
@@ -153,6 +150,9 @@ export function RaidMap({ character, castle, busy, now, run, onClose }: { charac
     for (const rival of known.values()) if (rival.x >= reach.x0 && rival.x <= reach.x1 && rival.y >= reach.y0 && rival.y <= reach.y1) list.push(rival);
     return list;
   }, [known, seen]);
+  // The lands under the window: each region paints its own kind of ground, so the map never repeats like a carpet.
+  const regions = useMemo(() => seen ? raidRegionsIn(raidBounds(seen.view, seen.width, seen.height, 0.5)) : [], [seen]);
+  const here = seen ? raidRegionOf({ x: Math.round((seen.width / 2 - seen.view.x) / seen.view.z / raidCell), y: Math.round((seen.height / 2 - seen.view.y) / seen.view.z / raidCell) }) : null;
   const target = (picked && known.get(picked)) || null;
   const shieldLeft = target?.shield ? (Date.parse(target.shield) - now) / 1000 : 0;
   const ownShield = castle.shield_until ? (Date.parse(castle.shield_until) - now) / 1000 : 0;
@@ -169,8 +169,12 @@ export function RaidMap({ character, castle, busy, now, run, onClose }: { charac
   const left = raids?.left ?? 0;
 
   return <section className={`raid-map ${panning ? 'is-panning' : ''} ${far ? 'is-far' : ''}`} role="dialog" aria-label="World map">
-    <div className="raid-viewport" ref={port} style={{ backgroundImage: `url(${castleArt.raidMapTile})` }} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp} onClickCapture={swallowDragClick}>
+    <div className="raid-viewport" ref={port} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp} onClickCapture={swallowDragClick}>
       <div className="raid-world" ref={world}>
+        {regions.map(region => <div key={`${region.rx}:${region.ry}`} className={`raid-region is-${region.biome}`} style={{ left: region.x, top: region.y, width: region.size, height: region.size }}>
+          <i style={{ backgroundImage: `url(${raidRegionArt[region.biome]})`, transform: `scale(${region.flipX ? -1 : 1}, ${region.flipY ? -1 : 1})` }} />
+          <span>{region.name}</span>
+        </div>)}
         {raids && <div className="raid-site raid-home" style={place(raids.home)}>
           <img src={castleBuildingArt.keep} alt="" draggable={false} />
           <span className="castle-tag">{ownShield > 0 ? <><ShieldHalf />{raidClock(ownShield)}</> : <>Your castle · Lv {castleLevel(castle, 'keep')}</>}</span>
@@ -189,7 +193,7 @@ export function RaidMap({ character, castle, busy, now, run, onClose }: { charac
       </div>
     </div>
     <header className="raid-head">
-      <div><h2>World Map</h2><span>{raids ? `${raids.total.toLocaleString()} ${raids.total === 1 ? 'castle' : 'castles'} in the realm · ` : ''}{raidsPerDay} raids each day</span></div>
+      <div><h2>{here && raids ? here.name : 'World Map'}</h2><span>{raids ? `${raids.total.toLocaleString()} ${raids.total === 1 ? 'castle' : 'castles'} in the realm · ` : ''}{raidsPerDay} raids each day</span></div>
       <div className="raid-pips" role="img" aria-label={`${left} of ${raidsPerDay} raids left today`}>{Array.from({ length: raidsPerDay }, (_, i) => <i key={i} className={i < left ? '' : 'is-spent'}><Swords /></i>)}</div>
             <Button variant="ghost" size="icon" aria-label="Back to the castle" onClick={onClose}><X /></Button>
     </header>
@@ -204,7 +208,7 @@ export function RaidMap({ character, castle, busy, now, run, onClose }: { charac
     {raids && raids.total <= 1 && <p className="raid-empty">No rival castles stand within reach yet. They appear here as other players join the realm.</p>}
     {raids && raids.log.length > 0 && <ol className="raid-log" aria-label="Recent raids">{raids.log.slice(0, 4).map(entry => <li key={entry.id} className={entry.mine === entry.won ? 'is-good' : 'is-bad'}>{chronicle(entry)}</li>)}</ol>}
     {raids && target && <section className="castle-inspector raid-inspector" role="dialog" aria-label={`Castle of ${target.name}`}>
-      <header><img src={characterPortrait(target.class, target.gender)} alt="" /><div><h2>{target.name}</h2><span>Level {target.level} {target.class} · Keep {target.keep}</span></div><Button variant="ghost" size="icon" aria-label="Close castle" onClick={() => { setPicked(null); setOutcome(null); }}><X /></Button></header>
+      <header><img src={characterPortrait(target.class, target.gender)} alt="" /><div><h2>{target.name}</h2><span>Level {target.level} {target.class} · Keep {target.keep} · {raidRegionOf(target).name}</span></div><Button variant="ghost" size="icon" aria-label="Close castle" onClick={() => { setPicked(null); setOutcome(null); }}><X /></Button></header>
       {outcome ? <div className={`raid-outcome ${outcome.won ? 'is-won' : 'is-lost'}`} role="status">
         <strong>{outcome.won ? <><Trophy />The gates fell</> : <><Skull />The walls held</>}</strong>
         <span>Your warband {outcome.attack.toLocaleString()} against {outcome.defence.toLocaleString()}</span>

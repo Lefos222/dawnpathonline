@@ -14,6 +14,15 @@ import caravan from '@/assets/castle/caravan.webp.asset.json';
 import raidMap from '@/assets/castle/raid-map-wide.webp.asset.json';
 import raidMapTall from '@/assets/castle/raid-map-tall.webp.asset.json';
 import raidMapTile from '@/assets/castle/raid-map-tile.webp.asset.json';
+import regionMarsh from '@/assets/castle/regions/marsh.webp.asset.json';
+import regionAsh from '@/assets/castle/regions/ash.webp.asset.json';
+import regionThornwood from '@/assets/castle/regions/thornwood.webp.asset.json';
+import regionFrost from '@/assets/castle/regions/frost.webp.asset.json';
+import regionBone from '@/assets/castle/regions/bone.webp.asset.json';
+import regionMoor from '@/assets/castle/regions/moor.webp.asset.json';
 import type { CastleBuilding } from './castle-rules';
+import type { RaidBiome } from './raid-rules';
 export const castleArt = { grounds: grounds.url, groundsTall: groundsTall.url, wood: wood.url, stone: stone.url, scaffold: scaffold.url, caravan: caravan.url, raidMap: raidMap.url, raidMapTall: raidMapTall.url, raidMapTile: raidMapTile.url };
 export const castleBuildingArt: Record<CastleBuilding, string> = { keep: keep.url, lumber: lumber.url, quarry: quarry.url, store: store.url, vault: vault.url, academy: academy.url, quarters: quarters.url };
+/** One painted land per kind of region on the world map. */
+export const raidRegionArt: Record<RaidBiome, string> = { marsh: regionMarsh.url, ash: regionAsh.url, thornwood: regionThornwood.url, frost: regionFrost.url, bone: regionBone.url, moor: regionMoor.url };

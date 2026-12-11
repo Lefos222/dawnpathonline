@@ -3649,6 +3649,10 @@ img { -webkit-user-drag: none; }
 .raid-map.is-panning .raid-site { pointer-events: none; }
 .raid-map.is-far .raid-site .castle-tag { display: none; }
 .raid-map.is-far .raid-home .castle-tag { display: inline-flex; transform: translateX(-50%) scale(2.6); transform-origin: top center; }
+/* Regions: each land is one soft-edged painting laid over its neighbours, so borders melt into each other. */
+.raid-region { position: absolute; z-index: 0; pointer-events: none; }
+.raid-region > i { position: absolute; inset: -38%; background-size: cover; background-position: center; mask-image: radial-gradient(closest-side, #000 56%, transparent 100%); }
+.raid-region > span { position: absolute; z-index: 1; left: 50%; top: 50%; width: 92%; transform: translate(-50%, -50%); text-align: center; font-family: var(--font-heading); font-size: min(calc(24px / var(--raid-z, 1)), 190px); line-height: 1.1; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); text-shadow: 0 0 .25em var(--background), 0 0 .5em var(--background), 0 .05em .1em var(--background); }
 .raid-world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; will-change: transform; }
 
 
