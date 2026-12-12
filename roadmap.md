@@ -1,5 +1,7 @@
 # DAWN PATH
 
+- [x] Add a generated World Map emblem, eight illustrated landmark types, lore, device-local discovery notes and a nearby-landmark journal; raid rewards unchanged, no tests requested.
+
 - [x] World map regions: six painted lands with generated names replace the repeating map tile; the region layer was checked on a test page, the signed-in map itself was not opened. Regions do not change raid rewards.
 - [ ] Still open: world chat remake; Inn phone artwork.
 

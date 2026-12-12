@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { X, Map as MapIcon, Hammer, Minus, Plus, Clock, Sparkles, Droplets, ArrowRight, LoaderCircle, Axe, Pickaxe } from 'lucide-react';
+import { X, Hammer, Minus, Plus, Clock, Sparkles, Droplets, ArrowRight, LoaderCircle, Axe, Pickaxe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Currency } from './currency';
 import { castleArt, castleBuildingArt } from '@/lib/castle-assets';
 import { currencyArt } from '@/lib/polished-assets';
 import type { Character, GameResponse } from '@/lib/game-rules';
 import { RaidMap } from './raid-map';
+import { mapEmblem } from '@/lib/map-exploration';
 import { castleBuildings, castleDefinitions, castleLevel, castleCost, castleBuildSeconds, castleStorageCap, castleGatherAmount, castleGatherBlood, castleFinishPetals, castlePending, castleBlocker, castleEffect, castleMaxLevel, castleRate, caravanGold, caravanLoad, caravanLoadsReady, caravanXp, isProducer, producerYield, type CastleBuilding, type CastleState, type CastleGain } from '@/lib/castle-rules';
 
 export type CastleAction = 'raidmap' | 'raidattack' | 'castle' | 'castlegather' | 'castlecollect' | 'castlebuild' | 'castlefinish' | 'castletribute';
@@ -62,7 +63,7 @@ export function CastlePanel({ character, castle, busy, now, run }: { character: 
       <span className="castle-tag">Caravan{ready ? ` · ${ready}` : ''}</span>
       {float?.at === 'caravan' && <b className="castle-float" key={float.id}>+{float.gain.amount}</b>}
     </Button>
-    <Button variant="ghost" data-game-object className="castle-mapgate" aria-label="Open the world map" onClick={() => { setSelected(null); setCaravan(false); setMapOpen(true); }}><MapIcon /><span>World Map</span><small>Raid rival castles</small></Button>
+    <Button variant="ghost" data-game-object className="castle-mapgate" aria-label="Open the world map" onClick={() => { setSelected(null); setCaravan(false); setMapOpen(true); }}><img src={mapEmblem} alt="" /><span>World Map</span><small>Explore the realm</small></Button>
     {mapOpen && <RaidMap character={character} castle={castle} busy={busy} now={now} run={run} onClose={() => setMapOpen(false)} />}
     <div className="castle-grounds">
       {castleBuildings.map(name => {

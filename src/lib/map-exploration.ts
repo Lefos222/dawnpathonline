@@ -1,0 +1,35 @@
+import emblem from '@/assets/castle/landmarks/emblem.webp.asset.json';
+import chapel from '@/assets/castle/landmarks/chapel.webp.asset.json';
+import tower from '@/assets/castle/landmarks/tower.webp.asset.json';
+import runes from '@/assets/castle/landmarks/runes.webp.asset.json';
+import bridge from '@/assets/castle/landmarks/bridge.webp.asset.json';
+import cave from '@/assets/castle/landmarks/cave.webp.asset.json';
+import caravan from '@/assets/castle/landmarks/caravan.webp.asset.json';
+import crypt from '@/assets/castle/landmarks/crypt.webp.asset.json';
+import shrine from '@/assets/castle/landmarks/shrine.webp.asset.json';
+import { raidCell, type RaidRegion } from './raid-rules';
+
+export const mapEmblem = emblem.url;
+const sights = [
+  { art: chapel.url, name: 'Chapel of the Last Bell', lore: 'The bell has no clapper, yet the valley hears it every midnight. Crimson candles still burn beneath the broken altar.' },
+  { art: tower.url, name: 'The Forsaken Watch', lore: 'A torn banner points against the wind. From this abandoned watch, the old wardens once counted every army crossing the valley.' },
+  { art: runes.url, name: 'Circle of the First Blood', lore: 'Seven stones remember an oath older than the castles. Rain runs red through their carved runes, though the sky is clear.' },
+  { art: bridge.url, name: 'The Widow’s Crossing', lore: 'Stone beasts guard a crossing over still, dark water. Travellers leave a ribbon for those who crossed and never returned.' },
+  { art: cave.url, name: 'The Hollow Maw', lore: 'Warm air rises through the teeth of this ancient cavern. Deep below, something scratches a slow rhythm into the rock.' },
+  { art: caravan.url, name: 'The Scarlet Caravan', lore: 'A lantern marks the resting place of wandering merchants. Their wheel tracks disappear at dawn, only to return along another road.' },
+  { art: crypt.url, name: 'Sepulchre of Nameless Kings', lore: 'Every crown on these tombs has been chiselled away. The gates remain chained from the inside.' },
+  { art: shrine.url, name: 'The Winterheart Shrine', lore: 'A blue crystal holds a flame that gives no warmth. Even in summer, frost gathers on the pilgrims’ worn steps.' },
+] as const;
+export type MapLandmark = { id: string; x: number; y: number; name: string; lore: string; art: string; region: string };
+/** Stable landmarks between castle cells; discoveries are a local travel journal, never rewards. */
+export function mapLandmarks(region: RaidRegion): MapLandmark[] {
+  const seed = (Math.imul(region.rx, 73856093) ^ Math.imul(region.ry, 19349663)) >>> 0;
+  const positions = [[0.22, 0.28], [0.72, 0.32], [0.48, 0.76]] as const;
+  return positions.map(([px, py], i) => {
+    const sight = sights[(seed + i * 3) % sights.length] ?? sights[0];
+    // Half-cell sites leave the permanent castle sites clear.
+    const x = (Math.floor((region.x + region.size * px) / raidCell) + 0.5) * raidCell;
+    const y = (Math.floor((region.y + region.size * py) / raidCell) + 0.5) * raidCell;
+    return { ...sight, id: `${region.rx}:${region.ry}:${i}`, x, y, region: region.name };
+  });
+}

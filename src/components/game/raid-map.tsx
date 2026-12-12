@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type MouseEvent as ReactMouseEvent } from 'react';
 import { useServerFn } from '@tanstack/react-start';
-import { X, Swords, ShieldHalf, LoaderCircle, Skull, Trophy, LocateFixed, Move, Plus, Minus } from 'lucide-react';
+import { X, Swords, ShieldHalf, LoaderCircle, Skull, Trophy, LocateFixed, BookOpen, Compass, Check, Plus, Minus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Currency } from './currency';
 import { castleArt, castleBuildingArt, raidRegionArt } from '@/lib/castle-assets';
@@ -10,6 +10,7 @@ import type { Character } from '@/lib/game-rules';
 import { castleLevel, type CastleState } from '@/lib/castle-rules';
 import { raidsPerDay, raidOdds, raidClock, raidShieldHours, raidSite, raidBounds, raidWithin, raidCentreOn, raidZoomAt, raidWheelZoom, raidFarZoom, raidWindowLimit, raidRegionsIn, raidRegionOf, raidCell, type RaidBounds, type RaidCell, type RaidState, type RaidOutcome, type RaidEntry, type RaidTarget, type RaidView } from '@/lib/raid-rules';
 import type { CastleRun } from './castle-panel';
+import { mapEmblem, mapLandmarks, type MapLandmark } from '@/lib/map-exploration';
 
 const CACHE_LIMIT = 4000;
 const oddsText = { sure: 'Their walls will fall', even: 'An even fight', hopeless: 'Their walls are too strong' } as const;
@@ -26,6 +27,21 @@ export function RaidMap({ character, castle, busy, now, run, onClose }: { charac
   const [picked, setPicked] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<RaidOutcome | null>(null);
   const [panning, setPanning] = useState(false);
+  const [sight, setSight] = useState<MapLandmark | null>(null);
+  const [journalOpen, setJournalOpen] = useState(false);
+  const [discoveries, setDiscoveries] = useState<string[]>([]);
+  useEffect(() => {
+    try { const saved: unknown = JSON.parse(localStorage.getItem(`dawn-map-journal:${character.id}`) ?? '[]'); if (Array.isArray(saved)) setDiscoveries(saved.filter((id): id is string => typeof id === 'string')); } catch { /* Travel notes are optional. */ }
+  }, [character.id]);
+  const discover = (landmark: MapLandmark) => {
+    setSight(landmark); setPicked(null); setOutcome(null); setJournalOpen(false);
+    setDiscoveries(previous => {
+      if (previous.includes(landmark.id)) return previous;
+      const next = [...previous, landmark.id].slice(-2000);
+      try { localStorage.setItem(`dawn-map-journal:${character.id}`, JSON.stringify(next)); } catch { /* The map remains usable without storage. */ }
+      return next;
+    });
+  };
   // The view the castles were last drawn for; the live view moves the painted layer directly while dragging.
   const [seen, setSeen] = useState<{ view: RaidView; width: number; height: number } | null>(null);
   const [known, setKnown] = useState<Map<string, RaidTarget>>(() => new Map());
@@ -152,6 +168,17 @@ export function RaidMap({ character, castle, busy, now, run, onClose }: { charac
   }, [known, seen]);
   // The lands under the window: each region paints its own kind of ground, so the map never repeats like a carpet.
   const regions = useMemo(() => seen ? raidRegionsIn(raidBounds(seen.view, seen.width, seen.height, 0.5)) : [], [seen]);
+  const landmarks = useMemo(() => regions.flatMap(mapLandmarks), [regions]);
+  const nearbySights = useMemo(() => {
+    if (!seen) return [];
+    const cx = (seen.width / 2 - seen.view.x) / seen.view.z, cy = (seen.height / 2 - seen.view.y) / seen.view.z;
+    return [...landmarks].sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy)).slice(0, 6);
+  }, [landmarks, seen]);
+  const seek = (landmark: MapLandmark) => {
+    const { width, height } = size(); const z = Math.max(view.current.z, 0.8);
+    move({ x: width / 2 - landmark.x * z, y: height / 2 - landmark.y * z, z });
+    setJournalOpen(false);
+  };
   const here = seen ? raidRegionOf({ x: Math.round((seen.width / 2 - seen.view.x) / seen.view.z / raidCell), y: Math.round((seen.height / 2 - seen.view.y) / seen.view.z / raidCell) }) : null;
   const target = (picked && known.get(picked)) || null;
   const shieldLeft = target?.shield ? (Date.parse(target.shield) - now) / 1000 : 0;
@@ -175,6 +202,10 @@ export function RaidMap({ character, castle, busy, now, run, onClose }: { charac
           <i style={{ backgroundImage: `url(${raidRegionArt[region.biome]})`, transform: `scale(${region.flipX ? -1 : 1}, ${region.flipY ? -1 : 1})` }} />
           <span>{region.name}</span>
         </div>)}
+        {landmarks.map(landmark => <Button variant="ghost" key={landmark.id} data-game-object className={`raid-landmark ${discoveries.includes(landmark.id) ? 'is-discovered' : ''} ${sight?.id === landmark.id ? 'is-selected' : ''}`} style={{ left: landmark.x, top: landmark.y }} aria-label={`Explore ${landmark.name}`} title={landmark.name} onClick={() => discover(landmark)}>
+          <img src={landmark.art} alt="" draggable={false} />
+          <span>{discoveries.includes(landmark.id) ? <Check /> : <Compass />}{landmark.name}</span>
+        </Button>)}
         {raids && <div className="raid-site raid-home" style={place(raids.home)}>
           <img src={castleBuildingArt.keep} alt="" draggable={false} />
           <span className="castle-tag">{ownShield > 0 ? <><ShieldHalf />{raidClock(ownShield)}</> : <>Your castle · Lv {castleLevel(castle, 'keep')}</>}</span>
@@ -193,6 +224,7 @@ export function RaidMap({ character, castle, busy, now, run, onClose }: { charac
       </div>
     </div>
     <header className="raid-head">
+      <img className="raid-emblem" src={mapEmblem} alt="" />
       <div><h2>{here && raids ? here.name : 'World Map'}</h2><span>{raids ? `${raids.total.toLocaleString()} ${raids.total === 1 ? 'castle' : 'castles'} in the realm · ` : ''}{raidsPerDay} raids each day</span></div>
       <div className="raid-pips" role="img" aria-label={`${left} of ${raidsPerDay} raids left today`}>{Array.from({ length: raidsPerDay }, (_, i) => <i key={i} className={i < left ? '' : 'is-spent'}><Swords /></i>)}</div>
             <Button variant="ghost" size="icon" aria-label="Back to the castle" onClick={onClose}><X /></Button>
@@ -201,8 +233,18 @@ export function RaidMap({ character, castle, busy, now, run, onClose }: { charac
       <Button variant="ghost" size="icon" aria-label="Zoom in" title="Zoom in" onClick={() => zoomBy(1.5)}><Plus /></Button>
       <Button variant="ghost" size="icon" aria-label="Zoom out" title="Zoom out" onClick={() => zoomBy(1 / 1.5)}><Minus /></Button>
       <Button variant="ghost" size="icon" aria-label="Centre on your castle" title="Centre on your castle" onClick={findHome}><LocateFixed /></Button>
+      <Button variant="ghost" size="icon" aria-label="Explorer’s journal" title="Explorer’s journal" aria-pressed={journalOpen} onClick={() => { setJournalOpen(!journalOpen); setSight(null); setPicked(null); }}><BookOpen /></Button>
     </div>
-    {raids && !target && <span className="raid-hint"><Move />Drag to travel · scroll or pinch to zoom</span>}
+    {raids && !target && !sight && <span className="raid-hint"><Compass />{discoveries.length} landmarks discovered</span>}
+    {journalOpen && <section className="raid-journal" aria-label="Explorer’s journal">
+      <header><BookOpen /><h3>Explorer’s Journal</h3><Button variant="ghost" size="icon" aria-label="Close journal" onClick={() => setJournalOpen(false)}><X /></Button></header>
+      <p>{discoveries.length} places recorded · Nearby landmarks</p>
+      <ol>{nearbySights.map(landmark => <li key={landmark.id}><img src={landmark.art} alt="" /><div><strong>{landmark.name}</strong><small>{landmark.region}</small></div><Button variant="ghost" size="icon" aria-label={`Find ${landmark.name}`} title={`Find ${landmark.name}`} onClick={() => seek(landmark)}><LocateFixed /></Button></li>)}</ol>
+    </section>}
+    {sight && !target && <section className="castle-inspector raid-inspector raid-sight" aria-label={sight.name}>
+      <header><img src={sight.art} alt="" /><div><h2>{sight.name}</h2><span>{sight.region}</span></div><Button variant="ghost" size="icon" aria-label="Close landmark" onClick={() => setSight(null)}><X /></Button></header>
+      <img className="raid-sight-art" src={sight.art} alt={sight.name} /><p>{sight.lore}</p><small><Check />Recorded in your travel journal on this device</small>
+    </section>}
     {!raids && !failed && <div className="castle-loading" role="status"><LoaderCircle className="animate-spin" />Scouts are riding out…</div>}
     {failed && <div className="castle-loading" role="alert">The scouts did not return.<Button variant="outline" disabled={busy} onClick={() => void firstLook()}>Send them again</Button></div>}
     {raids && raids.total <= 1 && <p className="raid-empty">No rival castles stand within reach yet. They appear here as other players join the realm.</p>}

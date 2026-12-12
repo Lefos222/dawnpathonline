@@ -3652,7 +3652,7 @@ img { -webkit-user-drag: none; }
 /* Regions: each land is one soft-edged painting laid over its neighbours, so borders melt into each other. */
 .raid-region { position: absolute; z-index: 0; pointer-events: none; }
 .raid-region > i { position: absolute; inset: -38%; background-size: cover; background-position: center; mask-image: radial-gradient(closest-side, #000 56%, transparent 100%); }
-.raid-region > span { position: absolute; z-index: 1; left: 50%; top: 50%; width: 92%; transform: translate(-50%, -50%); text-align: center; font-family: var(--font-heading); font-size: min(calc(24px / var(--raid-z, 1)), 190px); line-height: 1.1; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); text-shadow: 0 0 .25em var(--background), 0 0 .5em var(--background), 0 .05em .1em var(--background); }
+.raid-region > span { position: absolute; z-index: 1; left: 50%; top: 50%; width: 92%; transform: translate(-50%, -50%); text-align: center; font-family: var(--font-heading); font-size: min(calc(24px / var(--raid-z, 1)), 190px); line-height: 1.1; letter-spacing: 0; text-transform: uppercase; color: var(--gold); text-shadow: 0 0 .25em var(--background), 0 0 .5em var(--background), 0 .05em .1em var(--background); }
 .raid-world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; will-change: transform; }
 
 
@@ -3713,3 +3713,48 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
   .castle-mapgate { right: 8px; bottom: 8px; min-height: 48px; padding: 5px 10px 5px 8px; }
   .castle-mapgate small { display: none; }
 }
+
+/* Illustrated exploration landmarks share the same moving land as player castles. */
+.castle-mapgate > img { width: 54px; height: 44px; object-fit: contain; grid-row: 1 / 3; }
+.raid-emblem { width: 46px; height: 46px; object-fit: contain; flex: none; }
+.raid-head { max-width: calc(100% - 150px); }
+.raid-head > div:first-of-type { min-width: 0; }
+.raid-head h2 { white-space: normal; overflow-wrap: anywhere; }
+.raid-landmark { position: absolute; z-index: 1; width: 125px; height: 125px; padding: 0; transform: translate(-50%, -50%); background: transparent !important; border: 0; overflow: visible; }
+.raid-landmark > img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 5px 6px var(--background)); }
+.raid-landmark > span { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; width: max-content; max-width: 190px; white-space: normal; font: 12px var(--font-story); line-height: 1.15; text-align: center; color: var(--foreground); background: color-mix(in oklab, var(--background) 88%, transparent); border: 1px solid var(--frame); padding: 4px 6px; border-radius: 4px; }
+.raid-landmark > span svg { width: 12px; height: 12px; flex: none; color: var(--blood-bright); }
+.raid-landmark.is-discovered > span svg { color: var(--gold); }
+.raid-landmark:hover > img, .raid-landmark:focus-visible > img, .raid-landmark.is-selected > img { filter: brightness(1.2) drop-shadow(0 0 12px var(--blood-bright)); }
+.raid-map.is-far .raid-landmark > span { display: none; }
+.raid-map.is-panning .raid-landmark { pointer-events: none; }
+.raid-journal { position: absolute; z-index: 6; left: 2.5%; top: 100px; width: min(360px, 90%); max-height: calc(100% - 120px); overflow: auto; border: 1px solid var(--frame); border-radius: 6px; padding: 12px; background: color-mix(in oklab, var(--background) 96%, transparent); color: var(--foreground); }
+.raid-journal header { display: flex; align-items: center; gap: 8px; }
+.raid-journal header > svg { color: var(--blood-bright); width: 22px; flex: none; }
+.raid-journal h3 { font-family: var(--font-heading); font-size: 16px; margin: 0; flex: 1; }
+.raid-journal p { font-family: var(--font-story); font-size: 14px; color: var(--muted-foreground); margin: 6px 0; }
+.raid-journal ol { list-style: none; margin: 0; padding: 0; }
+.raid-journal li { display: grid; grid-template-columns: 48px minmax(0, 1fr) 40px; align-items: center; gap: 8px; border-top: 1px solid var(--frame-muted); padding: 6px 0; }
+.raid-journal li > img { width: 48px; height: 48px; object-fit: contain; }
+.raid-journal strong, .raid-journal small { display: block; overflow-wrap: anywhere; }
+.raid-journal strong { font-family: var(--font-story); font-size: 14px; }
+.raid-journal small { color: var(--muted-foreground); font-size: 11px; }
+.raid-sight .raid-sight-art { display: block; width: 100%; height: 130px; object-fit: contain; }
+.raid-sight > small { display: flex; align-items: center; gap: 6px; color: var(--muted-foreground); font-family: var(--font-story); }
+.raid-sight > small svg { width: 14px; height: 14px; flex: none; color: var(--gold); }
+@media (max-width: 900px) {
+  .raid-head { top: 8px; left: 8px; transform: none; width: calc(100% - 16px); max-width: none; gap: 6px; padding: 4px; }
+  .raid-emblem { width: 34px; height: 34px; }
+  .raid-head h2 { font-size: 14px; }
+  .raid-head > div:first-of-type { flex: 1; }
+  .raid-head span { display: none; }
+  .raid-pips { gap: 3px; }
+  .raid-pips i { width: 22px; height: 22px; }
+  .raid-zoom { top: 80px; right: 8px; }
+  .raid-journal { top: 80px; left: 8px; width: calc(100% - 70px); max-height: calc(100% - 96px); padding: 8px; }
+  .raid-journal li { grid-template-columns: 34px minmax(0, 1fr) 36px; gap: 4px; padding: 3px 0; }
+  .raid-journal li > img { width: 34px; height: 34px; }
+  .raid-journal strong { font-size: 12px; }
+  .raid-sight .raid-sight-art { height: 90px; }
+}
+@media (prefers-reduced-motion: reduce) { .raid-map { animation: none; } }
