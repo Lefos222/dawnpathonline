@@ -19,6 +19,22 @@ const sights = [
   { art: caravan.url, name: 'The Scarlet Caravan', lore: 'A lantern marks the resting place of wandering merchants. Their wheel tracks disappear at dawn, only to return along another road.' },
   { art: crypt.url, name: 'Sepulchre of Nameless Kings', lore: 'Every crown on these tombs has been chiselled away. The gates remain chained from the inside.' },
   { art: shrine.url, name: 'The Winterheart Shrine', lore: 'A blue crystal holds a flame that gives no warmth. Even in summer, frost gathers on the pilgrims’ worn steps.' },
+  { art: chapel.url, name: 'Abbey of the Veiled Choir', lore: 'No living singer has entered the abbey in a hundred years. Follow the candlelit windows: each bears the name of a voice still heard within.' },
+  { art: tower.url, name: 'The Raven Beacon', lore: 'Black feathers fill the staircase of this ruined signal tower. Its brazier was extinguished on the night the northern kingdoms vanished.' },
+  { art: runes.url, name: 'The Thirteen Witnesses', lore: 'Thirteen names encircle a stone basin, but only twelve shadows fall across it. Bootprints lead to the centre and never lead away.' },
+  { art: bridge.url, name: 'Bridge of Borrowed Names', lore: 'Pilgrims once whispered false names before crossing. The river beneath remembers the true ones and murmurs them through the reeds.' },
+  { art: cave.url, name: 'The Wyrm’s Empty Nest', lore: 'Glass-black scales lie among the stones. The nest is cold, yet every nearby tree leans away from its entrance.' },
+  { art: caravan.url, name: 'Camp of the Candle Traders', lore: 'The merchants have departed, leaving lanterns lit beside their wagons. Each flame burns a different colour; none casts a shadow.' },
+  { art: crypt.url, name: 'The Queen Beneath the Roots', lore: 'Roots have forced their way through a royal tomb. Flowers bloom only beside its sealed door, pale as the fingers carved upon it.' },
+  { art: shrine.url, name: 'The Lantern of Lost Roads', lore: 'Travellers carved directions into this shrine, then crossed them all out. Its blue light points toward a road no map remembers.' },
+  { art: chapel.url, name: 'Sanctuary of Ashen Vows', lore: 'A marriage veil hangs above an altar buried in ash. Two sets of footprints approach it; a single set returns to the road.' },
+  { art: tower.url, name: 'The Sleepless Sentinel', lore: 'An iron helmet watches from the highest window. When the fog thickens, a second helmet appears beside it.' },
+  { art: runes.url, name: 'The Moonless Covenant', lore: 'These standing stones remain dark under the brightest moon. Their inscriptions describe a kingdom that existed for only one night.' },
+  { art: bridge.url, name: 'The Mourner’s Causeway', lore: 'Carved faces line the parapet, all turned toward the distant mountains. One has fresh tears despite centuries of weathered stone.' },
+  { art: cave.url, name: 'The Whispering Salt Mine', lore: 'Abandoned carts stand beside white seams of salt. Hold your breath at the entrance and the mine seems to breathe for you.' },
+  { art: caravan.url, name: 'The Last Pilgrim’s Rest', lore: 'A weathered journal lies beside a cold cooking pot. Its final page describes this very camp, down to the stranger reading it.' },
+  { art: crypt.url, name: 'Vault of the Broken Crowns', lore: 'Shattered crowns are piled before the barred entrance. A narrow trail of rust-red dust winds between them and into the dark.' },
+  { art: shrine.url, name: 'The Star Beneath the Ice', lore: 'A fallen star glimmers inside the shrine’s crystal. The surrounding frost preserves leaves from a forest that no longer grows here.' },
 ] as const;
 export type MapLandmark = { id: string; x: number; y: number; name: string; lore: string; art: string; region: string };
 /** Stable landmarks between castle cells; discoveries are a local travel journal, never rewards. */

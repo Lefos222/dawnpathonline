@@ -1,5 +1,7 @@
 # DAWN PATH
 
+- [x] Expand world-map exploration to 24 named landmark stories using the existing eight illustrations; no raid or reward changes.
+
 - [x] Add a generated World Map emblem, eight illustrated landmark types, lore, device-local discovery notes and a nearby-landmark journal; raid rewards unchanged, no tests requested.
 
 - [x] World map regions: six painted lands with generated names replace the repeating map tile; the region layer was checked on a test page, the signed-in map itself was not opened. Regions do not change raid rewards.
