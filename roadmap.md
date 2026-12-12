@@ -1,5 +1,7 @@
 # DAWN PATH
 
+- [x] Add eight further landmark stories, bringing map exploration to 32 varieties with existing artwork.
+
 - [x] Expand world-map exploration to 24 named landmark stories using the existing eight illustrations; no raid or reward changes.
 
 - [x] Add a generated World Map emblem, eight illustrated landmark types, lore, device-local discovery notes and a nearby-landmark journal; raid rewards unchanged, no tests requested.

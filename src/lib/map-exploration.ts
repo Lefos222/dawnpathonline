@@ -35,6 +35,14 @@ const sights = [
   { art: caravan.url, name: 'The Last Pilgrim’s Rest', lore: 'A weathered journal lies beside a cold cooking pot. Its final page describes this very camp, down to the stranger reading it.' },
   { art: crypt.url, name: 'Vault of the Broken Crowns', lore: 'Shattered crowns are piled before the barred entrance. A narrow trail of rust-red dust winds between them and into the dark.' },
   { art: shrine.url, name: 'The Star Beneath the Ice', lore: 'A fallen star glimmers inside the shrine’s crystal. The surrounding frost preserves leaves from a forest that no longer grows here.' },
+  { art: chapel.url, name: 'The Chapel of Black Roses', lore: 'Black roses climb through the shattered windows. Beneath each blossom hangs a silver bell, silent even when the wind shakes the walls.' },
+  { art: tower.url, name: 'The Hangman’s Watch', lore: 'An empty rope sways from the tower’s balcony. The staircase bears a thousand footsteps, all climbing upward.' },
+  { art: runes.url, name: 'The Circle of Unspoken Wishes', lore: 'Offerings surround these stones, untouched by beasts or rain. Each inscription ends just before its final word.' },
+  { art: bridge.url, name: 'The Drowned Procession', lore: 'Tiny lanterns glow beneath the bridge’s dark water. They drift upstream in pairs, following a road submerged long ago.' },
+  { art: cave.url, name: 'The Cathedral Below', lore: 'Stone pillars descend into an enormous cavern. Somewhere beyond the entrance, water falls with the rhythm of a distant organ.' },
+  { art: caravan.url, name: 'The Red Lantern Refuge', lore: 'A traveller’s cloak warms an empty chair beside the wagons. The lantern above it has been burning since the first winter of the realm.' },
+  { art: crypt.url, name: 'The Tomb of the False Saint', lore: 'Every statue turns its face away from this tomb. Fresh flowers cover a name that the stonecutters tried to erase.' },
+  { art: shrine.url, name: 'The Mirror of Winter', lore: 'The crystal reflects snow-covered mountains even beneath a summer sky. Look closely and a lone figure waits upon their highest ridge.' },
 ] as const;
 export type MapLandmark = { id: string; x: number; y: number; name: string; lore: string; art: string; region: string };
 /** Stable landmarks between castle cells; discoveries are a local travel journal, never rewards. */
