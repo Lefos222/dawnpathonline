@@ -3830,3 +3830,33 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
 @keyframes yule-fall { to { transform: translate3d(40px, 106vh, 0); } }
 @media (prefers-reduced-motion: reduce) { .yule-snow { display: none; } }
 @media (max-width: 600px) { .yule-garland { height: 36px; } .yule-wreath { display: none; } }
+
+/* ---- Live health, troop raids, phone layouts ---- */
+.duel4-bar > i { transition: none; }
+.duel4-fighter.is-bleeding .duel4-bar > span { color: var(--blood-bright); }
+.duel4-fighter.is-bleeding .duel4-bar { animation: blood-pulse 1s ease-in-out infinite; }
+.raid-troops { display: grid; gap: 6px; }
+.raid-troop { display: grid; grid-template-columns: 40px minmax(0, 1fr) 36px 26px 36px; gap: 6px; align-items: center; }
+.raid-troop > img { width: 40px; height: 40px; object-fit: contain; }
+.raid-troop > span { display: grid; min-width: 0; font-size: 14px; line-height: 1.15; }
+.raid-troop small { font-family: var(--font-story); font-size: 12px; color: var(--muted-foreground); }
+.raid-troop > strong { text-align: center; font-family: var(--font-heading); color: var(--gold); font-variant-numeric: tabular-nums; }
+.raid-troop button { width: 36px; height: 36px; min-width: 36px; }
+@media (max-width: 700px) {
+  .castle-inspector { max-height: 62dvh; overflow-y: auto; overscroll-behavior: contain; }
+  .castle-inspector header { grid-template-columns: 44px minmax(0, 1fr) 44px; }
+  .castle-inspector header img { width: 44px; height: 44px; }
+  .castle-army, .castle-trade, .raid-troops { gap: 4px; margin-top: 4px; padding-top: 6px; }
+  .castle-soldier { grid-template-columns: 36px minmax(0, 1fr) auto; }
+  .castle-soldier > img { width: 36px; height: 36px; }
+  .castle-soldier > span small, .raid-troop small { font-size: 11px; }
+  .castle-trade button { font-size: 12px; padding: 4px; min-height: 44px; }
+  .castle-soldier button { min-height: 44px; }
+  .raid-troop { grid-template-columns: 34px minmax(0, 1fr) 44px 22px 44px; }
+  .raid-troop button { width: 44px; height: 44px; min-width: 44px; }
+  .raid-troop > img { width: 34px; height: 34px; }
+  .raid-foe-card > p { font-size: 14px; }
+  .duel4-xp { flex-basis: 100%; max-width: none; }
+  .five-attributes .stat-training { gap: 6px; }
+  .race-traits { font-size: 12px; }
+}

@@ -3,12 +3,12 @@ import { useServerFn } from '@tanstack/react-start';
 import { X, Swords, ShieldHalf, LoaderCircle, Skull, Trophy, LocateFixed, BookOpen, Compass, Check, Plus, Minus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Currency } from './currency';
-import { castleArt, castleBuildingArt, raidRegionArt, mapFindArt } from '@/lib/castle-assets';
+import { castleArt, castleBuildingArt, raidRegionArt, mapFindArt, soldierArt } from '@/lib/castle-assets';
 import { characterPortrait } from '@/lib/game-assets';
 import { gameAction } from '@/lib/game.functions';
 import type { Character } from '@/lib/game-rules';
-import { castleLevel, armyOf, armyAttackPercent, armyPlunderPercent, type CastleState } from '@/lib/castle-rules';
-import { raidsPerDay, raidOdds, raidChance, raidClock, raidShieldHours, raidSite, raidBounds, raidWithin, raidCentreOn, raidZoomAt, raidWheelZoom, raidFarZoom, raidWindowLimit, raidRegionsIn, raidRegionOf, raidCell, type RaidBounds, type RaidCell, type RaidState, type RaidOutcome, type RaidEntry, type RaidTarget, type RaidView } from '@/lib/raid-rules';
+import { castleLevel, armyOf, armyLosses, soldierKinds, soldierDefinitions, type CastleState } from '@/lib/castle-rules';
+import { raidsPerDay, raidOdds, raidChance, raidWarband, raidCanMarch, raidClock, raidShieldHours, raidSite, raidBounds, raidWithin, raidCentreOn, raidZoomAt, raidWheelZoom, raidFarZoom, raidWindowLimit, raidRegionsIn, raidRegionOf, raidCell, type RaidBounds, type RaidCell, type RaidState, type RaidOutcome, type RaidEntry, type RaidTarget, type RaidView } from '@/lib/raid-rules';
 import type { CastleRun } from './castle-panel';
 import { monsters } from '@/lib/game-assets';
 import { nightMonsters } from '@/lib/monsters-v3';
@@ -37,6 +37,7 @@ export function RaidMap({ character, castle, busy, now, run, onClose }: { charac
   const [panning, setPanning] = useState(false);
   const [sight, setSight] = useState<MapLandmark | null>(null);
   const [journalOpen, setJournalOpen] = useState(false);
+  const [sendCount, setSendCount] = useState<{ vampire: number; werewolf: number } | null>(null);
   const [foes, setFoes] = useState<FoeState>();
   const [foe, setFoe] = useState<MapFoe | null>(null);
   const [foeOutcome, setFoeOutcome] = useState<FoeOutcome | null>(null);
@@ -219,7 +220,7 @@ export function RaidMap({ character, castle, busy, now, run, onClose }: { charac
     if (!target) return;
     if (pending.current?.target !== target.id) pending.current = { target: target.id, request: crypto.randomUUID() };
     const { width, height } = size();
-    const answer = await run('raidattack', { ...pending.current, ...raidBounds(view.current, width, height, 0.5) });
+    const answer = await run('raidattack', { ...pending.current, vampire: sending.vampire, werewolf: sending.werewolf, ...raidBounds(view.current, width, height, 0.5) });
     if (!answer) return;
     pending.current = null;
     if (answer.raids) learn(answer.raids);
@@ -237,6 +238,10 @@ export function RaidMap({ character, castle, busy, now, run, onClose }: { charac
   const hunts = foes?.left ?? 0;
   const foeMight = foe ? (foe.kind === 'chest' ? 0 : foe.kind === 'mine' ? mineStrength(character.level) : foeStrength(character.level, foe.rank)) : 0;
   const army = armyOf(castle);
+  // The warband for this raid: every soldier by default, fewer if the player holds some back.
+  const sending = { vampire: Math.min(army.vampire, sendCount?.vampire ?? army.vampire), werewolf: Math.min(army.werewolf, sendCount?.werewolf ?? army.werewolf) };
+  const canMarch = raidCanMarch(sending.vampire, sending.werewolf);
+  const warband = raids ? raidWarband(raids.base ?? raids.power, sending.vampire, sending.werewolf) : 0;
   const left = raids?.left ?? 0;
 
   return <section className={`raid-map ${panning ? 'is-panning' : ''} ${far ? 'is-far' : ''}`} role="dialog" aria-label="World map">
@@ -328,14 +333,23 @@ export function RaidMap({ character, castle, busy, now, run, onClose }: { charac
         {(outcome.fallen ?? 0) > 0 && <span>{outcome.fallen} of your soldiers fell.</span>}
         {outcome.won && <div className="castle-cost"><span><img src={castleArt.wood} alt="Wood" />+{outcome.wood.toLocaleString()}</span><span><img src={castleArt.stone} alt="Stone" />+{outcome.stone.toLocaleString()}</span><span>+<Currency amount={outcome.gold} /></span></div>}
       </div> : <>
-        <div className="raid-versus"><span>Your warband<strong>{raids.power.toLocaleString()}</strong></span><Swords /><span>Their walls<strong>{target.defence.toLocaleString()}</strong></span></div>
-        <div className="castle-effect"><span>{oddsText[raidOdds(raids.power, target.defence)]}</span><strong>{raidChance(raids.power, target.defence)}% to win</strong></div>
-        <small className="raid-note">{army.vampire + army.werewolf > 0 ? `${army.vampire} vampires and ${army.werewolf} werewolves ride with you: +${armyAttackPercent(army)}% attack, +${armyPlunderPercent(army)}% plunder.` : 'Recruit soldiers in your Barracks to raise your chances.'}</small>
+        <div className="raid-troops" aria-label="Soldiers to send">
+          {soldierKinds.map(kind => <div className="raid-troop" key={kind}>
+            <img src={soldierArt[kind]} alt="" />
+            <span>{soldierDefinitions[kind].name}s<small>{sending[kind]} of {army[kind]} · lose {armyLosses(sending[kind], true)} if you win, {armyLosses(sending[kind], false)} if you lose</small></span>
+            <Button variant="outline" size="icon" aria-label={`Send fewer ${soldierDefinitions[kind].name}s`} disabled={sending[kind] < 1} onClick={() => setSendCount({ ...sending, [kind]: sending[kind] - 1 })}><Minus /></Button>
+            <strong>{sending[kind]}</strong>
+            <Button variant="outline" size="icon" aria-label={`Send more ${soldierDefinitions[kind].name}s`} disabled={sending[kind] >= army[kind]} onClick={() => setSendCount({ ...sending, [kind]: sending[kind] + 1 })}><Plus /></Button>
+          </div>)}
+        </div>
+        <div className="raid-versus"><span>Your warband<strong>{warband.toLocaleString()}</strong></span><Swords /><span>Their walls<strong>{target.defence.toLocaleString()}</strong></span></div>
+        <div className="castle-effect"><span>{canMarch ? oddsText[raidOdds(warband, target.defence)] : 'No soldiers chosen'}</span>{canMarch && <strong>{raidChance(warband, target.defence)}% to win</strong>}</div>
+        {!canMarch && <small className="raid-note">A raid is fought by your soldiers, never by your hero alone. Recruit vampires or werewolves in your Barracks.</small>}
         <div className="castle-cost" aria-label="Plunder if you win"><span><img src={castleArt.wood} alt="Wood" />{target.wood.toLocaleString()}</span><span><img src={castleArt.stone} alt="Stone" />{target.stone.toLocaleString()}</span><span><Currency amount={target.gold} /></span></div>
       </>}
       {shieldLeft > 0
         ? <div className="castle-timer"><ShieldHalf />Rebuilding for <strong>{raidClock(shieldLeft)}</strong></div>
-        : <Button className="gothic-button" disabled={busy || left < 1} onClick={() => void attack()}><Swords />{left < 1 ? 'No raids left today' : outcome ? `Attack again · ${left} left` : `Attack · ${left} left`}</Button>}
+        : <Button className="gothic-button" disabled={busy || left < 1 || !canMarch} onClick={() => void attack()}><Swords />{!canMarch ? 'Send at least one soldier' : left < 1 ? 'No raids left today' : outcome ? `Attack again · ${left} left` : `Attack · ${left} left`}</Button>}
       <small className="raid-note">A sacked castle rebuilds for {raidShieldHours} hours before it can be raided again.</small>
     </section>}
   </section>;

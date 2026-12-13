@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { attributeGroups, groupCost, groupValue, missionGold, missionXp, gearCatalog } from '@/lib/game-rules';
 import { yuleActive } from '@/lib/yule-rules';
-import { raidChance } from '@/lib/raid-rules';
+import { raidChance, raidWarband, raidCanMarch } from '@/lib/raid-rules';
 import { foeKind, foeStrength, chestGold, mineGold } from '@/lib/foe-rules';
 import { castleBuildSeconds, castleBuildings, traderRate, armyLosses, armyAttackPercent, armyPlunderPercent, armyCapacity, type CastleState } from '@/lib/castle-rules';
 import { catacombStages, catacombMilestonePetals } from '@/lib/catacomb-rules';
@@ -68,8 +68,18 @@ describe('winter update rules', () => {
     expect(catacombMilestonePetals(9)).toBe(5);
     expect(catacombMilestonePetals(10)).toBe(0);
   });
+  it('fights raids with the soldiers sent, never with the hero alone', () => {
+    expect(raidCanMarch(0, 0)).toBe(false);
+    expect(raidCanMarch(0, 1)).toBe(true);
+    expect(raidWarband(1000, 5, 4)).toBe(1140);
+  });
+  it('lets every piece of equipment reach the shops and the drops', () => {
+    for (const item of gearCatalog) { expect([1, 5, 12, 25]).toContain(item.requiredLevel); expect(item.tier).toBeLessThanOrEqual(3); }
+    expect(gearCatalog[260]?.name).toBe('Executioner’s Glaive');
+    expect(gearCatalog[291]?.name).toBe('Frostbitten Fur Cape');
+  });
   it('holds thirty-two more pieces of equipment', () => {
-    expect(gearCatalog).toHaveLength(260);
+    expect(gearCatalog).toHaveLength(292);
     expect(gearCatalog[228]?.name).toBe('Butcher’s Greataxe');
     expect(gearCatalog[259]?.name).toBe('Yule Wolf Mantle');
   });

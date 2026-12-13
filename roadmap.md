@@ -1,5 +1,8 @@
 # DAWN PATH
 
+- [x] 32 more pieces of gear (292 in all, every one sold and droppable), raids fought with chosen soldiers (at least one), health draining live in battle, tighter phone layouts for the Castle and raid cards. Not opened in the game.
+- [ ] Gameplay balance review: no numbers were retuned yet; needs the user's word on what feels too easy or too hard.
+
 - [x] Winter update: Christmas theme (13 Dec 2026–17 Jan 2027, then 23 Dec–23 Jan yearly), five attributes, Gold/Experience-leaning contracts, weekend bonus now paid by the game, race strengths and weaknesses, Blood Farm, Trader, Walls, Barracks with vampire and werewolf soldiers, raid chance in percent, longer build times, map chests, gold mines and Dread Lords, Catacombs to stage 100, 32 new pieces of gear, blood battle bars, gathering sounds, "Choose your destiny" picture removed. Not opened in the game, as asked; new Castle building positions are placed by estimate.
 
 - [x] World map enemies (20 hunts a day, Gold, Wood, Stone and gear drops), six more painted lands, instant opening; not opened in the game, as asked.

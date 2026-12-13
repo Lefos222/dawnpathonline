@@ -232,6 +232,13 @@
       "when": 1797142033982,
       "tag": "0032_winter_update_attributes_castle_army_map_treasure",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797142895081,
+      "tag": "0033_troop_raids_and_more_gear",
+      "breakpoints": true
     }
   ]
 }

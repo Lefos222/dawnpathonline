@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SkipForward, Pause, Play, ChevronRight, Trophy, X, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { characterPortrait, monsters, equipmentImage } from '@/lib/game-assets';
@@ -14,6 +14,26 @@ type Turn = NonNullable<Result['log']>[number];
 export const chronicleLine = (turn: Turn, hero: string, foe: string) => turn.actor === 'player'
   ? `${hero} — ${turn.ability} for ${turn.damage}`
   : turn.damage ? `${foe} strikes ${hero} for ${turn.damage}` : `${hero} slips aside from ${foe}`;
+
+/** A number that runs towards its target instead of jumping, so health visibly drains as each blow lands. */
+function useRunningNumber(target: number, milliseconds = 550) {
+  const [shown, setShown] = useState(target);
+  const from = useRef(target);
+  useEffect(() => {
+    const start = from.current;
+    if (start === target) return;
+    let frame = 0; const began = performance.now();
+    const tick = (time: number) => {
+      const t = Math.min(1, (time - began) / milliseconds);
+      const value = Math.round(start + (target - start) * (1 - (1 - t) ** 3));
+      from.current = value; setShown(value);
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [target, milliseconds]);
+  return shown;
+}
 
 /** The duel as a painting: a battleground, two framed fighters and a chronicle. Playback only — the game already settled the result. */
 export function BattlePanel({ result, character, onClose, onRepeat }: { result: Result; character: Character; onClose: () => void; onRepeat?: (() => void) | undefined }) {
@@ -36,15 +56,16 @@ export function BattlePanel({ result, character, onClose, onRepeat }: { result: 
   const enemyMaxHp = Math.max(1, result.enemyMaxHp ?? 100);
   const ph = Math.max(0, Math.min(maxHp, turn?.playerHp ?? maxHp));
   const eh = Math.max(0, Math.min(enemyMaxHp, turn?.enemyHp ?? enemyMaxHp));
+  const liveHp = { player: useRunningNumber(ph, 550 / speed), enemy: useRunningNumber(eh, 550 / speed) };
   const scene = foe ? 'arena' : result.stage !== undefined ? 'crypt' : 'wilds';
   const recent = log.slice(Math.max(0, step - 3), step);
   const fighter = (side: 'player' | 'enemy') => {
     const mine = side === 'player';
     const struck = !!turn && !done && (mine ? !playerTurn : playerTurn);
-    const hp = mine ? ph : eh; const max = mine ? maxHp : enemyMaxHp;
+    const hp = liveHp[side]; const max = mine ? maxHp : enemyMaxHp;
     const fallen = done && (mine ? result.victory === false : result.victory !== false);
-    return <article className={`duel4-fighter duel4-${side} ${struck ? 'is-struck' : ''} ${fallen ? 'is-fallen' : ''}`} key={`${side}${step}`}>
-      <div className="duel4-arch">
+    return <article className={`duel4-fighter duel4-${side} ${struck ? 'is-struck' : ''} ${fallen ? 'is-fallen' : ''} ${hp / max < 0.25 ? 'is-bleeding' : ''}`} key={side}>
+      <div className="duel4-arch" key={step}>
         <img className="duel4-face" src={mine ? characterPortrait(character.class, character.gender) : foe ? characterPortrait(foe.class, foe.gender) : enemy?.image} alt={mine ? 'Your character' : foeName} draggable={false} />
         <img className="duel4-frame" src={duelArt.arch} alt="" draggable={false} />
         {struck && <strong className="duel4-damage">{turn.damage ? `−${turn.damage}` : 'DODGE'}</strong>}
