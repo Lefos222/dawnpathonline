@@ -21,7 +21,7 @@ describe('the Catacombs path', () => {
   it('matches the numbers the game applies', () => {
     expect(catacombStage(0)).toEqual({ enemyLevel: 1, monster: 0, depth: 1, health: 255, attack: 16, seconds: 60, xp: 20, gold: 100 });
     expect(catacombStage(3)).toMatchObject({ enemyLevel: 7, health: 982, attack: 155, seconds: 90, gold: Math.floor(40 + 60 * 7 ** 0.7) });
-    expect(catacombStage(3, 'Human').gold).toBe(Math.floor((40 + 60 * 7 ** 0.7) * 1.03));
+    expect(catacombStage(3, 'Human').gold).toBe(Math.floor((40 + 60 * 7 ** 0.7) * 1.08));
     expect(catacombStage(40)).toMatchObject({ monster: 4, depth: 2, seconds: 300 });
   });
   it('is a real challenge for a hero of the same level', () => {

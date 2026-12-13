@@ -11,6 +11,7 @@ import type { CastleState, CastleGain } from './castle-rules';
 import type { RaidState, RaidOutcome } from './raid-rules';
 import type { FoeState, FoeOutcome } from './foe-rules';
 import type { WheelSpin } from './wheel-rules';
+import { raceGoldMod } from './balance-rules';
 /** Letters and numbers, with single spaces between words: 3–16 characters, no leading or trailing space. */
 export const validName = (name: string) => /^[A-Za-z0-9]+(?: [A-Za-z0-9]+)*$/.test(name) && name.length >= 3 && name.length <= 16;
 /** What the name field sends on: trim the ends and collapse repeated spaces to one. */
@@ -22,7 +23,7 @@ export type MissionLean = 'even' | 'gold' | 'xp';
 /** A contract can lean towards the purse or towards lore: one side pays half again, the other only six tenths. */
 export const leanGold = (lean: MissionLean) => lean === 'gold' ? 1.5 : lean === 'xp' ? 0.6 : 1;
 export const leanXp = (lean: MissionLean) => lean === 'gold' ? 0.6 : lean === 'xp' ? 1.5 : 1;
-export const missionGold = (tierGold: number, level: number, race: string, lean: MissionLean = 'even') => 20 + Math.floor(goldScale(level) * tierGold * leanGold(lean) * (race === 'Human' ? 1.03 : 1));
+export const missionGold = (tierGold: number, level: number, race: string, lean: MissionLean = 'even') => Math.floor((20 + Math.floor(goldScale(level) * tierGold * leanGold(lean))) * raceGoldMod(race));
 export const missionXp = (tierXp: number, level: number, lean: MissionLean = 'even') => Math.floor(level * tierXp * leanXp(lean));
 export const xpRequired = (level: number) => Math.floor(40 * level ** 1.4);
 export const attributeCost = (purchased: number) => Math.min(100000000, Math.floor(5 * 1.12 ** Math.min(purchased,130)) + purchased * 2);
@@ -48,7 +49,8 @@ export const attributeGroupOf = (stat: string) => attributeGroups.find(group => 
 export const groupValue = (attributes: Record<string, number>, group: AttributeGroup) => Math.round(group.stats.reduce((sum, stat) => sum + (attributes[stat] ?? 10), 0) / group.stats.length);
 /** Gold for the next training of an attribute: twice the old single-stat price, because it raises several stats at once. */
 export const groupCost = (bought: Record<string, number>, group: AttributeGroup) => { const p = bought[group.stats[0]] ?? 0; return Math.min(100000000, (Math.floor(5 * 1.12 ** Math.min(p, 130)) + p * 2) * 2); };
-export const classPrimaryGroup: Record<string, string> = { 'Bloodwarrior': 'strength', 'Necromancer': 'intelligence', 'Plague Bringer': 'intelligence', 'Shadow Assassin': 'dexterity' };
+// One trained attribute per class, each class its own: Strength, Dexterity, Intelligence, Constitution.
+export const classPrimaryGroup: Record<string, string> = { 'Bloodwarrior': 'strength', 'Shadow Assassin': 'dexterity', 'Necromancer': 'intelligence', 'Plague Bringer': 'constitution' };
 const groupedLabel = (stats: { stat: string; bonus: number }[]) => { const totals = new Map<string, number>(); for (const each of stats) { const name = attributeGroupOf(each.stat)?.name ?? each.stat.toUpperCase(); totals.set(name, (totals.get(name) ?? 0) + each.bonus); } return [...totals].map(([name, bonus]) => `+${bonus} ${name}`).join(' · '); };
 export const classPrimaryStats:Record<string,string[]> = {'Bloodwarrior':['str','vit','arm'],'Necromancer':['mag','wis','lee'],'Plague Bringer':['mag','wis','res'],'Shadow Assassin':['agi','spd','pre']};
 // The one stat each bloodline is built around. Training it is the class path, and
