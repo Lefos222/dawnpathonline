@@ -4,6 +4,7 @@
  * Only the next enemy on the path can be fought, and its strength is fixed by its place
  * on the path — it does not follow the hero's level.
  */
+import { raceGoldMod, raceHealthMod } from './balance-rules';
 export const catacombBlood = 10;
 export const catacombPageSize = 6;
 export const catacombMonsterCount = 36;
@@ -20,11 +21,11 @@ export const catacombStage = (stage: number, race = '') => {
     attack: Math.floor(0.625 * (13 + 6 * stage) * (2 + 2 * stage)),
     seconds: Math.min(300, 60 + stage * 10),
     xp: Math.floor(20 * enemyLevel ** 1.4),
-    gold: Math.floor((40 + 60 * enemyLevel ** 0.7) * (race === 'Human' ? 1.03 : 1)),
+    gold: Math.floor((40 + 60 * enemyLevel ** 0.7) * raceGoldMod(race)),
   };
 };
 export type CatacombNodeState = 'beaten' | 'next' | 'locked';
 export const catacombNodeState = (stage: number, progress: number): CatacombNodeState => stage < progress ? 'beaten' : stage === progress ? 'next' : 'locked';
 export const catacombPageOf = (stage: number) => Math.floor(stage / catacombPageSize);
 /** The hero's health as the battle counts it, before potions. */
-export const heroHealth = (vitality: number, level: number, heroClass: string, race = '') => { const base = Math.floor(vitality * 5 * (level + 1) * (heroClass === 'Bloodwarrior' ? 1.05 : 1)); return race === 'Human' ? Math.floor(base * 1.05) : race === 'Elf' ? Math.floor(base * 0.95) : base; };
+export const heroHealth = (vitality: number, level: number, heroClass: string, race = '') => { const base = Math.floor(vitality * 5 * (level + 1) * (heroClass === 'Bloodwarrior' ? 1.05 : 1)); return Math.floor(base * raceHealthMod(race)); };

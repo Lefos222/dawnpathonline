@@ -34,6 +34,7 @@ import innScene from '@/assets/inn-reference/inn-scene-coinkeeper.webp';
 import innBlood from '@/assets/inn-reference/blood-frame-tight.png.asset.json';
 import innMobile from '@/assets/inn-reference/inn-mobile.png.asset.json';
 import innTitle from '@/assets/inn-reference/inn-title.png.asset.json';
+import { raceBalance, classMainAttributeOf, classCounterOf, counterCap } from './balance-rules';
 export { illustratedRooms as locationArt, illustratedMonsters as monsters, characterPortrait, equipmentImage, gearImages, illustratedBorders } from './illustrated-assets';
 
 // Preserve the export contract for game modules already loaded in an open tab.
@@ -54,15 +55,25 @@ export const referenceNavigation = [
 ];
 
 export const art = { cathedral: cathedral.url, inn: inn.url, logo: logo.url, portrait: portrait.url };
+
+// Traits come straight from the balance table, so the creation screen always shows
+// the numbers the game actually uses.
 export const races = [
-  { name: 'Human', image: human.url, passive: '+3% mission Gold · +5% health', weakness: 'Critical hits deal 190% instead of 200%', description: 'In the face of eternal night, humanity endures.' },
-  { name: 'Elf', image: elf.url, passive: '+4% dodge chance', weakness: '−5% health', description: 'Ancient blood. Unerring precision. A fading kingdom.' },
-  { name: 'Spirit', image: spirit.url, passive: '+5% damage resistance', weakness: 'Deals 5% less damage', description: 'Death was not the end of your story.' },
-  { name: 'Vampire', image: vampire.url, passive: 'Critical hits deal 215% · +2% life stolen', weakness: 'Takes 5% more damage', description: 'The night belongs to those who hunger.' },
+  { name: 'Human', image: human.url, passive: raceBalance.Human.passive, weakness: raceBalance.Human.weakness, description: 'In the face of eternal night, humanity endures.' },
+  { name: 'Elf', image: elf.url, passive: raceBalance.Elf.passive, weakness: raceBalance.Elf.weakness, description: 'Ancient blood. Unerring precision. A fading kingdom.' },
+  { name: 'Spirit', image: spirit.url, passive: raceBalance.Spirit.passive, weakness: raceBalance.Spirit.weakness, description: 'Death was not the end of your story.' },
+  { name: 'Vampire', image: vampire.url, passive: raceBalance.Vampire.passive, weakness: raceBalance.Vampire.weakness, description: 'The night belongs to those who hunger.' },
 ] as const;
+
+/** Each class's main attribute and the class it defends against, for the class copy. */
+const classPath = (name: string) => {
+  const main = classMainAttributeOf(name);
+  const counter = classCounterOf(name);
+  return { attribute: main?.name ?? '', counter: counter?.counters ?? '', counterPercent: Math.round(Math.min(counterCap, counter?.reduction ?? 0) * 100) };
+};
 export const classes = [
-  { name: 'Bloodwarrior', image: warrior.url, ability: 'Blood Cleave', description: 'Forged in blood. Unbroken in battle.', passive: '+8% physical damage · +5% maximum HP' },
-  { name: 'Necromancer', image: necromancer.url, ability: 'Soul Drain', description: 'Command the dead. Consume the living.', passive: '+8% magic damage' },
-  { name: 'Plague Bringer', image: plague.url, ability: 'Pestilence', description: 'Masters of toxins and virulent plagues.', passive: '+8% damage against afflicted enemies' },
-  { name: 'Shadow Assassin', image: assassin.url, ability: 'Shadow Execution', description: 'A whisper in the dark. A blade at your throat.', passive: '+5% critical chance · +5% dodge chance' },
+  { name: 'Bloodwarrior', image: warrior.url, ability: 'Blood Cleave', description: 'Forged in blood. Unbroken in battle.', passive: '+8% physical damage · +5% maximum HP', ...classPath('Bloodwarrior') },
+  { name: 'Necromancer', image: necromancer.url, ability: 'Soul Drain', description: 'Command the dead. Consume the living.', passive: '+8% magic damage', ...classPath('Necromancer') },
+  { name: 'Plague Bringer', image: plague.url, ability: 'Pestilence', description: 'Masters of toxins and virulent plagues.', passive: '+8% damage against afflicted enemies', ...classPath('Plague Bringer') },
+  { name: 'Shadow Assassin', image: assassin.url, ability: 'Shadow Execution', description: 'A whisper in the dark. A blade at your throat.', passive: '+5% critical chance · +5% dodge chance', ...classPath('Shadow Assassin') },
 ] as const;
