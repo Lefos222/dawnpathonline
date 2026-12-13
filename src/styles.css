@@ -3988,3 +3988,13 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
 /* ---- Shop pieces that also cost Petals ---- */
 .merchant-petals { position: absolute; left: 3px; top: 3px; z-index: 1; display: inline-flex; align-items: center; padding: 1px 5px; border-radius: 999px; font-style: normal; font-size: 11px; line-height: 1.2; background: color-mix(in oklab, var(--background) 82%, transparent); border: 1px solid color-mix(in oklab, var(--blood-bright) 70%, transparent); pointer-events: none; }
 .merchant-petals img { width: 14px; height: 14px; }
+
+/* DawnPath bat-wing logo above the player card */
+.dawn-app .reference-logo-hit.menu-brand { display: block !important; flex-shrink: 0; min-height: 0; padding: 0 !important; line-height: 0; }
+.brand-wings { display: block; width: 100%; height: auto; max-height: 96px; object-fit: contain; filter: drop-shadow(0 4px 8px oklch(0 0 0 / 85%)) drop-shadow(0 0 10px color-mix(in oklab, var(--blood-bright) 35%, transparent)); transition: filter 180ms ease; }
+.reference-logo-hit.menu-brand:hover .brand-wings, .reference-logo-hit.menu-brand:focus-visible .brand-wings { filter: drop-shadow(0 4px 8px oklch(0 0 0 / 85%)) drop-shadow(0 0 14px color-mix(in oklab, var(--blood-bright) 70%, transparent)) brightness(1.12); }
+@media (min-width: 901px) and (max-height: 900px) {
+  .dawn-app .reference-logo-hit.menu-brand { padding: 0 !important; }
+  .brand-wings { max-height: 62px; }
+}
+@media (max-width: 900px) { .brand-wings { max-height: 84px; } }

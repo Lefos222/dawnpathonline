@@ -1,4 +1,5 @@
 import { RoomLife, livingRooms } from './room-life';
+import wingsLogo from '@/assets/menu-gothic/dawnpath-wings.webp.asset.json';
 import { useEffect, useState } from 'react';
 import { gateArt } from '@/lib/gate-art';
 import type { ReactNode } from 'react';
@@ -54,9 +55,7 @@ export function ReferenceStage({ location, character, characterArt, creation, si
     <aside className={`reference-sidebar ${menuOpen ? 'is-open' : ''}`} aria-label="Game navigation">
       <div className="menu-ambient" aria-hidden="true">{embers.map(ember => <span className={`menu-ember ember-${ember}`} key={ember} />)}</div>
       <Button variant="ghost" className="reference-logo-hit menu-brand" aria-label="DAWN PATH Cathedral" onClick={() => go('Cathedral')}>
-        <span className="brand-sigil"><img src={art.logo} alt="" /></span>
-        <span className="brand-copy"><span className="brand-kicker">The eternal night</span><strong>DAWN PATH</strong></span>
-        <span className="brand-rune" aria-hidden="true">ᛉ</span>
+        <img className="brand-wings" src={wingsLogo.url} alt="" />
       </Button>
       <div className="gothic-divider" aria-hidden="true"><span /><i>◆</i><span /></div>
       {creation ? <div className="reference-creation-links">
