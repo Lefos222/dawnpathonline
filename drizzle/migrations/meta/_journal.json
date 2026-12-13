@@ -253,6 +253,13 @@
       "when": 1797144875745,
       "tag": "0035_more_troops_more_gear",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797145150821,
+      "tag": "0036_shop_petal_prices",
+      "breakpoints": true
     }
   ]
 }

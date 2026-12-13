@@ -67,6 +67,13 @@ export const shopStockSize=6;
 export const shopStock=<T extends {index:number}>(items:T[],epoch:number,size=shopStockSize):T[]=>{const seeded=(i:number)=>{let h=(i*2654435761+epoch*40503)>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;return h;};return [...items].sort((a,b)=>seeded(a.index)-seeded(b.index)).slice(0,size);};
 /** One Petal brings a fresh shipment at once: each one moves the stock seed on by one until the next thirty-minute epoch. Mirrors `shopship` in `dawn_loadout`. */
 export const shopShipmentPetals=1;
+/** Some Uncommon and better pieces also cost 1-11 Petals; which ones, and how many of the stock, changes with every shipment. Mirrors `dawn_shop_petals`. */
+export const gearPetals=(seed:number,index:number)=>{
+ if((gearCatalog[index]?.tier??0)<1)return 0;
+ const h=((seed%100003)*7919+index*104729+12345)%1000003;
+ const share=[25,50,75][((seed%100003)*7919+13)%3]??25;
+ return h%100<share?1+Math.floor(h/100)%11:0;
+};
 export const shopSeed=(epoch:number,shipments:number)=>epoch+Math.max(0,shipments);
 /** Stable rentals; the same prices are charged by `mount` in `dawn_game`. */
 export const steeds=[{name:'Pale Mare',art:'mare',speed:10,gold:10000,stones:0},{name:'Shadow Direwolf',art:'wolf',speed:20,gold:20000,stones:0},{name:'Winged Gargoyle',art:'gargoyle',speed:30,gold:35000,stones:5},{name:'Abyssal Nightmare',art:'nightmare',speed:50,gold:50000,stones:25}] as const;

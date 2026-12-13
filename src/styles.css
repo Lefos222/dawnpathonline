@@ -3984,3 +3984,7 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
   .world-chat header button { min-width: 44px; min-height: 44px; }
   .world-chat .chat-stream > p { font-size: 15px; }
 }
+
+/* ---- Shop pieces that also cost Petals ---- */
+.merchant-petals { position: absolute; left: 3px; top: 3px; z-index: 1; display: inline-flex; align-items: center; padding: 1px 5px; border-radius: 999px; font-style: normal; font-size: 11px; line-height: 1.2; background: color-mix(in oklab, var(--background) 82%, transparent); border: 1px solid color-mix(in oklab, var(--blood-bright) 70%, transparent); pointer-events: none; }
+.merchant-petals img { width: 14px; height: 14px; }

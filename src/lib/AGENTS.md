@@ -18,3 +18,5 @@
 - A castle raid is fought by the soldiers sent (`vampire`/`werewolf` counts in the `raidattack` payload, at least one), never by the hero alone; `raidWarband`/`raidCanMarch` in `raid-rules.ts` mirror `dawn_raid`, and only sent soldiers can fall.
 - Castle producers are emptied one by one (`castlecollect`) or all at once (`castlecollectall`, result `gains`), both in `dawn_castle` with the same Storehouse and eight-hour limits; hand gathering for Blood (`castlegather`) is retired and refused, so add no Blood-for-resources path.
 - Soldier kinds, prices and percentages live in `dawn_soldiers()` (database) and `soldierDefinitions` (`castle-rules.ts`); `dawn_castle` recruiting and `dawn_raid` attack, plunder and losses read that one list, so add or retune a soldier in both places together.
+- Petal prices on shop gear come from `gearPetals(seed, index)` in `game-rules.ts` and `dawn_shop_petals` in the database (same hash, same shipment seed); `gearbuy` charges both Gold and Petals, so change the two together.
+- The wolf howl is one timer (`scheduleWolfHowls` in `game-audio.ts`, every fifteen minutes) started once by `dawn-game.tsx`; never start another.

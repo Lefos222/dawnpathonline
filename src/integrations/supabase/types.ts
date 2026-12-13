@@ -805,6 +805,10 @@ export type Database = {
         Args: { p_catalog: number; p_epoch: number }
         Returns: boolean
       }
+      dawn_shop_petals: {
+        Args: { p_catalog: number; p_seed: number; p_tier: number }
+        Returns: number
+      }
       dawn_social: {
         Args: { p_action: string; p_payload?: Json }
         Returns: Json

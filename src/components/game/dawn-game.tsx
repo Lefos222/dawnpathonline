@@ -17,7 +17,7 @@ import { catacombSecondsLeft, markCatacombFight } from '@/lib/catacomb-cooldown'
 import { supabase } from '@/integrations/supabase/client';
 import { lovable } from '@/integrations/lovable';
 import { ProgressionPanel } from './progression-panels';
-import { playGameSound, setAudioLevels, startAmbientMusic, stopAmbientMusic, setAmbientTrack } from '@/lib/game-audio';
+import { playGameSound, setAudioLevels, startAmbientMusic, stopAmbientMusic, setAmbientTrack, scheduleWolfHowls } from '@/lib/game-audio';
 import { installCursorEffects } from '@/lib/cursor-effects';
 import { installImageDragGuard } from '@/lib/image-drag-guard';
 import { uiArt } from '@/lib/crafted-assets';
@@ -121,6 +121,7 @@ export function DawnGame() {
     return () => { data.subscription.unsubscribe(); clearInterval(timer); };
   }, [qc]);
   useEffect(()=>{ startAmbientMusic(); return stopAmbientMusic; },[]);
+  useEffect(()=>scheduleWolfHowls(),[]);
   useEffect(()=>installCursorEffects(),[]);
   useEffect(()=>installImageDragGuard(),[]);
   useEffect(()=>{ setWornTitle(readWornTitle()); },[]);

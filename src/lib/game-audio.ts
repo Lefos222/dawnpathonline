@@ -17,6 +17,7 @@ import sfxBattle from '@/assets/sfx/battle.mp3.asset.json';
 import sfxGatherWood from '@/assets/sfx/gather-wood.mp3.asset.json';
 import sfxGatherStone from '@/assets/sfx/gather-stone.mp3.asset.json';
 import sfxGatherGold from '@/assets/sfx/gather-gold.mp3.asset.json';
+import sfxWolfHowl from '@/assets/sfx/wolf-howl.mp3.asset.json';
 import sfxPotion from '@/assets/sfx/potion.mp3.asset.json';
 import ambientTrack from '@/assets/crafted/ambient.mp3.asset.json';
 import legendTrack from '@/assets/crafted/legend-online-ambient.mp3.asset.json';
@@ -74,11 +75,11 @@ function audioContext() {
   try { context = new AudioContext(); } catch { context = undefined; }
   return context;
 }
-export type GameSound = 'click' | 'hover' | 'drag' | 'drop' | 'navigate' | 'inventory' | 'victory' | 'defeat' | 'reward' | 'purchase' | 'loot' | 'levelup' | 'error' | 'hit' | 'battle' | 'potion' | 'unlock' | 'gatherWood' | 'gatherStone' | 'gatherGold';
+export type GameSound = 'click' | 'hover' | 'drag' | 'drop' | 'navigate' | 'inventory' | 'victory' | 'defeat' | 'reward' | 'purchase' | 'loot' | 'levelup' | 'error' | 'hit' | 'battle' | 'potion' | 'unlock' | 'gatherWood' | 'gatherStone' | 'gatherGold' | 'wolfHowl';
 /** Recorded effect files; every game sound plays one of these instead of a generated tone. */
-const soundUrls: Record<GameSound, string> = { click: sfxClick.url, hover: sfxHover.url, drag: sfxDrag.url, drop: sfxDrop.url, navigate: sfxNavigate.url, inventory: sfxInventory.url, victory: sfxVictory.url, defeat: sfxDefeat.url, reward: sfxReward.url, purchase: sfxPurchase.url, loot: sfxLoot.url, levelup: sfxLevelup.url, error: sfxError.url, hit: sfxHit.url, battle: sfxBattle.url, potion: sfxPotion.url, unlock: sfxLevelup.url, gatherWood: sfxGatherWood.url, gatherStone: sfxGatherStone.url, gatherGold: sfxGatherGold.url };
+const soundUrls: Record<GameSound, string> = { click: sfxClick.url, hover: sfxHover.url, drag: sfxDrag.url, drop: sfxDrop.url, navigate: sfxNavigate.url, inventory: sfxInventory.url, victory: sfxVictory.url, defeat: sfxDefeat.url, reward: sfxReward.url, purchase: sfxPurchase.url, loot: sfxLoot.url, levelup: sfxLevelup.url, error: sfxError.url, hit: sfxHit.url, battle: sfxBattle.url, potion: sfxPotion.url, unlock: sfxLevelup.url, gatherWood: sfxGatherWood.url, gatherStone: sfxGatherStone.url, gatherGold: sfxGatherGold.url, wolfHowl: sfxWolfHowl.url };
 /** Quiet cursor ticks sit under the louder event sounds. */
-const soundTrim: Partial<Record<GameSound, number>> = { hover: 0.3, click: 0.55, drag: 0.5, drop: 0.6, navigate: 0.7, inventory: 0.8, hit: 0.7 };
+const soundTrim: Partial<Record<GameSound, number>> = { hover: 0.3, click: 0.55, drag: 0.5, drop: 0.6, navigate: 0.7, inventory: 0.8, hit: 0.7, wolfHowl: 0.5 };
 const buffers = new Map<GameSound, AudioBuffer>();
 const pending = new Map<GameSound, Promise<AudioBuffer | undefined>>();
 function loadSound(kind: GameSound, audio: AudioContext) {
@@ -124,4 +125,11 @@ export function playNpcVoice(npc: string, turn = 0) {
   audio.volume = Math.max(0, Math.min(1, levels.master * levels.effects / 10000));
   audio.onended = () => { if (npcAudio === audio) npcAudio = undefined; };
   void audio.play().catch(() => { if (npcAudio === audio) npcAudio = undefined; });
+}
+
+/** A distant wolf howls now and then while the game is open: once every fifteen minutes, only while the tab is visible. */
+export const wolfHowlMinutes = 15;
+export function scheduleWolfHowls() {
+  const timer = setInterval(() => { if (document.visibilityState === 'visible') playGameSound('wolfHowl'); }, wolfHowlMinutes * 60000);
+  return () => clearInterval(timer);
 }
