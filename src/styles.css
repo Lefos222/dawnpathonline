@@ -3638,7 +3638,7 @@ img { -webkit-user-drag: none; }
 .castle-mapgate span { font-size: 14px; line-height: 1.1; }
 .castle-mapgate small { font-family: var(--font-story); font-size: 12px; color: var(--muted-foreground); line-height: 1.1; }
 .castle-mapgate:hover, .castle-mapgate:focus-visible { filter: brightness(1.25); color: var(--gold); }
-.raid-map { position: absolute; inset: 0; z-index: 20; overflow: hidden; background: var(--background); color: var(--foreground); animation: raid-unroll .35s ease-out; --raid-cell-w: 64%; --raid-cell-h: 72%; }
+.raid-map { position: absolute; inset: 0; z-index: 20; overflow: hidden; background: var(--background); color: var(--foreground); --raid-cell-w: 64%; --raid-cell-h: 72%; }
 @keyframes raid-unroll { from { opacity: 0; transform: scale(1.04); } }
 /* The realm is larger than the screen: the viewport scrolls, the painted world carries every castle. */
 .raid-viewport { position: absolute; inset: 0; overflow: hidden; touch-action: none; overscroll-behavior: contain; cursor: grab; background-color: var(--background); background-repeat: repeat; user-select: none; }
@@ -3653,7 +3653,7 @@ img { -webkit-user-drag: none; }
 .raid-region { position: absolute; z-index: 0; pointer-events: none; }
 .raid-region > i { position: absolute; inset: -38%; background-size: cover; background-position: center; mask-image: radial-gradient(closest-side, #000 56%, transparent 100%); }
 .raid-region > span { position: absolute; z-index: 1; left: 50%; top: 50%; width: 92%; transform: translate(-50%, -50%); text-align: center; font-family: var(--font-heading); font-size: min(calc(24px / var(--raid-z, 1)), 190px); line-height: 1.1; letter-spacing: 0; text-transform: uppercase; color: var(--gold); text-shadow: 0 0 .25em var(--background), 0 0 .5em var(--background), 0 .05em .1em var(--background); }
-.raid-world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; will-change: transform; }
+.raid-world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
 
 
 .raid-map::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 90px 30px color-mix(in oklab, var(--background) 85%, transparent); }
@@ -3758,3 +3758,19 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
   .raid-sight .raid-sight-art { height: 90px; }
 }
 @media (prefers-reduced-motion: reduce) { .raid-map { animation: none; } }
+
+/* World map enemies */
+.raid-foe { position: absolute; z-index: 2; width: 72px; height: 72px; padding: 0 !important; transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid var(--blood-bright) !important; background: var(--background) !important; overflow: visible; box-shadow: 0 4px 10px var(--background); }
+.raid-foe > img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: top; pointer-events: none; }
+.raid-foe > span { position: absolute; top: 100%; left: 50%; margin-top: 3px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; width: max-content; max-width: 170px; font: 12px var(--font-story); line-height: 1.15; color: var(--foreground); background: color-mix(in oklab, var(--background) 88%, transparent); border: 1px solid var(--frame); padding: 3px 6px; border-radius: 4px; }
+.raid-foe > span svg { width: 11px; height: 11px; flex: none; color: var(--blood-bright); }
+.raid-foe.is-rank-1 { width: 80px; height: 80px; }
+.raid-foe.is-rank-2 { width: 90px; height: 90px; border-color: var(--gold-muted, var(--gold)) !important; }
+.raid-foe.is-rank-3 { width: 104px; height: 104px; border-color: var(--gold) !important; box-shadow: 0 0 16px var(--blood-bright); }
+.raid-foe:hover, .raid-foe:focus-visible, .raid-foe.is-selected { filter: brightness(1.2) drop-shadow(0 0 10px var(--blood-bright)); }
+.raid-map.is-panning .raid-foe { pointer-events: none; }
+.raid-hunts { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border: 1px solid var(--blood-bright); border-radius: 999px; color: var(--gold) !important; font-family: var(--font-heading) !important; }
+.raid-hunts svg { width: 14px; height: 14px; }
+.raid-loot { color: var(--foreground); }
+.raid-loot b { color: var(--gold); }
+@media (max-width: 640px) { .raid-hunts { padding: 2px 6px; font-size: 11px !important; } }

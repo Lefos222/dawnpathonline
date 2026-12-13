@@ -136,6 +136,10 @@ export type Database = {
           character_id: string
           construction: Json | null
           created_at: string
+          foe_day: string | null
+          foe_fights: number
+          foe_last: Json | null
+          foe_slain: NonNullable<Json>
           gold_at: string
           map_slot: number
           map_x: number | null
@@ -153,6 +157,10 @@ export type Database = {
           character_id: string
           construction?: Json | null
           created_at?: string
+          foe_day?: string | null
+          foe_fights?: number
+          foe_last?: Json | null
+          foe_slain?: NonNullable<Json>
           gold_at?: string
           map_slot?: number
           map_x?: never
@@ -169,6 +177,10 @@ export type Database = {
           character_id?: string
           construction?: Json | null
           created_at?: string
+          foe_day?: string | null
+          foe_fights?: number
+          foe_last?: Json | null
+          foe_slain?: NonNullable<Json>
           gold_at?: string
           map_slot?: number
           map_x?: never
@@ -767,6 +779,7 @@ export type Database = {
         Args: { p_action: string; p_payload?: Json }
         Returns: Json
       }
+      dawn_foe: { Args: { p_action: string; p_payload: Json }; Returns: Json }
       dawn_game: { Args: { p_action: string; p_payload?: Json }; Returns: Json }
       dawn_gold_scale: { Args: { p_level: number }; Returns: number }
       dawn_guess: { Args: { p_payload: Json }; Returns: Json }

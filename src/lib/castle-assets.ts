@@ -20,9 +20,15 @@ import regionThornwood from '@/assets/castle/regions/thornwood.webp.asset.json';
 import regionFrost from '@/assets/castle/regions/frost.webp.asset.json';
 import regionBone from '@/assets/castle/regions/bone.webp.asset.json';
 import regionMoor from '@/assets/castle/regions/moor.webp.asset.json';
+import regionBlight from '@/assets/castle/regions/blight.webp.asset.json';
+import regionObsidian from '@/assets/castle/regions/obsidian.webp.asset.json';
+import regionBloodsea from '@/assets/castle/regions/bloodsea.webp.asset.json';
+import regionCrystal from '@/assets/castle/regions/crystal.webp.asset.json';
+import regionGallows from '@/assets/castle/regions/gallows.webp.asset.json';
+import regionRuins from '@/assets/castle/regions/ruins.webp.asset.json';
 import type { CastleBuilding } from './castle-rules';
 import type { RaidBiome } from './raid-rules';
 export const castleArt = { grounds: grounds.url, groundsTall: groundsTall.url, wood: wood.url, stone: stone.url, scaffold: scaffold.url, caravan: caravan.url, raidMap: raidMap.url, raidMapTall: raidMapTall.url, raidMapTile: raidMapTile.url };
 export const castleBuildingArt: Record<CastleBuilding, string> = { keep: keep.url, lumber: lumber.url, quarry: quarry.url, store: store.url, vault: vault.url, academy: academy.url, quarters: quarters.url };
 /** One painted land per kind of region on the world map. */
-export const raidRegionArt: Record<RaidBiome, string> = { marsh: regionMarsh.url, ash: regionAsh.url, thornwood: regionThornwood.url, frost: regionFrost.url, bone: regionBone.url, moor: regionMoor.url };
+export const raidRegionArt: Record<RaidBiome, string> = { marsh: regionMarsh.url, ash: regionAsh.url, thornwood: regionThornwood.url, frost: regionFrost.url, bone: regionBone.url, moor: regionMoor.url, blight: regionBlight.url, obsidian: regionObsidian.url, bloodsea: regionBloodsea.url, crystal: regionCrystal.url, gallows: regionGallows.url, ruins: regionRuins.url };

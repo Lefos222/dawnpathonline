@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type MouseEvent as ReactMouseEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type MouseEvent as ReactMouseEvent } from 'react';
 import { useServerFn } from '@tanstack/react-start';
 import { X, Swords, ShieldHalf, LoaderCircle, Skull, Trophy, LocateFixed, BookOpen, Compass, Check, Plus, Minus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -10,9 +10,15 @@ import type { Character } from '@/lib/game-rules';
 import { castleLevel, type CastleState } from '@/lib/castle-rules';
 import { raidsPerDay, raidOdds, raidClock, raidShieldHours, raidSite, raidBounds, raidWithin, raidCentreOn, raidZoomAt, raidWheelZoom, raidFarZoom, raidWindowLimit, raidRegionsIn, raidRegionOf, raidCell, type RaidBounds, type RaidCell, type RaidState, type RaidOutcome, type RaidEntry, type RaidTarget, type RaidView } from '@/lib/raid-rules';
 import type { CastleRun } from './castle-panel';
+import { monsters } from '@/lib/game-assets';
+import { nightMonsters } from '@/lib/monsters-v3';
+import { foesPerDay, foesIn, foeStrength, foeGold, foeResources, foeDropChance, foeRankNames, type FoeState, type FoeOutcome, type MapFoe } from '@/lib/foe-rules';
 import { mapEmblem, mapLandmarks, type MapLandmark } from '@/lib/map-exploration';
 
 const CACHE_LIMIT = 4000;
+const foeLooks = [...monsters, ...nightMonsters];
+const foeLook = (foe: MapFoe) => foeLooks[foe.look % foeLooks.length] ?? foeLooks[0];
+const foeOddsText = { sure: 'An easy kill', even: 'An even fight', hopeless: 'Too strong — train or find better gear' } as const;
 const oddsText = { sure: 'Their walls will fall', even: 'An even fight', hopeless: 'Their walls are too strong' } as const;
 const place = (cell: RaidCell): CSSProperties => { const site = raidSite(cell); return { left: site.x, top: site.y }; };
 function chronicle(entry: RaidEntry) {
@@ -29,12 +35,16 @@ export function RaidMap({ character, castle, busy, now, run, onClose }: { charac
   const [panning, setPanning] = useState(false);
   const [sight, setSight] = useState<MapLandmark | null>(null);
   const [journalOpen, setJournalOpen] = useState(false);
+  const [foes, setFoes] = useState<FoeState>();
+  const [foe, setFoe] = useState<MapFoe | null>(null);
+  const [foeOutcome, setFoeOutcome] = useState<FoeOutcome | null>(null);
+  const foePending = useRef<{ id: string; request: string } | null>(null);
   const [discoveries, setDiscoveries] = useState<string[]>([]);
   useEffect(() => {
     try { const saved: unknown = JSON.parse(localStorage.getItem(`dawn-map-journal:${character.id}`) ?? '[]'); if (Array.isArray(saved)) setDiscoveries(saved.filter((id): id is string => typeof id === 'string')); } catch { /* Travel notes are optional. */ }
   }, [character.id]);
   const discover = (landmark: MapLandmark) => {
-    setSight(landmark); setPicked(null); setOutcome(null); setJournalOpen(false);
+    setSight(landmark); setPicked(null); setFoe(null); setOutcome(null); setJournalOpen(false);
     setDiscoveries(previous => {
       if (previous.includes(landmark.id)) return previous;
       const next = [...previous, landmark.id].slice(-2000);
@@ -84,13 +94,27 @@ export function RaidMap({ character, castle, busy, now, run, onClose }: { charac
     try {
       const answer = await survey({ data: { action: 'raidmap', payload: {} } });
       if (!answer.raids) { setFailed(true); return; }
+      const had = home.current;
       home.current = answer.raids.home;
-      const { width, height } = size();
-      view.current = raidCentreOn(answer.raids.home, width < 640 ? 0.6 : 0.85, width, height);
       learn(answer.raids);
-      paint();
+      // The land is already drawn around the castle; only move if the game places it somewhere else.
+      if (!had || had.x !== answer.raids.home.x || had.y !== answer.raids.home.y) {
+        const { width, height } = size();
+        view.current = raidCentreOn(answer.raids.home, width < 640 ? 0.6 : 0.85, width, height);
+        paint();
+      }
     } catch { setFailed(true); }
   };
+  // Open at once on the player's own land, before the scouts answer, so the map never flashes empty or jumps.
+  useLayoutEffect(() => {
+    const { width, height } = size();
+    const start = { x: castle.map_x ?? 0, y: castle.map_y ?? 0 };
+    if (castle.map_x !== undefined && castle.map_y !== undefined) home.current = start;
+    view.current = raidCentreOn(start, width < 640 ? 0.6 : 0.85, width, height);
+    if (world.current) { world.current.style.transform = `translate3d(${view.current.x}px, ${view.current.y}px, 0) scale(${view.current.z})`; world.current.style.setProperty('--raid-z', String(view.current.z)); }
+    setSeen({ view: { ...view.current }, width, height });
+  }, []);
+  useEffect(() => { void survey({ data: { action: 'foestate', payload: {} } }).then(answer => { if (answer.foes) setFoes(answer.foes); }).catch(() => undefined); }, []);
   useEffect(() => { void firstLook(); return () => { if (settle.current !== null) window.clearTimeout(settle.current); }; }, []);
   // Whenever the window settles on land that has not been scouted, ask the game for the castles standing there.
   useEffect(() => {
@@ -168,6 +192,12 @@ export function RaidMap({ character, castle, busy, now, run, onClose }: { charac
   }, [known, seen]);
   // The lands under the window: each region paints its own kind of ground, so the map never repeats like a carpet.
   const regions = useMemo(() => seen ? raidRegionsIn(raidBounds(seen.view, seen.width, seen.height, 0.5)) : [], [seen]);
+  // Enemies roam between the castles everywhere; they are drawn only for the land in view and hidden when zoomed far out.
+  const roaming = useMemo(() => {
+    if (!seen || !foes || seen.view.z < raidFarZoom) return [] as MapFoe[];
+    const slain = new Set(foes.slain);
+    return foesIn(raidBounds(seen.view, seen.width, seen.height, 0.5)).filter(each => !slain.has(each.id));
+  }, [seen, foes]);
   const landmarks = useMemo(() => regions.flatMap(mapLandmarks), [regions]);
   const nearbySights = useMemo(() => {
     if (!seen) return [];
@@ -193,6 +223,17 @@ export function RaidMap({ character, castle, busy, now, run, onClose }: { charac
     if (answer.raids) learn(answer.raids);
     if (answer.result?.raid) setOutcome(answer.result.raid);
   }
+  async function fight() {
+    if (!foe) return;
+    if (foePending.current?.id !== foe.id) foePending.current = { id: foe.id, request: crypto.randomUUID() };
+    const answer = await run('foefight', { x: foe.x, y: foe.y, request: foePending.current.request });
+    if (!answer) return;
+    foePending.current = null;
+    if (answer.foes) setFoes(answer.foes);
+    if (answer.result?.foe) setFoeOutcome(answer.result.foe);
+  }
+  const hunts = foes?.left ?? 0;
+  const foeMight = foe ? foeStrength(character.level, foe.rank) : 0;
   const left = raids?.left ?? 0;
 
   return <section className={`raid-map ${panning ? 'is-panning' : ''} ${far ? 'is-far' : ''}`} role="dialog" aria-label="World map">
@@ -206,6 +247,10 @@ export function RaidMap({ character, castle, busy, now, run, onClose }: { charac
           <img src={landmark.art} alt="" draggable={false} />
           <span>{discoveries.includes(landmark.id) ? <Check /> : <Compass />}{landmark.name}</span>
         </Button>)}
+        {roaming.map(each => { const look = foeLook(each); return <Button variant="ghost" data-game-object key={each.id} className={`raid-foe is-rank-${each.rank} ${foe?.id === each.id ? 'is-selected' : ''}`} style={{ left: each.px, top: each.py }} aria-label={`${foeRankNames[each.rank]} ${look?.name ?? 'enemy'}`} onClick={() => { setFoe(each); setFoeOutcome(null); setPicked(null); setSight(null); setOutcome(null); setJournalOpen(false); }}>
+          <img src={look?.image} alt="" draggable={false} />
+          <span><Skull />{look?.name}</span>
+        </Button>; })}
         {raids && <div className="raid-site raid-home" style={place(raids.home)}>
           <img src={castleBuildingArt.keep} alt="" draggable={false} />
           <span className="castle-tag">{ownShield > 0 ? <><ShieldHalf />{raidClock(ownShield)}</> : <>Your castle · Lv {castleLevel(castle, 'keep')}</>}</span>
@@ -216,7 +261,7 @@ export function RaidMap({ character, castle, busy, now, run, onClose }: { charac
             <span className="castle-tag">Your hero {rival.name}</span>
           </div>;
           const shielded = !!rival.shield && Date.parse(rival.shield) > now;
-          return <Button variant="ghost" data-game-object key={rival.id} className={`raid-site is-${raidOdds(raids.power, rival.defence)} ${shielded ? 'is-shielded' : ''} ${picked === rival.id ? 'is-selected' : ''}`} style={place(rival)} aria-pressed={picked === rival.id} aria-label={`Castle of ${rival.name}, level ${rival.level}${shielded ? ', rebuilding' : ''}`} onClick={() => { setOutcome(null); setPicked(rival.id); }}>
+          return <Button variant="ghost" data-game-object key={rival.id} className={`raid-site is-${raidOdds(raids.power, rival.defence)} ${shielded ? 'is-shielded' : ''} ${picked === rival.id ? 'is-selected' : ''}`} style={place(rival)} aria-pressed={picked === rival.id} aria-label={`Castle of ${rival.name}, level ${rival.level}${shielded ? ', rebuilding' : ''}`} onClick={() => { setOutcome(null); setFoe(null); setPicked(rival.id); }}>
             <img src={castleBuildingArt.keep} alt="" draggable={false} />
             <span className="castle-tag">{shielded ? <ShieldHalf /> : <Skull />}{rival.name} · {rival.level}</span>
           </Button>;
@@ -227,7 +272,8 @@ export function RaidMap({ character, castle, busy, now, run, onClose }: { charac
       <img className="raid-emblem" src={mapEmblem} alt="" />
       <div><h2>{here && raids ? here.name : 'World Map'}</h2><span>{raids ? `${raids.total.toLocaleString()} ${raids.total === 1 ? 'castle' : 'castles'} in the realm · ` : ''}{raidsPerDay} raids each day</span></div>
       <div className="raid-pips" role="img" aria-label={`${left} of ${raidsPerDay} raids left today`}>{Array.from({ length: raidsPerDay }, (_, i) => <i key={i} className={i < left ? '' : 'is-spent'}><Swords /></i>)}</div>
-            <Button variant="ghost" size="icon" aria-label="Back to the castle" onClick={onClose}><X /></Button>
+      <span className="raid-hunts" role="img" aria-label={`${hunts} of ${foesPerDay} hunts left today`}><Skull />{hunts}/{foesPerDay}</span>
+      <Button variant="ghost" size="icon" aria-label="Back to the castle" onClick={onClose}><X /></Button>
     </header>
     <div className="raid-zoom" role="group" aria-label="Map controls">
       <Button variant="ghost" size="icon" aria-label="Zoom in" title="Zoom in" onClick={() => zoomBy(1.5)}><Plus /></Button>
@@ -235,21 +281,38 @@ export function RaidMap({ character, castle, busy, now, run, onClose }: { charac
       <Button variant="ghost" size="icon" aria-label="Centre on your castle" title="Centre on your castle" onClick={findHome}><LocateFixed /></Button>
       <Button variant="ghost" size="icon" aria-label="Explorer’s journal" title="Explorer’s journal" aria-pressed={journalOpen} onClick={() => { setJournalOpen(!journalOpen); setSight(null); setPicked(null); }}><BookOpen /></Button>
     </div>
-    {raids && !target && !sight && <span className="raid-hint"><Compass />{discoveries.length} landmarks discovered</span>}
+    {raids && !target && !sight && !foe && <span className="raid-hint"><Compass />{discoveries.length} landmarks discovered</span>}
     {journalOpen && <section className="raid-journal" aria-label="Explorer’s journal">
       <header><BookOpen /><h3>Explorer’s Journal</h3><Button variant="ghost" size="icon" aria-label="Close journal" onClick={() => setJournalOpen(false)}><X /></Button></header>
       <p>{discoveries.length} places recorded · Nearby landmarks</p>
       <ol>{nearbySights.map(landmark => <li key={landmark.id}><img src={landmark.art} alt="" /><div><strong>{landmark.name}</strong><small>{landmark.region}</small></div><Button variant="ghost" size="icon" aria-label={`Find ${landmark.name}`} title={`Find ${landmark.name}`} onClick={() => seek(landmark)}><LocateFixed /></Button></li>)}</ol>
     </section>}
-    {sight && !target && <section className="castle-inspector raid-inspector raid-sight" aria-label={sight.name}>
+    {sight && !target && !foe && <section className="castle-inspector raid-inspector raid-sight" aria-label={sight.name}>
       <header><img src={sight.art} alt="" /><div><h2>{sight.name}</h2><span>{sight.region}</span></div><Button variant="ghost" size="icon" aria-label="Close landmark" onClick={() => setSight(null)}><X /></Button></header>
       <img className="raid-sight-art" src={sight.art} alt={sight.name} /><p>{sight.lore}</p><small><Check />Recorded in your travel journal on this device</small>
     </section>}
     {!raids && !failed && <div className="castle-loading" role="status"><LoaderCircle className="animate-spin" />Scouts are riding out…</div>}
     {failed && <div className="castle-loading" role="alert">The scouts did not return.<Button variant="outline" disabled={busy} onClick={() => void firstLook()}>Send them again</Button></div>}
+    {foe && foes && <section className="castle-inspector raid-inspector raid-foe-card" role="dialog" aria-label={foeLook(foe)?.name ?? 'Enemy'}>
+      <header><img src={foeLook(foe)?.image} alt="" /><div><h2>{foeLook(foe)?.name}</h2><span>{foeRankNames[foe.rank]} · Level {character.level} · {raidRegionOf({ x: foe.x, y: foe.y }).name}</span></div><Button variant="ghost" size="icon" aria-label="Close enemy" onClick={() => { setFoe(null); setFoeOutcome(null); }}><X /></Button></header>
+      {foeOutcome ? <div className={`raid-outcome ${foeOutcome.won ? 'is-won' : 'is-lost'}`} role="status">
+        <strong>{foeOutcome.won ? <><Trophy />Enemy slain</> : <><Skull />You were driven off</>}</strong>
+        <span>Your power {foeOutcome.attack.toLocaleString()} against {foeOutcome.defence.toLocaleString()}</span>
+        {foeOutcome.won && <div className="castle-cost"><span>+<Currency amount={foeOutcome.gold} /></span><span><img src={castleArt.wood} alt="Wood" />+{foeOutcome.wood}</span><span><img src={castleArt.stone} alt="Stone" />+{foeOutcome.stone}</span></div>}
+        {foeOutcome.loot && <span className="raid-loot">Dropped: <b>{foeOutcome.loot.name}</b> ({foeOutcome.loot.rarity}) — it is in your backpack</span>}
+      </div> : <>
+        <div className="raid-versus"><span>Your power<strong>{foes.power.toLocaleString()}</strong></span><Swords /><span>Its strength<strong>{foeMight.toLocaleString()}</strong></span></div>
+        <div className="castle-effect"><span>{foeOddsText[raidOdds(foes.power, foeMight)]}</span></div>
+        <div className="castle-cost" aria-label="Spoils if you win"><span><Currency amount={foeGold(character.level, foe.rank)} /></span><span><img src={castleArt.wood} alt="Wood" />{foeResources(foe.rank)}</span><span><img src={castleArt.stone} alt="Stone" />{foeResources(foe.rank)}</span></div>
+      </>}
+      {foeOutcome?.won
+        ? <Button className="gothic-button" onClick={() => { setFoe(null); setFoeOutcome(null); }}><Compass />Hunt on · {hunts} left</Button>
+        : <Button className="gothic-button" disabled={busy || hunts < 1} onClick={() => void fight()}><Swords />{hunts < 1 ? 'No hunts left today' : foeOutcome ? `Fight again · ${hunts} left` : `Fight · ${hunts} left`}</Button>}
+      <small className="raid-note">Your power is your level and every attribute, gear included. {Math.round(foeDropChance(foe.rank) * 100)}% chance this enemy drops equipment.</small>
+    </section>}
     {raids && raids.total <= 1 && <p className="raid-empty">No rival castles stand within reach yet. They appear here as other players join the realm.</p>}
     {raids && raids.log.length > 0 && <ol className="raid-log" aria-label="Recent raids">{raids.log.slice(0, 4).map(entry => <li key={entry.id} className={entry.mine === entry.won ? 'is-good' : 'is-bad'}>{chronicle(entry)}</li>)}</ol>}
-    {raids && target && <section className="castle-inspector raid-inspector" role="dialog" aria-label={`Castle of ${target.name}`}>
+    {raids && target && !foe && <section className="castle-inspector raid-inspector" role="dialog" aria-label={`Castle of ${target.name}`}>
       <header><img src={characterPortrait(target.class, target.gender)} alt="" /><div><h2>{target.name}</h2><span>Level {target.level} {target.class} · Keep {target.keep} · {raidRegionOf(target).name}</span></div><Button variant="ghost" size="icon" aria-label="Close castle" onClick={() => { setPicked(null); setOutcome(null); }}><X /></Button></header>
       {outcome ? <div className={`raid-outcome ${outcome.won ? 'is-won' : 'is-lost'}`} role="status">
         <strong>{outcome.won ? <><Trophy />The gates fell</> : <><Skull />The walls held</>}</strong>

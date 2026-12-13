@@ -9,7 +9,7 @@ import { RaidMap } from './raid-map';
 import { mapEmblem } from '@/lib/map-exploration';
 import { castleBuildings, castleDefinitions, castleLevel, castleCost, castleBuildSeconds, castleStorageCap, castleGatherAmount, castleGatherBlood, castleFinishPetals, castlePending, castleBlocker, castleEffect, castleMaxLevel, castleRate, caravanGold, caravanLoad, caravanLoadsReady, caravanXp, isProducer, producerYield, type CastleBuilding, type CastleState, type CastleGain } from '@/lib/castle-rules';
 
-export type CastleAction = 'raidmap' | 'raidattack' | 'castle' | 'castlegather' | 'castlecollect' | 'castlebuild' | 'castlefinish' | 'castletribute';
+export type CastleAction = 'raidmap' | 'raidattack' | 'foestate' | 'foefight' | 'castle' | 'castlegather' | 'castlecollect' | 'castlebuild' | 'castlefinish' | 'castletribute';
 export type CastleRun = (action: CastleAction, payload?: Record<string, string | number>) => Promise<GameResponse | undefined>;
 const BRICKS = 14;
 export const castleClock = (seconds: number) => { const s = Math.max(0, Math.ceil(seconds)); const h = Math.floor(s / 3600); return `${h ? `${h}:` : ''}${String(Math.floor(s / 60) % 60).padStart(h ? 2 : 1, '0')}:${String(s % 60).padStart(2, '0')}`; };

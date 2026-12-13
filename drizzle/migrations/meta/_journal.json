@@ -218,6 +218,13 @@
       "when": 1796900000007,
       "tag": "0030_endless_world_map_sites",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797125484446,
+      "tag": "0031_world_map_foes",
+      "breakpoints": true
     }
   ]
 }

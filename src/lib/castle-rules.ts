@@ -2,6 +2,7 @@
 export const castleBuildings = ['keep', 'lumber', 'quarry', 'store', 'vault', 'academy', 'quarters'] as const;
 export type CastleBuilding = (typeof castleBuildings)[number];
 export type CastleState = {
+  map_x?: number; map_y?: number;
   wood: number; stone: number; buildings: Partial<Record<CastleBuilding, number>>;
   wood_at: string; stone_at: string; gold_at: string; xp_at: string;
   construction: null | { building: CastleBuilding; level: number; started: string; ends: string };

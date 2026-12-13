@@ -1,5 +1,7 @@
 # DAWN PATH
 
+- [x] World map enemies (20 hunts a day, Gold, Wood, Stone and gear drops), six more painted lands, instant opening; not opened in the game, as asked.
+
 - [x] Add eight further landmark stories, bringing map exploration to 32 varieties with existing artwork.
 
 - [x] Expand world-map exploration to 24 named landmark stories using the existing eight illustrations; no raid or reward changes.

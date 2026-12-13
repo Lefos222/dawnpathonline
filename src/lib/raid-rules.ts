@@ -66,7 +66,7 @@ export const raidWithin = (inner: RaidBounds, outer: RaidBounds) => inner.x0 >= 
  * never needs a list of regions. Regions are presentation only: `dawn_raid` pays the same in every land.
  */
 export const raidRegionSize = 8;
-export const raidBiomes = ['marsh', 'ash', 'thornwood', 'frost', 'bone', 'moor'] as const;
+export const raidBiomes = ['marsh', 'ash', 'thornwood', 'frost', 'bone', 'moor', 'blight', 'obsidian', 'bloodsea', 'crystal', 'gallows', 'ruins'] as const;
 export type RaidBiome = typeof raidBiomes[number];
 export type RaidRegion = { rx: number; ry: number; biome: RaidBiome; name: string; flipX: boolean; flipY: boolean; x: number; y: number; size: number };
 const regionWords: Record<RaidBiome, { first: readonly string[]; last: readonly string[] }> = {
@@ -75,6 +75,12 @@ const regionWords: Record<RaidBiome, { first: readonly string[]; last: readonly 
   thornwood: { first: ['Black', 'Hanging', 'Whispering', 'Thorn', 'Gallows', 'Howling', 'Rootbound', 'Starless'], last: ['Wood', 'Thicket', 'Forest', 'Grove'] },
   frost: { first: ['Frostfang', 'Pale', 'Shivering', 'Hollow', 'Wintertomb', 'Glass', 'White', 'Silent'], last: ['Peaks', 'Glacier', 'Heights', 'Pass'] },
   bone: { first: ['Bone', 'Bleached', 'Skull', 'Marrow', 'Carrion', 'Vulture', 'Dust', 'Ribcage'], last: ['Barrens', 'Dunes', 'Desert', 'Flats'] },
+  blight: { first: ['Festering', 'Spore', 'Pallid', 'Wormroot', 'Sickle', 'Mould', 'Plague', 'Blistered'], last: ['Blight', 'Hollows', 'Sump', 'Rot'] },
+  obsidian: { first: ['Obsidian', 'Molten', 'Brimstone', 'Hellforge', 'Blackglass', 'Seething', 'Magma', 'Furnace'], last: ['Ridge', 'Cauldron', 'Rift', 'Crags'] },
+  bloodsea: { first: ['Crimson', 'Wrecker’s', 'Drowning', 'Red Tide', 'Leviathan', 'Salt', 'Bleeding', 'Kraken'], last: ['Coast', 'Shoals', 'Sound', 'Shore'] },
+  crystal: { first: ['Amethyst', 'Violet', 'Shardlit', 'Dreaming', 'Prism', 'Gloam', 'Singing', 'Twilight'], last: ['Spires', 'Shards', 'Expanse', 'Hollow'] },
+  gallows: { first: ['Gallows', 'Impaler’s', 'Crow', 'Broken Spear', 'Red Banner', 'Slaughter', 'Carrion', 'Last Stand'], last: ['Field', 'Plain', 'Ground', 'March'] },
+  ruins: { first: ['Fallen', 'Nameless', 'Sunken', 'Kingless', 'Shattered', 'Forgotten', 'Silent', 'Ivybound'], last: ['City', 'Ruins', 'Streets', 'Remains'] },
   moor: { first: ['Grave', 'Mourning', 'Widow\u2019s', 'Lantern', 'Crypt', 'Fogbound', 'Restless', 'Forsaken'], last: ['Moor', 'Downs', 'Heath', 'Barrows'] },
 };
 const regionMix = (a: number, b: number, seed: number) => {
