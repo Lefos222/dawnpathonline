@@ -12,6 +12,8 @@ export type MissionVariant = {
   description: string;
   /** Index into the shared illustrated monster manifest. */
   monster: number;
+  /** Whether the contract pays more Gold, more Experience, or both evenly. */
+  lean?: 'even' | 'gold' | 'xp';
 };
 
 export const missionVariants: Record<number, MissionVariant[]> = {
@@ -76,7 +78,7 @@ export function missionOffers(completedMissions: number, epoch: number, reroll =
     const verb = verbs[id]![(seed >>> 8) % verbs[id]!.length]!;
     const place = places[(seed >>> 12) % places.length]!;
     const foe = monsterNames[monster]!;
-    const variant: MissionVariant = { name: `${verb} the ${foe} ${place}`, description: `The ${foe} was last seen ${place}. ${reasons[(seed >>> 18) % reasons.length]}`, monster };
+    const variant: MissionVariant = { name: `${verb} the ${foe} ${place}`, description: `The ${foe} was last seen ${place}. ${reasons[(seed >>> 18) % reasons.length]}`, monster, lean: (['even', 'gold', 'xp'] as const)[(seed >>> 22) % 3] ?? 'even' };
     return { id, variant };
   });
 }

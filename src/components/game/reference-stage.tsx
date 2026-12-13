@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { gateArt } from '@/lib/gate-art';
 import type { ReactNode } from 'react';
 import { Settings, Menu, X, Wine, Castle, Shield, Swords, Crosshair, FlaskConical, Rabbit, Skull, Users, Trophy, Mail, Backpack, ChevronRight, Sparkles, Moon, Dices, Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -87,10 +88,10 @@ export function ReferenceStage({ location, character, characterArt, creation, si
     </aside>
     <main className={`reference-world ${!creation && stagedRooms[location] ? `reference-staged staged-${location === 'The Inn' ? 'tavern' : location === 'The Castle' ? 'castle' : 'wheel'}` : ''}`}>
       <div className="scene-stage">
-        <img key={creation ? 'creation' : location} className={`reference-world-art ${(locationArt[location] || stagedRooms[location] || repaintedRooms[location]) && !creation ? 'generated-scene' : ''} ${!creation && paintedKeepers.includes(location) ? 'repainted-scene' : ''}`} src={creation ? referenceArt.hub : stagedRooms[location] ?? repaintedRooms[location] ?? locationArt[location] ?? referenceArt.hub} alt={`${location} gothic scene`} />
+        <img key={creation ? 'creation' : location} className={`reference-world-art ${(locationArt[location] || stagedRooms[location] || repaintedRooms[location]) && !creation ? 'generated-scene' : ''} ${!creation && paintedKeepers.includes(location) ? 'repainted-scene' : ''}`} src={creation ? gateArt.wide : stagedRooms[location] ?? repaintedRooms[location] ?? locationArt[location] ?? gateArt.wide} alt={`${location} gothic scene`} />
         {!creation && location === 'The Inn' && <img className="reference-world-art generated-scene tavern-tall-art" src={innHall.tall} alt="" />}
         {!creation && location === 'The Castle' && <img className="reference-world-art generated-scene castle-tall-art" src={castleArt.groundsTall} alt="" />}
-        <h1 className="sr-only">{creation ? 'Choose your name and character' : location === 'Cathedral' ? 'Choose your destiny' : location}</h1>
+        <h1 className="sr-only">{creation ? 'Choose your name and character' : location}</h1>
         {!creation && worldLayer}
         {creation ? creationChildren : <>
           {(locationArt[location] || stagedRooms[location] || repaintedRooms[location]) && <div key={location} className="location-title"><h2>{location === 'The Alchemist' ? 'Magic Shop' : location === 'The Armory' ? 'Weapon Shop' : location}</h2></div>}

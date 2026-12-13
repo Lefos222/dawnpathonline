@@ -1,5 +1,5 @@
 /** Castle mode rules. The database function `dawn_castle` applies the same numbers; keep both in step. */
-export const castleBuildings = ['keep', 'lumber', 'quarry', 'store', 'vault', 'academy', 'quarters'] as const;
+export const castleBuildings = ['keep', 'lumber', 'quarry', 'store', 'vault', 'academy', 'quarters', 'farm', 'trader', 'walls', 'barracks'] as const;
 export type CastleBuilding = (typeof castleBuildings)[number];
 export type CastleState = {
   map_x?: number; map_y?: number;
@@ -8,6 +8,8 @@ export type CastleState = {
   construction: null | { building: CastleBuilding; level: number; started: string; ends: string };
   /** Set after the castle is sacked: no one can raid it again until this time. */
   shield_until?: string | null;
+  /** Soldiers quartered in the castle; they ride out with every raid and stand on the walls when it is attacked. */
+  army?: { vampire?: number; werewolf?: number };
 };
 export type CastleGain = { kind: 'wood' | 'stone' | 'gold' | 'xp'; amount: number };
 export const castleMaxLevel = 20;
@@ -21,13 +23,17 @@ export const castleDefinitions: Record<CastleBuilding, { name: string; blurb: st
   vault: { name: 'Tithe Vault', blurb: 'Collects Gold tithes from the villages below.', wood: 45, stone: 45, gold: 0 },
   academy: { name: 'Scriptorium', blurb: 'Scribes distil forbidden lore into Experience.', wood: 50, stone: 40, gold: 80 },
   quarters: { name: 'Thrall Quarters', blurb: 'More hands on the scaffolds: every level builds 5% faster.', wood: 35, stone: 35, gold: 60 },
+  farm: { name: 'Blood Farm', blurb: 'Pumpkins, cattle and worse. Every level feeds three more soldiers.', wood: 30, stone: 15, gold: 40 },
+  trader: { name: 'The Trader', blurb: 'A hooded merchant swaps Wood for Stone, Stone for Wood, and sells both for Gold.', wood: 40, stone: 40, gold: 120 },
+  walls: { name: 'Castle Walls', blurb: 'Thicker stone and taller towers: every level adds 5% to your defence against raids.', wood: 20, stone: 60, gold: 80 },
+  barracks: { name: 'Barracks', blurb: 'Recruit vampire and werewolf soldiers here. Every level houses two more.', wood: 45, stone: 45, gold: 100 },
 };
 export const castleLevel = (castle: CastleState | null | undefined, building: CastleBuilding) => castle?.buildings[building] ?? 0;
 export const castleCost = (building: CastleBuilding, nextLevel: number) => {
   const d = castleDefinitions[building];
   return { wood: Math.floor(d.wood * nextLevel ** 1.6), stone: Math.floor(d.stone * nextLevel ** 1.6), gold: Math.floor(d.gold * nextLevel ** 1.5) };
 };
-export const castleBuildSeconds = (nextLevel: number, quartersLevel: number) => Math.floor(60 * nextLevel ** 1.7 * (1 - Math.min(0.5, 0.05 * quartersLevel)));
+export const castleBuildSeconds = (nextLevel: number, quartersLevel: number) => Math.floor(90 * nextLevel ** 2.1 * (1 - Math.min(0.5, 0.05 * quartersLevel)));
 export const castleStorageCap = (storeLevel: number) => 300 + 400 * storeLevel;
 export const castleGatherAmount = (sourceLevel: number) => 12 + 4 * sourceLevel;
 export const castleFinishPetals = (remainingSeconds: number) => Math.max(1, Math.ceil(remainingSeconds / 300));
@@ -63,6 +69,11 @@ export const castleEffect = (building: CastleBuilding, level: number, heroLevel:
   if (building === 'keep') return `Buildings up to level ${level}`;
   if (building === 'store') return `Holds ${castleStorageCap(level).toLocaleString()} of each`;
   if (building === 'quarters') return `Builds ${Math.min(50, 5 * level)}% faster`;
+  if (building === 'farm') return `Feeds ${3 * level} soldiers`;
+  if (building === 'barracks') return `Houses ${2 * level} soldiers`;
+  if (building === 'walls') return `+${5 * level}% defence in raids`;
+  if (building === 'trader') return `${traderRate(level)} back per 100 traded`;
+  if (!isProducer(building)) return '';
   const unit = { wood: 'Wood', stone: 'Stone', gold: 'Gold', xp: 'XP' }[producerYield[building]];
   return `${castleRate(building, level, heroLevel).toLocaleString()} ${unit} / hour`;
 };
@@ -72,3 +83,23 @@ export const caravanMaxLoads = 50;
 export const caravanGold = (heroLevel: number, loads: number) => Math.floor(40 * Math.max(1, heroLevel) ** 0.6 * loads);
 export const caravanXp = (heroLevel: number, loads: number) => 8 * heroLevel * loads;
 export const caravanLoadsReady = (castle: Pick<CastleState, 'wood' | 'stone'>) => Math.min(caravanMaxLoads, Math.floor(Math.min(castle.wood, castle.stone) / caravanLoad));
+
+/** The Trader: 100 of one resource for a smaller share of the other, or 100 of either for Gold. */
+export const traderLoad = 100;
+export const traderRate = (traderLevel: number) => Math.min(95, 50 + 5 * traderLevel);
+export const traderGoldPrice = (traderLevel: number, heroLevel: number) => Math.floor(120 * Math.max(1, heroLevel) ** 0.6 * (1 - Math.min(0.4, 0.02 * traderLevel)));
+/** Soldiers. Vampires add attack; werewolves add a little attack and carry off more plunder. Some fall in every raid. */
+export const soldierKinds = ['vampire', 'werewolf'] as const;
+export type SoldierKind = (typeof soldierKinds)[number];
+export const soldierDefinitions: Record<SoldierKind, { name: string; gold: number; resource: 'wood' | 'stone'; attack: number; plunder: number; blurb: string }> = {
+  vampire: { name: 'Vampire Soldier', gold: 60, resource: 'stone', attack: 2, plunder: 0, blurb: '+2% raid attack each' },
+  werewolf: { name: 'Werewolf Soldier', gold: 40, resource: 'wood', attack: 1, plunder: 3, blurb: '+1% raid attack and +3% plunder each' },
+};
+export const soldierResourceCost = 30;
+export const soldierGold = (kind: SoldierKind, heroLevel: number) => Math.floor(soldierDefinitions[kind].gold * Math.max(1, heroLevel) ** 0.6);
+export const armyOf = (castle: Pick<CastleState, 'army'> | null | undefined) => ({ vampire: castle?.army?.vampire ?? 0, werewolf: castle?.army?.werewolf ?? 0 });
+export const armyCapacity = (castle: CastleState | null | undefined) => 3 * castleLevel(castle, 'farm') + 2 * castleLevel(castle, 'barracks');
+export const armyAttackPercent = (army: { vampire: number; werewolf: number }) => 2 * army.vampire + army.werewolf;
+export const armyPlunderPercent = (army: { vampire: number; werewolf: number }) => 3 * army.werewolf;
+/** A quarter of each kind falls in a won raid (rounded down), half in a lost one (rounded up). */
+export const armyLosses = (count: number, won: boolean) => won ? Math.floor(count * 0.25) : Math.ceil(count * 0.5);

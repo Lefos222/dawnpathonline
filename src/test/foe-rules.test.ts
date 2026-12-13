@@ -8,7 +8,8 @@ describe('world map enemies', () => {
     expect(foeRank(0, 0)).toBe(0);
     expect(foeRank(1, 0)).toBe(1);
     expect(foeRank(0, 6)).toBe(2);
-    expect(foeRank(-3, 0)).toBe(3);
+    expect(foeRank(7, 0)).toBe(3);
+    expect(foeRank(-3, 0)).toBe(4);
   });
   it('grows enemies with level, not with the hero’s gear', () => {
     expect(foeStrength(1, 0)).toBe(132);

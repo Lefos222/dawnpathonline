@@ -14,6 +14,9 @@ import sfxLevelup from '@/assets/sfx/levelup.mp3.asset.json';
 import sfxError from '@/assets/sfx/error.mp3.asset.json';
 import sfxHit from '@/assets/sfx/hit.mp3.asset.json';
 import sfxBattle from '@/assets/sfx/battle.mp3.asset.json';
+import sfxGatherWood from '@/assets/sfx/gather-wood.mp3.asset.json';
+import sfxGatherStone from '@/assets/sfx/gather-stone.mp3.asset.json';
+import sfxGatherGold from '@/assets/sfx/gather-gold.mp3.asset.json';
 import sfxPotion from '@/assets/sfx/potion.mp3.asset.json';
 import ambientTrack from '@/assets/crafted/ambient.mp3.asset.json';
 import legendTrack from '@/assets/crafted/legend-online-ambient.mp3.asset.json';
@@ -71,9 +74,9 @@ function audioContext() {
   try { context = new AudioContext(); } catch { context = undefined; }
   return context;
 }
-export type GameSound = 'click' | 'hover' | 'drag' | 'drop' | 'navigate' | 'inventory' | 'victory' | 'defeat' | 'reward' | 'purchase' | 'loot' | 'levelup' | 'error' | 'hit' | 'battle' | 'potion' | 'unlock';
+export type GameSound = 'click' | 'hover' | 'drag' | 'drop' | 'navigate' | 'inventory' | 'victory' | 'defeat' | 'reward' | 'purchase' | 'loot' | 'levelup' | 'error' | 'hit' | 'battle' | 'potion' | 'unlock' | 'gatherWood' | 'gatherStone' | 'gatherGold';
 /** Recorded effect files; every game sound plays one of these instead of a generated tone. */
-const soundUrls: Record<GameSound, string> = { click: sfxClick.url, hover: sfxHover.url, drag: sfxDrag.url, drop: sfxDrop.url, navigate: sfxNavigate.url, inventory: sfxInventory.url, victory: sfxVictory.url, defeat: sfxDefeat.url, reward: sfxReward.url, purchase: sfxPurchase.url, loot: sfxLoot.url, levelup: sfxLevelup.url, error: sfxError.url, hit: sfxHit.url, battle: sfxBattle.url, potion: sfxPotion.url, unlock: sfxLevelup.url };
+const soundUrls: Record<GameSound, string> = { click: sfxClick.url, hover: sfxHover.url, drag: sfxDrag.url, drop: sfxDrop.url, navigate: sfxNavigate.url, inventory: sfxInventory.url, victory: sfxVictory.url, defeat: sfxDefeat.url, reward: sfxReward.url, purchase: sfxPurchase.url, loot: sfxLoot.url, levelup: sfxLevelup.url, error: sfxError.url, hit: sfxHit.url, battle: sfxBattle.url, potion: sfxPotion.url, unlock: sfxLevelup.url, gatherWood: sfxGatherWood.url, gatherStone: sfxGatherStone.url, gatherGold: sfxGatherGold.url };
 /** Quiet cursor ticks sit under the louder event sounds. */
 const soundTrim: Partial<Record<GameSound, number>> = { hover: 0.3, click: 0.55, drag: 0.5, drop: 0.6, navigate: 0.7, inventory: 0.8, hit: 0.7 };
 const buffers = new Map<GameSound, AudioBuffer>();

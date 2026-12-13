@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { characterPortrait, monsters, equipmentImage } from '@/lib/game-assets';
 import { projectileArt } from '@/lib/adventure-assets';
 import { duelArt } from '@/lib/path-art';
-import type { Character, GameResponse } from '@/lib/game-rules';
+import { xpRequired, type Character, type GameResponse } from '@/lib/game-rules';
 import { Currency } from './currency';
 import { playGameSound } from '@/lib/game-audio';
 
@@ -71,6 +71,7 @@ export function BattlePanel({ result, character, onClose, onRepeat }: { result: 
     </div>
     <ol className="duel4-chronicle" aria-label="Battle chronicle">{recent.length ? recent.map((line, i) => <li key={step - recent.length + i} className={line.actor === 'player' ? 'by-hero' : 'by-foe'}><b>Round {line.round}</b>{chronicleLine(line, character.name, foeName)}</li>) : <li>The fighters take their measure of each other…</li>}</ol>
     {done ? <footer className="duel4-foot duel4-spoils">
+      <div className="duel4-xp" role="progressbar" aria-label="Experience" aria-valuemin={0} aria-valuemax={xpRequired(character.level)} aria-valuenow={character.xp}><i style={{ width: `${Math.min(100, character.xp / xpRequired(character.level) * 100)}%` }} /><span>Level {character.level} · {character.xp.toLocaleString()} / {xpRequired(character.level).toLocaleString()} XP</span></div>
       <div className="result-rewards"><Currency amount={result.gold ?? 0} /><span><Sparkles />{result.xp ?? 0} XP</span>{result.honor !== undefined && <span><Trophy />{result.honor} Honor</span>}</div>
       {result.loot && <div className="combat-loot"><img src={equipmentImage(result.loot)} alt={result.loot.name} /><span>{result.loot.rarity} · {result.loot.name}</span></div>}
       {onRepeat && result.victory !== false && <Button variant="outline" onClick={onRepeat}>Hunt again</Button>}

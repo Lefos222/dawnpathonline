@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { Clock, Flame, Sparkles, ScrollText, X, Gift, Dices } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Currency } from './currency';
-import { missionDefinitions, missionGold, backpackCapacity, type Character } from '@/lib/game-rules';
+import { missionDefinitions, missionGold, missionXp, backpackCapacity, type Character } from '@/lib/game-rules';
 import { monsters, equipmentImage } from '@/lib/game-assets';
 import { tavernGear, missionDropChance } from '@/lib/tavern-rules';
 import { missionOffers, missionEpoch, innkeeperLine } from '@/lib/mission-variants';
 import { weekendGold, weekendXp } from '@/lib/weekend-rules';
 
-export function InnContracts({ character, busy, onClose, onAccept }: { character: Character; busy: boolean; onClose: () => void; onAccept: (id: number, contract: { name: string; look: number }) => void }) {
+export function InnContracts({ character, busy, onClose, onAccept }: { character: Character; busy: boolean; onClose: () => void; onAccept: (id: number, contract: { name: string; look: number; lean: 'even' | 'gold' | 'xp' }) => void }) {
   const [index, setIndex] = useState(0);
   const [openedAt] = useState(() => Date.now());
   const [reroll, setReroll] = useState(0);
@@ -19,8 +19,9 @@ export function InnContracts({ character, busy, onClose, onAccept }: { character
   const enemy = monsters[offer.variant.monster] ?? monsters[0];
   const drop = tavernGear.find(item => item.requiredLevel <= character.level);
   const line = innkeeperLine(epoch + reroll + character.completed_missions);
-  const gold = weekendGold(missionGold(mission.gold, character.level, character.race), Date.now());
-  const xp = weekendXp(mission.xp * character.level, Date.now());
+  const gold = weekendGold(missionGold(mission.gold, character.level, character.race, (offer.variant.lean ?? 'even')), Date.now());
+  const lean = offer.variant.lean ?? 'even';
+  const xp = weekendXp(missionXp(mission.xp, character.level, (offer.variant.lean ?? 'even')), Date.now());
 
   return <section className="inn-contracts tavern-board" role="dialog" aria-label="Innkeeper contracts">
     <header>
@@ -38,7 +39,7 @@ export function InnContracts({ character, busy, onClose, onAccept }: { character
         <span className="contract-enemy-name">{enemy?.name}</span>
         <h3>{offer.variant.name}</h3>
         <p>{offer.variant.description}</p>
-        <span className="contract-duration"><Clock />{mission.minutes} minutes</span>
+        <span className="contract-duration"><Clock />{mission.minutes} minutes{(offer.variant.lean ?? 'even') === 'gold' ? ' · Rich purse, little lore' : (offer.variant.lean ?? 'even') === 'xp' ? ' · Great lore, thin purse' : ''}</span>
         <div className="mission-rewards">
           <Currency amount={gold} />
           <span><Sparkles />{xp} XP</span>
@@ -50,7 +51,7 @@ export function InnContracts({ character, busy, onClose, onAccept }: { character
       {drop && <img src={equipmentImage(drop)} alt={drop.name} />}
       <span><Gift />{missionDropChance * 100}% gear drop on victory<small>Any class · {character.inventory.length < backpackCapacity ? 'Backpack space available' : 'Backpack full: sell an item first'}</small></span>
     </div>
-    <Button className="gothic-button" disabled={busy || !!character.activity || character.blood_energy < mission.energy} onClick={() => onAccept(mission.id, { name: offer.variant.name, look: offer.variant.monster })}>
+    <Button className="gothic-button" disabled={busy || !!character.activity || character.blood_energy < mission.energy} onClick={() => onAccept(mission.id, { name: offer.variant.name, look: offer.variant.monster, lean: (offer.variant.lean ?? 'even') })}>
       <ScrollText />{character.activity ? 'Finish your current activity' : 'Accept contract'}
     </Button>
   </section>;

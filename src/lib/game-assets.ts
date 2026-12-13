@@ -55,10 +55,10 @@ export const referenceNavigation = [
 
 export const art = { cathedral: cathedral.url, inn: inn.url, logo: logo.url, portrait: portrait.url };
 export const races = [
-  { name: 'Human', image: human.url, passive: '+3% mission Gold', description: 'In the face of eternal night, humanity endures.' },
-  { name: 'Elf', image: elf.url, passive: '+3% dodge effectiveness', description: 'Ancient blood. Unerring precision. A fading kingdom.' },
-  { name: 'Spirit', image: spirit.url, passive: '+3% magic resistance', description: 'Death was not the end of your story.' },
-  { name: 'Vampire', image: vampire.url, passive: '+3% critical damage', description: 'The night belongs to those who hunger.' },
+  { name: 'Human', image: human.url, passive: '+3% mission Gold · +5% health', weakness: 'Critical hits deal 190% instead of 200%', description: 'In the face of eternal night, humanity endures.' },
+  { name: 'Elf', image: elf.url, passive: '+4% dodge chance', weakness: '−5% health', description: 'Ancient blood. Unerring precision. A fading kingdom.' },
+  { name: 'Spirit', image: spirit.url, passive: '+5% damage resistance', weakness: 'Deals 5% less damage', description: 'Death was not the end of your story.' },
+  { name: 'Vampire', image: vampire.url, passive: 'Critical hits deal 215% · +2% life stolen', weakness: 'Takes 5% more damage', description: 'The night belongs to those who hunger.' },
 ] as const;
 export const classes = [
   { name: 'Bloodwarrior', image: warrior.url, ability: 'Blood Cleave', description: 'Forged in blood. Unbroken in battle.', passive: '+8% physical damage · +5% maximum HP' },

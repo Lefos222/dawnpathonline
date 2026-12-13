@@ -6,7 +6,7 @@ import { potionArt } from '@/lib/adventure-assets';
 import { vaultArt } from '@/lib/inventory-v3-assets';
 import { AttributePanel } from './attribute-panel';
 import { Currency } from './currency';
-import { equipmentSlots, backpackCapacity, potionDefinitions, xpRequired, classPrimaryStat, statDefinitions, itemStats, itemStatLabel, itemPower, type Character, type GameItem } from '@/lib/game-rules';
+import { equipmentSlots, backpackCapacity, potionDefinitions, xpRequired, classPrimaryGroup, attributeGroups, attributeGroupOf, itemStats, itemStatLabel, itemPower, type Character, type GameItem } from '@/lib/game-rules';
 import { gearQuality } from '@/lib/gear-quality';
 
 const slotIcons: Record<string, typeof Shield> = { 'Main Hand': Sword, Chest: Shirt, Boots: Footprints, Gloves: Hand, Head: Crown, Amulet: Gem, Ring: Circle, Talisman: Scroll, Cloak: Shirt, 'Off-Hand / Relic': Gem };
@@ -37,8 +37,8 @@ export function EquipmentInventory({ character, busy, act }: { character: Charac
   const pages = Math.max(1, Math.ceil(items.length / backpackCapacity));
   const page = Math.min(backpackPage, pages - 1);
   const chosen = selected ? (items.find(i => i.id === selected.id) ?? Object.values(equipment).find(i => i.id === selected.id) ?? null) : null;
-  const primaryKey = character ? classPrimaryStat[character.class] : undefined;
-  const primaryName = statDefinitions.find(stat => stat.key === primaryKey)?.name ?? 'Strength';
+  const primaryKey = character ? classPrimaryGroup[character.class] : undefined;
+  const primaryName = attributeGroups.find(group => group.key === primaryKey)?.name ?? 'Strength';
   const equippedInSlot = chosen ? equipment[chosen.slot] : undefined;
   const compared = equippedInSlot && equippedInSlot.id !== chosen?.id ? equippedInSlot : null;
   const delta = compared && chosen ? itemPower(chosen) - itemPower(compared) : 0;
@@ -175,7 +175,7 @@ export function EquipmentInventory({ character, busy, act }: { character: Charac
             <Button variant="ghost" size="icon" aria-label="Close item details" onClick={() => { setSelected(null); setSale(false); }}><X /></Button>
           </div>
           <p>Level {chosen.level} · {itemStatLabel(chosen)}</p>
-          {quality?.label && <p className="item-quality"><Sparkles />{quality.label} forging · +{quality.extra} extra {(chosen.stat ?? 'str').toUpperCase()}</p>}
+          {quality?.label && <p className="item-quality"><Sparkles />{quality.label} forging · +{quality.extra} extra {attributeGroupOf(chosen.stat ?? 'str')?.name ?? 'Strength'}</p>}
           {itemStats(chosen).some(stat => stat.stat === primaryKey) && <span className="blood-dust-mark"><Droplets /><span>Feeds your Blood Dust</span></span>}
           {compared && <p className={`item-compare ${delta >= 0 ? 'is-upgrade' : 'is-downgrade'}`}>{delta >= 0 ? <ArrowUp /> : <ArrowDown />}{delta >= 0 ? 'Upgrade' : 'Downgrade'} · equipped {itemStatLabel(compared)}</p>}
           {chosen.equipped && <p className="item-compare is-equipped"><Check />Equipped</p>}

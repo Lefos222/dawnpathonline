@@ -20,9 +20,9 @@ describe('castle rules', () => {
     expect(castleBlocker(castle({ construction: { building: 'keep', level: 1, started: at, ends: at } }), 'keep', 1000)).toBe('Your builders are busy');
   });
   it('builds 5% faster per Thrall Quarters level, up to half the time', () => {
-    expect(castleBuildSeconds(1, 0)).toBe(60);
-    expect(castleBuildSeconds(1, 2)).toBe(54);
-    expect(castleBuildSeconds(1, 20)).toBe(30);
+    expect(castleBuildSeconds(1, 0)).toBe(90);
+    expect(castleBuildSeconds(1, 2)).toBe(81);
+    expect(castleBuildSeconds(1, 20)).toBe(45);
   });
   it('stores 300 plus 400 per Storehouse level and gathers 12 plus 4 per source level', () => {
     expect(castleStorageCap(0)).toBe(300);

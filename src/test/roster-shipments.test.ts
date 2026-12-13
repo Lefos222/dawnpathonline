@@ -16,5 +16,5 @@ describe('characters, shipments, steeds and the wheel', () => {
     expect(steeds.map(s => s.gold)).toEqual([10000, 20000, 35000, 50000]);
     expect(steeds.map(s => s.stones > 0)).toEqual([false, false, true, true]);
   });
-  it('appends sixteen relic pieces after the existing catalog', () => { expect(gearCatalog).toHaveLength(228); expect(gearCatalog[212]?.name).toBe('Gravetide Halberd'); expect(gearCatalog[227]?.name).toBe('Vampire Lord’s Mantle'); expect(gearCatalog[213]?.secondary).toBe('pen'); expect(gearCatalog[216]?.secondary).toBe('vit'); });
+  it('appends sixteen relic pieces after the existing catalog', () => { expect(gearCatalog).toHaveLength(260); expect(gearCatalog[212]?.name).toBe('Gravetide Halberd'); expect(gearCatalog[227]?.name).toBe('Vampire Lord’s Mantle'); expect(gearCatalog[213]?.secondary).toBe('pen'); expect(gearCatalog[216]?.secondary).toBe('vit'); });
 });

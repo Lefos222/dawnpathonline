@@ -64,8 +64,8 @@ describe("multi-stat equipment", () => {
   it("shows every stat a piece grants", () => {
     render(<EquipmentInventory character={character()} busy={false} act={vi.fn()} />);
     fireEvent.click(screen.getByLabelText("Inspect Initiate Bloodforged Weapon"));
-    expect(screen.getByText("Level 5 · +7 STR · +3 PEN")).toBeInTheDocument();
-    expect(screen.getByText(/equipped \+4 STR/)).toBeInTheDocument();
+    expect(screen.getByText("Level 5 · +10 Strength")).toBeInTheDocument();
+    expect(screen.getByText(/equipped \+4 Strength/)).toBeInTheDocument();
     expect(screen.getByText(/Upgrade/)).toBeInTheDocument();
   });
 });

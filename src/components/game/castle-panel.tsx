@@ -1,15 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { X, Hammer, Minus, Plus, Clock, Sparkles, Droplets, ArrowRight, LoaderCircle, Axe, Pickaxe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Currency } from './currency';
-import { castleArt, castleBuildingArt } from '@/lib/castle-assets';
+import { castleArt, castleBuildingArt, soldierArt } from '@/lib/castle-assets';
 import { currencyArt } from '@/lib/polished-assets';
 import type { Character, GameResponse } from '@/lib/game-rules';
 import { RaidMap } from './raid-map';
 import { mapEmblem } from '@/lib/map-exploration';
-import { castleBuildings, castleDefinitions, castleLevel, castleCost, castleBuildSeconds, castleStorageCap, castleGatherAmount, castleGatherBlood, castleFinishPetals, castlePending, castleBlocker, castleEffect, castleMaxLevel, castleRate, caravanGold, caravanLoad, caravanLoadsReady, caravanXp, isProducer, producerYield, type CastleBuilding, type CastleState, type CastleGain } from '@/lib/castle-rules';
+import { castleBuildings, castleDefinitions, castleLevel, castleCost, castleBuildSeconds, castleStorageCap, castleGatherAmount, castleGatherBlood, castleFinishPetals, castlePending, castleBlocker, castleEffect, castleMaxLevel, castleRate, caravanGold, caravanLoad, caravanLoadsReady, caravanXp, isProducer, producerYield, armyOf, armyCapacity, armyAttackPercent, armyPlunderPercent, soldierKinds, soldierDefinitions, soldierGold, soldierResourceCost, traderLoad, traderRate, traderGoldPrice, type CastleBuilding, type CastleState, type CastleGain } from '@/lib/castle-rules';
 
-export type CastleAction = 'raidmap' | 'raidattack' | 'foestate' | 'foefight' | 'castle' | 'castlegather' | 'castlecollect' | 'castlebuild' | 'castlefinish' | 'castletribute';
+export type CastleAction = 'raidmap' | 'raidattack' | 'foestate' | 'foefight' | 'castle' | 'castlegather' | 'castlecollect' | 'castlebuild' | 'castlefinish' | 'castletribute' | 'castlerecruit' | 'castletrade';
 export type CastleRun = (action: CastleAction, payload?: Record<string, string | number>) => Promise<GameResponse | undefined>;
 const BRICKS = 14;
 export const castleClock = (seconds: number) => { const s = Math.max(0, Math.ceil(seconds)); const h = Math.floor(s / 3600); return `${h ? `${h}:` : ''}${String(Math.floor(s / 60) % 60).padStart(h ? 2 : 1, '0')}:${String(s % 60).padStart(2, '0')}`; };
@@ -44,6 +44,11 @@ export function CastlePanel({ character, castle, busy, now, run }: { character: 
   const building = pick && construction?.building === pick;
   const cost = pick ? castleCost(pick, level + 1) : null;
   const blocker = pick ? castleBlocker(castle, pick, character.gold) : null;
+  const army = armyOf(castle);
+  const troops = army.vampire + army.werewolf;
+  const capacity = armyCapacity(castle);
+  const tradeRate = traderRate(castleLevel(castle, 'trader'));
+  const tradePrice = traderGoldPrice(castleLevel(castle, 'trader'), character.level);
   const progress = construction ? Math.max(0, Math.min(1, (now - Date.parse(construction.started)) / Math.max(1, Date.parse(construction.ends) - Date.parse(construction.started)))) : 0;
 
   return <>
@@ -114,6 +119,21 @@ export function CastlePanel({ character, castle, busy, now, run }: { character: 
         </div>
         <Button className="gothic-button" disabled={busy || !!blocker} onClick={() => void run('castlebuild', { building: pick })}><Hammer />{blocker ?? (level ? `Raise to level ${level + 1}` : 'Lay the first bricks')}</Button>
       </>}
+      {pick === 'barracks' && level > 0 && <div className="castle-army" aria-label="Soldiers">
+        <strong>Army {troops} / {capacity}<small>+{armyAttackPercent(army)}% raid attack · +{armyPlunderPercent(army)}% plunder</small></strong>
+        {soldierKinds.map(kind => { const d = soldierDefinitions[kind]; const gold = soldierGold(kind, character.level); return <div className="castle-soldier" key={kind}>
+          <img src={soldierArt[kind]} alt="" />
+          <span>{d.name} × {army[kind]}<small>{d.blurb}</small></span>
+          <Button variant="outline" aria-label={`Recruit one ${d.name}`} disabled={busy || troops >= capacity || character.gold < gold || castle[d.resource] < soldierResourceCost} onClick={() => void run('castlerecruit', { kind, count: 1 })}><Currency amount={gold} /><img src={castleArt[d.resource]} alt={d.resource === 'wood' ? 'Wood' : 'Stone'} />{soldierResourceCost}</Button>
+        </div>; })}
+        <small>{troops >= capacity ? 'Raise the Blood Farm or the Barracks to keep more soldiers.' : 'Soldiers ride with every raid. A quarter fall in a victory, half in a defeat.'}</small>
+      </div>}
+      {pick === 'trader' && level > 0 && <div className="castle-trade" aria-label="Trade">
+        {(['wood', 'stone'] as const).map(want => { const give = want === 'wood' ? 'stone' : 'wood'; const label = (kind: 'wood' | 'stone') => kind === 'wood' ? 'Wood' : 'Stone'; return <Fragment key={want}>
+          <Button variant="outline" disabled={busy || castle[give] < traderLoad || castle[want] + tradeRate > cap} onClick={() => void gained('trader', run('castletrade', { give, want, loads: 1 }))}><img src={castleArt[give]} alt={label(give)} />{traderLoad}<ArrowRight /><img src={castleArt[want]} alt={label(want)} />{tradeRate}</Button>
+          <Button variant="outline" disabled={busy || character.gold < tradePrice || castle[want] + traderLoad > cap} onClick={() => void gained('trader', run('castletrade', { give: 'gold', want, loads: 1 }))}><Currency amount={tradePrice} /><ArrowRight /><img src={castleArt[want]} alt={label(want)} />{traderLoad}</Button>
+        </Fragment>; })}
+      </div>}
     </section>}
   </>;
 }

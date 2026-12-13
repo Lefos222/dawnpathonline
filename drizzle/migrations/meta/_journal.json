@@ -225,6 +225,13 @@
       "when": 1797125484446,
       "tag": "0031_world_map_foes",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797142033982,
+      "tag": "0032_winter_update_attributes_castle_army_map_treasure",
+      "breakpoints": true
     }
   ]
 }

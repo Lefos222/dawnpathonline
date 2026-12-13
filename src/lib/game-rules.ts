@@ -3,6 +3,7 @@ import { additionalGear } from './equipment-variety';
 import { tavernGear } from './tavern-rules';
 import { forgeGear } from './equipment-forge';
 import { relicGear } from './equipment-relics';
+import { novaGear } from './equipment-nova';
 import type { CastleState, CastleGain } from './castle-rules';
 import type { RaidState, RaidOutcome } from './raid-rules';
 import type { FoeState, FoeOutcome } from './foe-rules';
@@ -14,7 +15,12 @@ export const cleanName = (name: string) => name.trim().replace(/\s+/g, ' ');
 /** How Gold amounts grow with level: gently, so purses stay in the hundreds and low thousands. Mirrors `dawn_gold_scale` in the database. */
 export const goldScale = (level: number) => Math.max(1, level) ** 0.6;
 /** Gold a contract pays: its base plus a tier amount (30, 55 or 85) grown by `goldScale`. Mirrors `dawn_core`. */
-export const missionGold = (tierGold: number, level: number, race: string) => 20 + Math.floor(goldScale(level) * tierGold * (race === 'Human' ? 1.03 : 1));
+export type MissionLean = 'even' | 'gold' | 'xp';
+/** A contract can lean towards the purse or towards lore: one side pays half again, the other only six tenths. */
+export const leanGold = (lean: MissionLean) => lean === 'gold' ? 1.5 : lean === 'xp' ? 0.6 : 1;
+export const leanXp = (lean: MissionLean) => lean === 'gold' ? 0.6 : lean === 'xp' ? 1.5 : 1;
+export const missionGold = (tierGold: number, level: number, race: string, lean: MissionLean = 'even') => 20 + Math.floor(goldScale(level) * tierGold * leanGold(lean) * (race === 'Human' ? 1.03 : 1));
+export const missionXp = (tierXp: number, level: number, lean: MissionLean = 'even') => Math.floor(level * tierXp * leanXp(lean));
 export const xpRequired = (level: number) => Math.floor(40 * level ** 1.4);
 export const attributeCost = (purchased: number) => Math.min(100000000, Math.floor(5 * 1.12 ** Math.min(purchased,130)) + purchased * 2);
 export const statDefinitions = [
@@ -25,6 +31,22 @@ export const statDefinitions = [
   {key:'arm',name:'Armor',effect:'Incoming damage reduction'}, {key:'res',name:'Resistance',effect:'Incoming damage reduction'},
   {key:'pen',name:'Penetration',effect:'Damage multiplier'}, {key:'lee',name:'Lifesteal',effect:'Heal on successful attacks'},
 ] as const;
+/** The five attributes a hero trains. Each one raises every stat inside it by one; `dawn_attribute_group` in the database holds the same lists. */
+export const attributeGroups = [
+  { key: 'strength', name: 'Strength', art: 'str', stats: ['str', 'pen'], effect: 'Every blow lands harder and cuts through armour' },
+  { key: 'dexterity', name: 'Dexterity', art: 'agi', stats: ['agi', 'spd', 'pre'], effect: 'Dodging, speed and critical strikes' },
+  { key: 'intelligence', name: 'Intelligence', art: 'mag', stats: ['mag', 'wis'], effect: 'Spell power and plague damage' },
+  { key: 'constitution', name: 'Constitution', art: 'vit', stats: ['vit', 'arm', 'res'], effect: 'More health, less damage taken' },
+  { key: 'luck', name: 'Luck', art: 'lck', stats: ['lck', 'lee'], effect: 'Lucky criticals and life stolen with each hit' },
+] as const;
+export type AttributeGroup = (typeof attributeGroups)[number];
+export const attributeGroupOf = (stat: string) => attributeGroups.find(group => (group.stats as readonly string[]).includes(stat));
+/** What the hero sees for an attribute: the average of the stats inside it, gear included. */
+export const groupValue = (attributes: Record<string, number>, group: AttributeGroup) => Math.round(group.stats.reduce((sum, stat) => sum + (attributes[stat] ?? 10), 0) / group.stats.length);
+/** Gold for the next training of an attribute: twice the old single-stat price, because it raises several stats at once. */
+export const groupCost = (bought: Record<string, number>, group: AttributeGroup) => { const p = bought[group.stats[0]] ?? 0; return Math.min(100000000, (Math.floor(5 * 1.12 ** Math.min(p, 130)) + p * 2) * 2); };
+export const classPrimaryGroup: Record<string, string> = { 'Bloodwarrior': 'strength', 'Necromancer': 'intelligence', 'Plague Bringer': 'intelligence', 'Shadow Assassin': 'dexterity' };
+const groupedLabel = (stats: { stat: string; bonus: number }[]) => { const totals = new Map<string, number>(); for (const each of stats) { const name = attributeGroupOf(each.stat)?.name ?? each.stat.toUpperCase(); totals.set(name, (totals.get(name) ?? 0) + each.bonus); } return [...totals].map(([name, bonus]) => `+${bonus} ${name}`).join(' · '); };
 export const classPrimaryStats:Record<string,string[]> = {'Bloodwarrior':['str','vit','arm'],'Necromancer':['mag','wis','lee'],'Plague Bringer':['mag','wis','res'],'Shadow Assassin':['agi','spd','pre']};
 // The one stat each bloodline is built around. Training it is the class path, and
 // the inventory marks it with Blood Dust so the next upgrade is never a guess.
@@ -87,9 +109,9 @@ export const secondaryGearBonus=(level:number,index:number)=>Math.max(1,Math.flo
 /** What a catalog piece will grant at this level: one stat, or two on the pieces that roll twice. */
 export const catalogStatLabel=(level:number,index:number)=>{
  const item=gearCatalog[index];if(!item)return '';
- const stats=[`+${gearBonus(level,index)} ${item.stat.toUpperCase()}`];
- if(item.secondary)stats.push(`+${secondaryGearBonus(level,index)} ${item.secondary.toUpperCase()}`);
- return stats.join(' · ');
+ const stats=[{stat:item.stat,bonus:gearBonus(level,index)}];
+ if(item.secondary)stats.push({stat:item.secondary,bonus:secondaryGearBonus(level,index)});
+ return groupedLabel(stats);
 };
 const classNames=['Bloodwarrior','Necromancer','Plague Bringer','Shadow Assassin'];
 const setNames=['Bloodforged','Soulbound','Pestilent','Nightfang'];
@@ -100,7 +122,7 @@ export const gearCatalog:CatalogItem[]=Array.from({length:160},(_,index)=>{
  const tier=Math.floor(index/40),classIndex=Math.floor(index%40/10),piece=index%10;
  const primary=['str','mag','wis','agi'][classIndex]??'str';
  return {name:`${['Initiate','Adept','Elder','Sovereign'][tier]} ${setNames[classIndex]} ${pieces[piece]}`,art:`class-${classIndex}-${piece}`,slot:setSlots[piece]??'Main Hand',stat:[primary,'arm','vit','pre','spd',primary,'lee','lck','res','res'][piece]??primary,class:classNames[classIndex]??'Bloodwarrior',requiredLevel:tierLevels[tier]??1,shop:piece>=5||piece===0&&(classIndex===1||classIndex===2)?'The Alchemist':'The Armory',tier};
-}).concat(additionalGear,tavernGear,forgeGear,relicGear).map((item,index)=>{const secondary=catalogSecondary(index,item.stat,item.slot);return secondary?{...item,secondary}:item;});
+}).concat(additionalGear,tavernGear,forgeGear,relicGear,novaGear).map((item,index)=>{const secondary=catalogSecondary(index,item.stat,item.slot);return secondary?{...item,secondary}:item;});
 /** Shops always sell at the buyer's own level: price and power follow the level, the tier only adds rarity. */
 export const gearPrice=(level:number,index:number)=>Math.floor(goldScale(level)*(90+(index%10)*15)*(1+(gearCatalog[index]?.tier??0)*0.75));
 export const gearRarity=(index:number)=>['Common','Uncommon','Rare','Epic'][gearCatalog[index]?.tier??0]??'Common';
@@ -124,7 +146,7 @@ export const itemStats=(item:Pick<GameItem,'stat'|'bonus'|'stats'>):{stat:string
  const stats=item.stats&&Object.keys(item.stats).length?item.stats:(item.stat?{[item.stat]:item.bonus}:{});
  return Object.entries(stats).map(([stat,bonus])=>({stat,bonus}));
 };
-export const itemStatLabel=(item:Pick<GameItem,'stat'|'bonus'|'stats'>)=>itemStats(item).map(s=>`+${s.bonus} ${s.stat.toUpperCase()}`).join(' · ');
+export const itemStatLabel=(item:Pick<GameItem,'stat'|'bonus'|'stats'>)=>groupedLabel(itemStats(item));
 export const itemPower=(item:Pick<GameItem,'stat'|'bonus'|'stats'>)=>itemStats(item).reduce((total,s)=>total+s.bonus,0);
 export type Character = {
   id: string; name: string; race: string; class: string; gender: string; level: number; xp: number; gold: number; bloodstones: number; hearts?: number;

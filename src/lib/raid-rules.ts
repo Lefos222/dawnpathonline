@@ -8,7 +8,7 @@ export type RaidTarget = { id: string; name: string; level: number; class: strin
 export type RaidEntry = { id: string; attacker: string; defender: string; mine: boolean; won: boolean; wood: number; stone: number; gold: number; at: string };
 /** `targets` holds only the castles in the part of the map that was asked for; `total` counts the whole realm. */
 export type RaidState = { left: number; power: number; home: RaidCell; total: number; targets: RaidTarget[]; log: RaidEntry[] };
-export type RaidOutcome = { won: boolean; attack: number; defence: number; wood: number; stone: number; gold: number; rival: string };
+export type RaidOutcome = { won: boolean; attack: number; defence: number; wood: number; stone: number; gold: number; rival: string; fallen?: number };
 /** A warband's strength before luck: twenty per level plus every attribute point. */
 export const raidPower = (level: number, attributes: Record<string, number>) => level * 20 + Object.values(attributes).reduce((sum, value) => sum + value, 0);
 /** Walls add 3% to the defender for every Keep level. */
@@ -19,6 +19,13 @@ export const raidLoot = (stock: number, room: number) => Math.min(Math.floor(sto
 export const raidGold = (heroLevel: number, keepLevel: number) => Math.floor(60 * Math.max(1, heroLevel) ** 0.6 * (1 + 0.05 * keepLevel));
 /** Luck swings each side by a tenth, so only clear gaps are certain. */
 export const raidOdds = (power: number, defence: number): 'sure' | 'even' | 'hopeless' => power * 0.9 > defence * 1.1 ? 'sure' : power * 1.1 <= defence * 0.9 ? 'hopeless' : 'even';
+/** The chance, in whole percent, that the warband beats the walls when luck swings each side by a tenth. */
+export const raidChance = (power: number, defence: number) => {
+  if (defence <= 0) return 100;
+  const steps = 60; let wins = 0;
+  for (let i = 0; i < steps; i++) for (let j = 0; j < steps; j++) if (power * (0.9 + 0.2 * (i + 0.5) / steps) > defence * (0.9 + 0.2 * (j + 0.5) / steps)) wins++;
+  return Math.round(100 * wins / (steps * steps));
+};
 export const raidClock = (seconds: number) => { const s = Math.max(0, Math.ceil(seconds)); const h = Math.floor(s / 3600); return `${h ? `${h}:` : ''}${String(Math.floor(s / 60) % 60).padStart(h ? 2 : 1, '0')}:${String(s % 60).padStart(2, '0')}`; };
 /**
  * The endless world map. Castles stand on an unbounded grid of cells; the screen is a window on it that the

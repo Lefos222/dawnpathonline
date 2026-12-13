@@ -132,6 +132,7 @@ export type Database = {
       }
       castles: {
         Row: {
+          army: NonNullable<Json>
           buildings: NonNullable<Json>
           character_id: string
           construction: Json | null
@@ -153,6 +154,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          army?: NonNullable<Json>
           buildings?: NonNullable<Json>
           character_id: string
           construction?: Json | null
@@ -173,6 +175,7 @@ export type Database = {
           xp_at?: string
         }
         Update: {
+          army?: NonNullable<Json>
           buildings?: NonNullable<Json>
           character_id?: string
           construction?: Json | null
@@ -758,6 +761,7 @@ export type Database = {
         Returns: Json
       }
       dawn_arena_opponents: { Args: { p_search?: string }; Returns: Json }
+      dawn_attribute_group: { Args: { p: string }; Returns: string[] }
       dawn_battle: { Args: Record<PropertyKey, never>; Returns: Json }
       dawn_board: {
         Args: { p_action: string; p_payload?: Json }

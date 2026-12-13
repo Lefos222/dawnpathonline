@@ -5,7 +5,7 @@ import { monsters } from '@/lib/game-assets';
 import { monsterLore } from '@/lib/bestiary';
 import { dungeonRegions } from '@/lib/inn-rules';
 import { catacombMapArt } from '@/lib/path-art';
-import { catacombBlood, catacombNodeState, catacombPageOf, catacombPageSize, catacombStage, heroHealth } from '@/lib/catacomb-rules';
+import { catacombBlood, catacombNodeState, catacombPageOf, catacombPageSize, catacombStage, catacombStages, catacombMilestonePetals, heroHealth } from '@/lib/catacomb-rules';
 import { catacombCountdown } from '@/lib/catacomb-cooldown';
 import { backpackHasSpace, type Character } from '@/lib/game-rules';
 import { weekendGold, weekendXp } from '@/lib/weekend-rules';
@@ -24,9 +24,9 @@ export function CatacombMap({ character, busy, rest, onFight }: { character: Cha
   const [page, setPage] = useState(() => catacombPageOf(progress));
   const [picked, setPicked] = useState(progress);
   // A victory moves the road on: follow the hero to the new enemy.
-  useEffect(() => { setPicked(progress); setPage(catacombPageOf(progress)); }, [progress]);
+  useEffect(() => { const at = Math.min(progress, catacombStages - 1); setPicked(at); setPage(catacombPageOf(at)); }, [progress]);
   const first = page * catacombPageSize;
-  const stages = Array.from({ length: catacombPageSize }, (_, i) => first + i);
+  const stages = Array.from({ length: catacombPageSize }, (_, i) => first + i).filter(stage => stage < catacombStages);
   const info = catacombStage(picked, character.race);
   const spoils = { gold: weekendGold(info.gold, Date.now()), xp: weekendXp(info.xp, Date.now()) };
   const foe = monsters[info.monster];
@@ -66,19 +66,19 @@ export function CatacombMap({ character, busy, rest, onFight }: { character: Cha
       </div>
       <nav className="catacomb-pages" aria-label="Map pages">
         <Button variant="ghost" size="icon" aria-label="Earlier part of the road" disabled={page === 0} onClick={() => setPage(page - 1)}><ChevronLeft /></Button>
-        <span>{pageRegions}<small>{pageInfo.depth > 1 ? `Depth ${pageInfo.depth} · ` : ''}Stages {first + 1}–{first + catacombPageSize} · {progress} defeated</small></span>
-        <Button variant="ghost" size="icon" aria-label="Further along the road" disabled={first + catacombPageSize > progress} onClick={() => setPage(page + 1)}><ChevronRight /></Button>
+        <span>{pageRegions}<small>{pageInfo.depth > 1 ? `Depth ${pageInfo.depth} · ` : ''}Stages {first + 1}–{Math.min(catacombStages, first + catacombPageSize)} of {catacombStages} · {progress} defeated</small></span>
+        <Button variant="ghost" size="icon" aria-label="Further along the road" disabled={first + catacombPageSize > progress || first + catacombPageSize >= catacombStages} onClick={() => setPage(page + 1)}><ChevronRight /></Button>
       </nav>
       <aside className={`catacomb-brief is-${state}`} aria-live="polite">
         <div className="catacomb-brief-head">
           <span className="catacomb-medal"><img className="catacomb-face" src={foe?.image} alt="" /><img className="catacomb-ring" src={catacombMapArt.ring} alt="" /></span>
-          <div><span className="eyebrow">Stage {picked + 1} · {region}{info.depth > 1 ? ` · Depth ${info.depth}` : ''}</span><h3>{state === 'locked' ? 'Unknown enemy' : foe?.name}</h3></div>
+          <div><span className="eyebrow">Stage {picked + 1} · {region}{info.depth > 1 ? ` · Depth ${info.depth}` : ''}{catacombMilestonePetals(picked) && state !== 'beaten' ? ` · +${catacombMilestonePetals(picked)} Petals` : ''}</span><h3>{state === 'locked' ? 'Unknown enemy' : foe?.name}</h3></div>
         </div>
         <p className="catacomb-lore">{state === 'locked' ? 'The road ahead is dark. Defeat the enemy before it to see what waits here.' : monsterLore[info.monster]}</p>
         {state !== 'locked' && <dl className="catacomb-stats">
           <div><dt><Heart />Enemy health</dt><dd>{info.health.toLocaleString()}</dd></div>
           <div><dt><Swords />Enemy strike</dt><dd>~{info.attack.toLocaleString()}</dd></div>
-          <div><dt><Shield />Your health</dt><dd>{heroHealth(character.attributes['vit'] ?? 10, character.level, character.class).toLocaleString()}</dd></div>
+          <div><dt><Shield />Your health</dt><dd>{heroHealth(character.attributes['vit'] ?? 10, character.level, character.class, character.race).toLocaleString()}</dd></div>
         </dl>}
         {state === 'next' && <>
           <div className="catacomb-spoils"><Currency amount={spoils.gold} /><span><Sparkles />{spoils.xp.toLocaleString()} XP</span><span><Gift />Gear</span><span><Flame />{catacombBlood} Blood</span><span><Clock />{catacombCountdown(info.seconds)}</span></div>

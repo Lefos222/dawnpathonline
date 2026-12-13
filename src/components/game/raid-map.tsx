@@ -3,21 +3,23 @@ import { useServerFn } from '@tanstack/react-start';
 import { X, Swords, ShieldHalf, LoaderCircle, Skull, Trophy, LocateFixed, BookOpen, Compass, Check, Plus, Minus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Currency } from './currency';
-import { castleArt, castleBuildingArt, raidRegionArt } from '@/lib/castle-assets';
+import { castleArt, castleBuildingArt, raidRegionArt, mapFindArt } from '@/lib/castle-assets';
 import { characterPortrait } from '@/lib/game-assets';
 import { gameAction } from '@/lib/game.functions';
 import type { Character } from '@/lib/game-rules';
-import { castleLevel, type CastleState } from '@/lib/castle-rules';
-import { raidsPerDay, raidOdds, raidClock, raidShieldHours, raidSite, raidBounds, raidWithin, raidCentreOn, raidZoomAt, raidWheelZoom, raidFarZoom, raidWindowLimit, raidRegionsIn, raidRegionOf, raidCell, type RaidBounds, type RaidCell, type RaidState, type RaidOutcome, type RaidEntry, type RaidTarget, type RaidView } from '@/lib/raid-rules';
+import { castleLevel, armyOf, armyAttackPercent, armyPlunderPercent, type CastleState } from '@/lib/castle-rules';
+import { raidsPerDay, raidOdds, raidChance, raidClock, raidShieldHours, raidSite, raidBounds, raidWithin, raidCentreOn, raidZoomAt, raidWheelZoom, raidFarZoom, raidWindowLimit, raidRegionsIn, raidRegionOf, raidCell, type RaidBounds, type RaidCell, type RaidState, type RaidOutcome, type RaidEntry, type RaidTarget, type RaidView } from '@/lib/raid-rules';
 import type { CastleRun } from './castle-panel';
 import { monsters } from '@/lib/game-assets';
 import { nightMonsters } from '@/lib/monsters-v3';
-import { foesPerDay, foesIn, foeStrength, foeGold, foeResources, foeDropChance, foeRankNames, type FoeState, type FoeOutcome, type MapFoe } from '@/lib/foe-rules';
+import { foesPerDay, foesIn, foeStrength, foeGold, foeResources, foeDropChance, foeRankNames, chestGold, chestDropChance, chestPetalChance, mineStrength, mineGold, mineStone, type FoeState, type FoeOutcome, type MapFoe } from '@/lib/foe-rules';
 import { mapEmblem, mapLandmarks, type MapLandmark } from '@/lib/map-exploration';
 
 const CACHE_LIMIT = 4000;
 const foeLooks = [...monsters, ...nightMonsters];
 const foeLook = (foe: MapFoe) => foeLooks[foe.look % foeLooks.length] ?? foeLooks[0];
+const foeTitle = (foe: MapFoe) => foe.kind === 'chest' ? 'Treasure Chest' : foe.kind === 'mine' ? 'Guarded Gold Mine' : foe.rank === 4 ? `Dread Lord ${foeLook(foe)?.name ?? ''}`.trim() : foeLook(foe)?.name ?? 'Enemy';
+const foeImage = (foe: MapFoe) => foe.kind === 'chest' ? mapFindArt.chest : foe.kind === 'mine' ? mapFindArt.mine : foe.rank === 4 ? mapFindArt.dread : foeLook(foe)?.image;
 const foeOddsText = { sure: 'An easy kill', even: 'An even fight', hopeless: 'Too strong — train or find better gear' } as const;
 const oddsText = { sure: 'Their walls will fall', even: 'An even fight', hopeless: 'Their walls are too strong' } as const;
 const place = (cell: RaidCell): CSSProperties => { const site = raidSite(cell); return { left: site.x, top: site.y }; };
@@ -233,7 +235,8 @@ export function RaidMap({ character, castle, busy, now, run, onClose }: { charac
     if (answer.result?.foe) setFoeOutcome(answer.result.foe);
   }
   const hunts = foes?.left ?? 0;
-  const foeMight = foe ? foeStrength(character.level, foe.rank) : 0;
+  const foeMight = foe ? (foe.kind === 'chest' ? 0 : foe.kind === 'mine' ? mineStrength(character.level) : foeStrength(character.level, foe.rank)) : 0;
+  const army = armyOf(castle);
   const left = raids?.left ?? 0;
 
   return <section className={`raid-map ${panning ? 'is-panning' : ''} ${far ? 'is-far' : ''}`} role="dialog" aria-label="World map">
@@ -247,10 +250,10 @@ export function RaidMap({ character, castle, busy, now, run, onClose }: { charac
           <img src={landmark.art} alt="" draggable={false} />
           <span>{discoveries.includes(landmark.id) ? <Check /> : <Compass />}{landmark.name}</span>
         </Button>)}
-        {roaming.map(each => { const look = foeLook(each); return <Button variant="ghost" data-game-object key={each.id} className={`raid-foe is-rank-${each.rank} ${foe?.id === each.id ? 'is-selected' : ''}`} style={{ left: each.px, top: each.py }} aria-label={`${foeRankNames[each.rank]} ${look?.name ?? 'enemy'}`} onClick={() => { setFoe(each); setFoeOutcome(null); setPicked(null); setSight(null); setOutcome(null); setJournalOpen(false); }}>
-          <img src={look?.image} alt="" draggable={false} />
-          <span><Skull />{look?.name}</span>
-        </Button>; })}
+        {roaming.map(each => <Button variant="ghost" data-game-object key={each.id} className={`raid-foe is-rank-${each.rank} is-kind-${each.kind} ${foe?.id === each.id ? 'is-selected' : ''}`} style={{ left: each.px, top: each.py }} aria-label={each.kind === 'foe' ? `${foeRankNames[each.rank]} ${foeTitle(each)}` : foeTitle(each)} onClick={() => { setFoe(each); setFoeOutcome(null); setPicked(null); setSight(null); setOutcome(null); setJournalOpen(false); }}>
+          <img src={foeImage(each)} alt="" draggable={false} />
+          <span>{each.kind === 'foe' && <Skull />}{foeTitle(each)}</span>
+        </Button>)}
         {raids && <div className="raid-site raid-home" style={place(raids.home)}>
           <img src={castleBuildingArt.keep} alt="" draggable={false} />
           <span className="castle-tag">{ownShield > 0 ? <><ShieldHalf />{raidClock(ownShield)}</> : <>Your castle · Lv {castleLevel(castle, 'keep')}</>}</span>
@@ -293,22 +296,27 @@ export function RaidMap({ character, castle, busy, now, run, onClose }: { charac
     </section>}
     {!raids && !failed && <div className="castle-loading" role="status"><LoaderCircle className="animate-spin" />Scouts are riding out…</div>}
     {failed && <div className="castle-loading" role="alert">The scouts did not return.<Button variant="outline" disabled={busy} onClick={() => void firstLook()}>Send them again</Button></div>}
-    {foe && foes && <section className="castle-inspector raid-inspector raid-foe-card" role="dialog" aria-label={foeLook(foe)?.name ?? 'Enemy'}>
-      <header><img src={foeLook(foe)?.image} alt="" /><div><h2>{foeLook(foe)?.name}</h2><span>{foeRankNames[foe.rank]} · Level {character.level} · {raidRegionOf({ x: foe.x, y: foe.y }).name}</span></div><Button variant="ghost" size="icon" aria-label="Close enemy" onClick={() => { setFoe(null); setFoeOutcome(null); }}><X /></Button></header>
+    {foe && foes && <section className="castle-inspector raid-inspector raid-foe-card" role="dialog" aria-label={foeTitle(foe)}>
+      <header><img src={foeImage(foe)} alt="" /><div><h2>{foeTitle(foe)}</h2><span>{foe.kind === 'chest' ? 'Unguarded' : foe.kind === 'mine' ? 'Held by guards' : `${foeRankNames[foe.rank]} · Level ${character.level}`} · {raidRegionOf({ x: foe.x, y: foe.y }).name}</span></div><Button variant="ghost" size="icon" aria-label="Close" onClick={() => { setFoe(null); setFoeOutcome(null); }}><X /></Button></header>
       {foeOutcome ? <div className={`raid-outcome ${foeOutcome.won ? 'is-won' : 'is-lost'}`} role="status">
-        <strong>{foeOutcome.won ? <><Trophy />Enemy slain</> : <><Skull />You were driven off</>}</strong>
-        <span>Your power {foeOutcome.attack.toLocaleString()} against {foeOutcome.defence.toLocaleString()}</span>
-        {foeOutcome.won && <div className="castle-cost"><span>+<Currency amount={foeOutcome.gold} /></span><span><img src={castleArt.wood} alt="Wood" />+{foeOutcome.wood}</span><span><img src={castleArt.stone} alt="Stone" />+{foeOutcome.stone}</span></div>}
-        {foeOutcome.loot && <span className="raid-loot">Dropped: <b>{foeOutcome.loot.name}</b> ({foeOutcome.loot.rarity}) — it is in your backpack</span>}
-      </div> : <>
-        <div className="raid-versus"><span>Your power<strong>{foes.power.toLocaleString()}</strong></span><Swords /><span>Its strength<strong>{foeMight.toLocaleString()}</strong></span></div>
-        <div className="castle-effect"><span>{foeOddsText[raidOdds(foes.power, foeMight)]}</span></div>
-        <div className="castle-cost" aria-label="Spoils if you win"><span><Currency amount={foeGold(character.level, foe.rank)} /></span><span><img src={castleArt.wood} alt="Wood" />{foeResources(foe.rank)}</span><span><img src={castleArt.stone} alt="Stone" />{foeResources(foe.rank)}</span></div>
+        <strong>{foeOutcome.won ? <><Trophy />{foe.kind === 'chest' ? 'Chest opened' : foe.kind === 'mine' ? 'Mine plundered' : 'Enemy slain'}</> : <><Skull />You were driven off</>}</strong>
+        {foe.kind !== 'chest' && <span>Your power {foeOutcome.attack.toLocaleString()} against {foeOutcome.defence.toLocaleString()}</span>}
+        {foeOutcome.won && <div className="castle-cost"><span>+<Currency amount={foeOutcome.gold} /></span>{foeOutcome.wood > 0 && <span><img src={castleArt.wood} alt="Wood" />+{foeOutcome.wood}</span>}{foeOutcome.stone > 0 && <span><img src={castleArt.stone} alt="Stone" />+{foeOutcome.stone}</span>}{(foeOutcome.petals ?? 0) > 0 && <span>+<Currency kind="petals" amount={foeOutcome.petals ?? 0} /></span>}</div>}
+        {foeOutcome.loot && <span className="raid-loot">Found: <b>{foeOutcome.loot.name}</b> ({foeOutcome.loot.rarity}) — it is in your backpack</span>}
+      </div> : foe.kind === 'chest' ? <>
+        <p>Nobody guards it. Break the lock for Gold, often a piece of equipment, and now and then a Red Petal.</p>
+        <div className="castle-cost" aria-label="Inside the chest"><span><Currency amount={chestGold(character.level)} /></span></div>
+      </> : <>
+        <div className="raid-versus"><span>Your power<strong>{foes.power.toLocaleString()}</strong></span><Swords /><span>{foe.kind === 'mine' ? 'The guards' : 'Its strength'}<strong>{foeMight.toLocaleString()}</strong></span></div>
+        <div className="castle-effect"><span>{foeOddsText[raidOdds(foes.power, foeMight)]}</span><strong>{raidChance(foes.power, foeMight)}% to win</strong></div>
+        {foe.kind === 'mine'
+          ? <div className="castle-cost" aria-label="Spoils if you win"><span><Currency amount={mineGold(character.level)} /></span><span><img src={castleArt.stone} alt="Stone" />{mineStone}</span></div>
+          : <div className="castle-cost" aria-label="Spoils if you win"><span><Currency amount={foeGold(character.level, foe.rank)} /></span><span><img src={castleArt.wood} alt="Wood" />{foeResources(foe.rank)}</span><span><img src={castleArt.stone} alt="Stone" />{foeResources(foe.rank)}</span></div>}
       </>}
       {foeOutcome?.won
         ? <Button className="gothic-button" onClick={() => { setFoe(null); setFoeOutcome(null); }}><Compass />Hunt on · {hunts} left</Button>
-        : <Button className="gothic-button" disabled={busy || hunts < 1} onClick={() => void fight()}><Swords />{hunts < 1 ? 'No hunts left today' : foeOutcome ? `Fight again · ${hunts} left` : `Fight · ${hunts} left`}</Button>}
-      <small className="raid-note">Your power is your level and every attribute, gear included. {Math.round(foeDropChance(foe.rank) * 100)}% chance this enemy drops equipment.</small>
+        : <Button className="gothic-button" disabled={busy || hunts < 1} onClick={() => void fight()}><Swords />{hunts < 1 ? 'No hunts left today' : foe.kind === 'chest' ? `Open the chest · ${hunts} left` : foeOutcome ? `Fight again · ${hunts} left` : `Fight · ${hunts} left`}</Button>}
+      <small className="raid-note">{foe.kind === 'chest' ? `${Math.round(chestDropChance * 100)}% chance of equipment and ${Math.round(chestPetalChance * 100)}% chance of a Red Petal. Opening it uses one hunt.` : foe.kind === 'mine' ? 'A gold mine pays six bounties and Stone, but never drops equipment.' : `Your power is your level and every attribute, gear included. ${Math.round(foeDropChance(foe.rank) * 100)}% chance this enemy drops equipment.`}</small>
     </section>}
     {raids && raids.total <= 1 && <p className="raid-empty">No rival castles stand within reach yet. They appear here as other players join the realm.</p>}
     {raids && raids.log.length > 0 && <ol className="raid-log" aria-label="Recent raids">{raids.log.slice(0, 4).map(entry => <li key={entry.id} className={entry.mine === entry.won ? 'is-good' : 'is-bad'}>{chronicle(entry)}</li>)}</ol>}
@@ -317,10 +325,12 @@ export function RaidMap({ character, castle, busy, now, run, onClose }: { charac
       {outcome ? <div className={`raid-outcome ${outcome.won ? 'is-won' : 'is-lost'}`} role="status">
         <strong>{outcome.won ? <><Trophy />The gates fell</> : <><Skull />The walls held</>}</strong>
         <span>Your warband {outcome.attack.toLocaleString()} against {outcome.defence.toLocaleString()}</span>
+        {(outcome.fallen ?? 0) > 0 && <span>{outcome.fallen} of your soldiers fell.</span>}
         {outcome.won && <div className="castle-cost"><span><img src={castleArt.wood} alt="Wood" />+{outcome.wood.toLocaleString()}</span><span><img src={castleArt.stone} alt="Stone" />+{outcome.stone.toLocaleString()}</span><span>+<Currency amount={outcome.gold} /></span></div>}
       </div> : <>
         <div className="raid-versus"><span>Your warband<strong>{raids.power.toLocaleString()}</strong></span><Swords /><span>Their walls<strong>{target.defence.toLocaleString()}</strong></span></div>
-        <div className="castle-effect"><span>{oddsText[raidOdds(raids.power, target.defence)]}</span></div>
+        <div className="castle-effect"><span>{oddsText[raidOdds(raids.power, target.defence)]}</span><strong>{raidChance(raids.power, target.defence)}% to win</strong></div>
+        <small className="raid-note">{army.vampire + army.werewolf > 0 ? `${army.vampire} vampires and ${army.werewolf} werewolves ride with you: +${armyAttackPercent(army)}% attack, +${armyPlunderPercent(army)}% plunder.` : 'Recruit soldiers in your Barracks to raise your chances.'}</small>
         <div className="castle-cost" aria-label="Plunder if you win"><span><img src={castleArt.wood} alt="Wood" />{target.wood.toLocaleString()}</span><span><img src={castleArt.stone} alt="Stone" />{target.stone.toLocaleString()}</span><span><Currency amount={target.gold} /></span></div>
       </>}
       {shieldLeft > 0

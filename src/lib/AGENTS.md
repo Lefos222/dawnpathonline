@@ -10,3 +10,8 @@
 - World map regions (`raidRegion`, `raidRegionsIn` in `raid-rules.ts`) are worked out from position alone and are presentation only; paint the land as soft-masked region pictures (`raidRegionArt`), never one repeating tile, and add no region list to the database unless regions start to change rewards.
 - Keep generated map landmark art, deterministic between-cell sites and device-local discovery notes in `map-exploration.ts`; exploration must never grant rewards or modify castle progression.
 - World map enemies run in `dawn_foe` (actions prefixed `foe`): rank comes from the enemy's coordinates, twenty fights per Athens day tracked on the castle row, a request ID per fight; keep `foe-rules.ts` identical. Where enemies stand is presentation only, so the land never runs out.
+- Heroes train five attributes (`attributeGroups` in `game-rules.ts`, `dawn_attribute_group` in the database); the twelve underlying stats stay in `characters.attributes` for combat and gear, so add no thirteenth stat and keep both group lists identical.
+- Castle soldiers live in `castles.army`; `castlerecruit`/`castletrade` run in `dawn_castle`, and raid attack, defence, plunder and losses in `dawn_raid` must match `castle-rules.ts` (`armyOf`, `armyLosses`, `traderRate`) and `raidChance`.
+- Map site kinds (chest, mine, enemy) and the Dread Lord rank come from coordinates in both `foe-rules.ts` and `dawn_foe`; keep the two hashes identical.
+- The winter festival (`yule-rules.ts`, `YuleOverlay`) is decoration only and must never change rewards; its dates are counted in `Europe/Athens`.
+- Race strengths and weaknesses are applied in `dawn_combat`; the text in `races` (`game-assets.ts`) and `heroHealth` must say the same numbers.

@@ -27,7 +27,7 @@ describe('DAWN PATH rules', () => {
   it('uses the prescribed mission durations and energy', () => { expect(missionDefinitions.map(m => [m.minutes,m.energy])).toEqual([[5,5],[10,10],[15,15]]); });
   it('rolls a second stat on roughly every third piece of gear',()=>{
     const doubled=gearCatalog.filter(item=>item.secondary);
-    expect(doubled.length).toBe(76);
+    expect(doubled.length).toBe(87);
     for(const [index,item] of gearCatalog.entries()){
       expect(!!item.secondary).toBe(index%3===0);
       if(item.secondary)expect(item.secondary).not.toBe(item.stat);
@@ -36,12 +36,12 @@ describe('DAWN PATH rules', () => {
   it('reads one or two stats off an item and halves the second bonus',()=>{
     expect(itemStats({stat:'str',bonus:9})).toEqual([{stat:'str',bonus:9}]);
     expect(itemStats({stat:'str',bonus:9,stats:{str:9,pen:4}})).toEqual([{stat:'str',bonus:9},{stat:'pen',bonus:4}]);
-    expect(itemStatLabel({stat:'str',bonus:9,stats:{str:9,vit:4}})).toBe('+9 STR · +4 VIT');
+    expect(itemStatLabel({stat:'str',bonus:9,stats:{str:9,vit:4}})).toBe('+9 Strength · +4 Constitution');
     expect(itemPower({stat:'str',bonus:9,stats:{str:9,vit:4}})).toBe(13);
     expect(secondaryGearBonus(12,80)).toBe(8);
   });
   it('previews both stats on the shop pieces that roll twice',()=>{
-    expect(catalogStatLabel(1,0)).toBe('+2 STR · +1 PEN');
-    expect(catalogStatLabel(1,1)).toBe('+2 ARM');
+    expect(catalogStatLabel(1,0)).toBe('+3 Strength');
+    expect(catalogStatLabel(1,1)).toBe('+2 Constitution');
   });
 });

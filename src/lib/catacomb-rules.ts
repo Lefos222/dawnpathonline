@@ -7,6 +7,9 @@
 export const catacombBlood = 10;
 export const catacombPageSize = 6;
 export const catacombMonsterCount = 36;
+/** The road ends after one hundred stages; every tenth stage also pays Petals the first time it falls. */
+export const catacombStages = 100;
+export const catacombMilestonePetals = (stage: number) => (stage + 1) % 10 === 0 ? 5 : 0;
 export const catacombStage = (stage: number, race = '') => {
   const enemyLevel = 1 + 2 * stage;
   return {
@@ -24,4 +27,4 @@ export type CatacombNodeState = 'beaten' | 'next' | 'locked';
 export const catacombNodeState = (stage: number, progress: number): CatacombNodeState => stage < progress ? 'beaten' : stage === progress ? 'next' : 'locked';
 export const catacombPageOf = (stage: number) => Math.floor(stage / catacombPageSize);
 /** The hero's health as the battle counts it, before potions. */
-export const heroHealth = (vitality: number, level: number, heroClass: string) => Math.floor(vitality * 5 * (level + 1) * (heroClass === 'Bloodwarrior' ? 1.05 : 1));
+export const heroHealth = (vitality: number, level: number, heroClass: string, race = '') => { const base = Math.floor(vitality * 5 * (level + 1) * (heroClass === 'Bloodwarrior' ? 1.05 : 1)); return race === 'Human' ? Math.floor(base * 1.05) : race === 'Elf' ? Math.floor(base * 0.95) : base; };

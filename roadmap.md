@@ -1,5 +1,7 @@
 # DAWN PATH
 
+- [x] Winter update: Christmas theme (13 Dec 2026–17 Jan 2027, then 23 Dec–23 Jan yearly), five attributes, Gold/Experience-leaning contracts, weekend bonus now paid by the game, race strengths and weaknesses, Blood Farm, Trader, Walls, Barracks with vampire and werewolf soldiers, raid chance in percent, longer build times, map chests, gold mines and Dread Lords, Catacombs to stage 100, 32 new pieces of gear, blood battle bars, gathering sounds, "Choose your destiny" picture removed. Not opened in the game, as asked; new Castle building positions are placed by estimate.
+
 - [x] World map enemies (20 hunts a day, Gold, Wood, Stone and gear drops), six more painted lands, instant opening; not opened in the game, as asked.
 
 - [x] Add eight further landmark stories, bringing map exploration to 32 varieties with existing artwork.
