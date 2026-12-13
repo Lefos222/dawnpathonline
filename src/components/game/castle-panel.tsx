@@ -9,7 +9,7 @@ import type { Character, GameResponse } from '@/lib/game-rules';
 import { RaidMap } from './raid-map';
 import { mapEmblem } from '@/lib/map-exploration';
 import batFlight from '@/assets/castle/life/bat-flight.webp.asset.json';
-import { castleBuildings, castleDefinitions, castleLevel, castleCost, castleBuildSeconds, castleStorageCap, castleFinishPetals, castlePending, castleBlocker, castleEffect, castleMaxLevel, castleRate, caravanGold, caravanLoad, caravanLoadsReady, caravanXp, isProducer, producerYield, armyOf, armyCapacity, armyAttackPercent, armyPlunderPercent, soldierKinds, soldierDefinitions, soldierGold, soldierResourceCost, traderLoad, traderRate, traderGoldPrice, type CastleBuilding, type CastleState, type CastleGain } from '@/lib/castle-rules';
+import { castleBuildings, castleDefinitions, castleLevel, castleCost, castleBuildSeconds, castleStorageCap, castleFinishPetals, castlePending, castleBlocker, castleEffect, castleMaxLevel, castleRate, caravanGold, caravanLoad, caravanLoadsReady, caravanXp, isProducer, producerYield, armyOf, armyTotal, armyCapacity, armyAttackPercent, armyPlunderPercent, soldierKinds, soldierDefinitions, soldierGold, soldierResourceCost, traderLoad, traderRate, traderGoldPrice, type CastleBuilding, type CastleState, type CastleGain } from '@/lib/castle-rules';
 
 export type CastleAction = 'raidmap' | 'raidattack' | 'foestate' | 'foefight' | 'castle' | 'castlecollectall' | 'castlecollect' | 'castlebuild' | 'castlefinish' | 'castletribute' | 'castlerecruit' | 'castletrade';
 export type CastleRun = (action: CastleAction, payload?: Record<string, string | number>) => Promise<GameResponse | undefined>;
@@ -55,6 +55,8 @@ export function CastlePanel({ character, castle, busy, now, run }: { character: 
   const dragMove = (event: ReactPointerEvent<HTMLDivElement>) => { const d = drag.current; if (!d || !yard.current) return; const dx = event.clientX - d.x, dy = event.clientY - d.y; if (!d.moved && Math.hypot(dx, dy) < 6) return; d.moved = true; yard.current.scrollLeft = d.left - dx; yard.current.scrollTop = d.top - dy; };
   const dragEnd = () => { const d = drag.current; if (d) setTimeout(() => { if (drag.current === d) drag.current = null; }, 0); };
   const swallowDrag = (event: ReactMouseEvent<HTMLDivElement>) => { if (drag.current?.moved) { event.preventDefault(); event.stopPropagation(); } drag.current = null; };
+  // Phones: the building bar brings a building into view and opens its card, so small buildings need no precise tap.
+  const goTo = (name: CastleBuilding) => { const el = yard.current; const plot = yardPlots[name]; if (el) el.scrollTo({ left: plot.x / 100 * el.scrollWidth - el.clientWidth / 2, top: plot.y / 100 * el.scrollHeight - el.clientHeight / 2, behavior: 'smooth' }); setCaravan(false); setSelected(name); };
   const construction = castle?.construction ?? null;
   const buildLeft = construction ? (Date.parse(construction.ends) - now) / 1000 : 0;
   useEffect(() => {
@@ -78,7 +80,7 @@ export function CastlePanel({ character, castle, busy, now, run }: { character: 
   const cost = pick ? castleCost(pick, level + 1) : null;
   const blocker = pick ? castleBlocker(castle, pick, character.gold) : null;
   const army = armyOf(castle);
-  const troops = army.vampire + army.werewolf;
+  const troops = armyTotal(army);
   const capacity = armyCapacity(castle);
   const tradeRate = traderRate(castleLevel(castle, 'trader'));
   const tradePrice = traderGoldPrice(castleLevel(castle, 'trader'), character.level);
@@ -127,6 +129,9 @@ export function CastlePanel({ character, castle, busy, now, run }: { character: 
         </Button>
       </div>
     </div>
+    <nav className="castle-quickbar" aria-label="Castle buildings">
+      {castleBuildings.map(name => { const built = castleLevel(castle, name); return <Button variant="ghost" key={name} className={selected === name ? 'is-selected' : ''} aria-label={`Go to ${castleDefinitions[name].name}`} aria-pressed={selected === name} onClick={() => goTo(name)}><img src={castleBuildingArt[name]} alt="" /><span>{castleDefinitions[name].name}</span><small>{built ? `Lv ${built}` : 'Build'}</small></Button>; })}
+    </nav>
     {caravan && !pick && <section className="castle-inspector" role="dialog" aria-label="The Caravan">
       <header><img src={castleArt.caravan} alt="" /><div><h2>The Caravan</h2><span>Trade away your surplus</span></div><Button variant="ghost" size="icon" aria-label="Close caravan" onClick={() => setCaravan(false)}><X /></Button></header>
       <p>When your walls need no more timber, the skeletal caravan hauls it to the valley markets. Each load is {caravanLoad} Wood and {caravanLoad} Stone, and pays more as you grow.</p>

@@ -26,9 +26,9 @@ export const raidChance = (power: number, defence: number) => {
   for (let i = 0; i < steps; i++) for (let j = 0; j < steps; j++) if (power * (0.9 + 0.2 * (i + 0.5) / steps) > defence * (0.9 + 0.2 * (j + 0.5) / steps)) wins++;
   return Math.round(100 * wins / (steps * steps));
 };
-/** A raid is fought by the soldiers sent: each vampire adds 2% and each werewolf 1% to the hero's strength. No soldiers, no raid. */
-export const raidWarband = (base: number, vampires: number, werewolves: number) => Math.floor(base * (1 + 0.02 * vampires + 0.01 * werewolves));
-export const raidCanMarch = (vampires: number, werewolves: number) => vampires + werewolves >= 1;
+/** A raid is fought by the soldiers sent: their attack percentages add to the hero's strength (`armyAttackPercent`). No soldiers, no raid. */
+export const raidWarband = (base: number, attackPercent: number) => Math.floor(base * (100 + attackPercent) / 100);
+export const raidCanMarch = (soldiersSent: number) => soldiersSent >= 1;
 export const raidClock = (seconds: number) => { const s = Math.max(0, Math.ceil(seconds)); const h = Math.floor(s / 3600); return `${h ? `${h}:` : ''}${String(Math.floor(s / 60) % 60).padStart(h ? 2 : 1, '0')}:${String(s % 60).padStart(2, '0')}`; };
 /**
  * The endless world map. Castles stand on an unbounded grid of cells; the screen is a window on it that the

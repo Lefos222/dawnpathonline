@@ -69,9 +69,13 @@ describe('winter update rules', () => {
     expect(catacombMilestonePetals(10)).toBe(0);
   });
   it('fights raids with the soldiers sent, never with the hero alone', () => {
-    expect(raidCanMarch(0, 0)).toBe(false);
-    expect(raidCanMarch(0, 1)).toBe(true);
-    expect(raidWarband(1000, 5, 4)).toBe(1140);
+    expect(raidCanMarch(0)).toBe(false);
+    expect(raidCanMarch(1)).toBe(true);
+    expect(raidWarband(1000, armyAttackPercent({ vampire: 5, werewolf: 4 }))).toBe(1140);
+    // Ghouls only loot, gargoyles and death knights hit hardest; the numbers match dawn_soldiers() in the database.
+    expect(armyAttackPercent({ ghoul: 3, banshee: 1, gargoyle: 2, knight: 1 })).toBe(17);
+    expect(armyPlunderPercent({ ghoul: 3, banshee: 1, gargoyle: 2, knight: 1 })).toBe(18);
+    expect(raidWarband(1000, 17)).toBe(1170);
   });
   it('lets every piece of equipment reach the shops and the drops', () => {
     for (const item of gearCatalog) { expect([1, 5, 12, 25]).toContain(item.requiredLevel); expect(item.tier).toBeLessThanOrEqual(3); }
@@ -79,7 +83,7 @@ describe('winter update rules', () => {
     expect(gearCatalog[291]?.name).toBe('Frostbitten Fur Cape');
   });
   it('holds thirty-two more pieces of equipment', () => {
-    expect(gearCatalog).toHaveLength(332);
+    expect(gearCatalog).toHaveLength(348);
     expect(gearCatalog[228]?.name).toBe('Butcher’s Greataxe');
     expect(gearCatalog[259]?.name).toBe('Yule Wolf Mantle');
   });

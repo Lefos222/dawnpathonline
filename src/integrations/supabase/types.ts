@@ -809,6 +809,16 @@ export type Database = {
         Args: { p_action: string; p_payload?: Json }
         Returns: Json
       }
+      dawn_soldiers: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          attack: number
+          gold: number
+          plunder: number
+          res: string
+          unit: string
+        }[]
+      }
       dawn_wheel: { Args: { p_action: string; p_payload: Json }; Returns: Json }
     }
     Enums: {

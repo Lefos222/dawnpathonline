@@ -15,6 +15,10 @@ import walls from '@/assets/castle/walls.webp.asset.json';
 import barracks from '@/assets/castle/barracks.webp.asset.json';
 import soldierVampire from '@/assets/castle/soldier-vampire.webp.asset.json';
 import soldierWerewolf from '@/assets/castle/soldier-werewolf.webp.asset.json';
+import soldierGhoul from '@/assets/castle/soldier-ghoul.webp.asset.json';
+import soldierBanshee from '@/assets/castle/soldier-banshee.webp.asset.json';
+import soldierGargoyle from '@/assets/castle/soldier-gargoyle.webp.asset.json';
+import soldierKnight from '@/assets/castle/soldier-knight.webp.asset.json';
 import goldMine from '@/assets/castle/finds/gold-mine.webp.asset.json';
 import treasureChest from '@/assets/castle/finds/treasure-chest.webp.asset.json';
 import dreadLord from '@/assets/castle/finds/dread-lord.webp.asset.json';
@@ -41,7 +45,7 @@ import type { CastleBuilding } from './castle-rules';
 import type { RaidBiome } from './raid-rules';
 export const castleArt = { yard: yardAerial.url, yardSnow: yardSnow.url, grounds: grounds.url, groundsTall: groundsTall.url, wood: wood.url, stone: stone.url, scaffold: scaffold.url, caravan: caravan.url, raidMap: raidMap.url, raidMapTall: raidMapTall.url, raidMapTile: raidMapTile.url };
 export const castleBuildingArt: Record<CastleBuilding, string> = { keep: keep.url, lumber: lumber.url, quarry: quarry.url, store: store.url, vault: vault.url, academy: academy.url, quarters: quarters.url, farm: farm.url, trader: trader.url, walls: walls.url, barracks: barracks.url };
-export const soldierArt = { vampire: soldierVampire.url, werewolf: soldierWerewolf.url };
+export const soldierArt = { vampire: soldierVampire.url, werewolf: soldierWerewolf.url, ghoul: soldierGhoul.url, banshee: soldierBanshee.url, gargoyle: soldierGargoyle.url, knight: soldierKnight.url };
 /** Things found on the world map between the castles. */
 export const mapFindArt = { mine: goldMine.url, chest: treasureChest.url, dread: dreadLord.url };
 /** One painted land per kind of region on the world map. */

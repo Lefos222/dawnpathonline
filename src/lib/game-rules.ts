@@ -6,6 +6,7 @@ import { relicGear } from './equipment-relics';
 import { novaGear } from './equipment-nova';
 import { grimGear } from './equipment-grim';
 import { duskGear } from './equipment-dusk';
+import { eclipseGear } from './equipment-eclipse';
 import type { CastleState, CastleGain } from './castle-rules';
 import type { RaidState, RaidOutcome } from './raid-rules';
 import type { FoeState, FoeOutcome } from './foe-rules';
@@ -124,7 +125,7 @@ export const gearCatalog:CatalogItem[]=Array.from({length:160},(_,index)=>{
  const tier=Math.floor(index/40),classIndex=Math.floor(index%40/10),piece=index%10;
  const primary=['str','mag','wis','agi'][classIndex]??'str';
  return {name:`${['Initiate','Adept','Elder','Sovereign'][tier]} ${setNames[classIndex]} ${pieces[piece]}`,art:`class-${classIndex}-${piece}`,slot:setSlots[piece]??'Main Hand',stat:[primary,'arm','vit','pre','spd',primary,'lee','lck','res','res'][piece]??primary,class:classNames[classIndex]??'Bloodwarrior',requiredLevel:tierLevels[tier]??1,shop:piece>=5||piece===0&&(classIndex===1||classIndex===2)?'The Alchemist':'The Armory',tier};
-}).concat(additionalGear,tavernGear,forgeGear,relicGear,novaGear,grimGear,duskGear).map((item,index)=>{const secondary=catalogSecondary(index,item.stat,item.slot);return secondary?{...item,secondary}:item;});
+}).concat(additionalGear,tavernGear,forgeGear,relicGear,novaGear,grimGear,duskGear,eclipseGear).map((item,index)=>{const secondary=catalogSecondary(index,item.stat,item.slot);return secondary?{...item,secondary}:item;});
 /** Shops always sell at the buyer's own level: price and power follow the level, the tier only adds rarity. */
 export const gearPrice=(level:number,index:number)=>Math.floor(goldScale(level)*(90+(index%10)*15)*(1+(gearCatalog[index]?.tier??0)*0.75));
 export const gearRarity=(index:number)=>['Common','Uncommon','Rare','Epic'][gearCatalog[index]?.tier??0]??'Common';
