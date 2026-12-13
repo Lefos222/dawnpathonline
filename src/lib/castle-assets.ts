@@ -18,7 +18,8 @@ import soldierWerewolf from '@/assets/castle/soldier-werewolf.webp.asset.json';
 import goldMine from '@/assets/castle/finds/gold-mine.webp.asset.json';
 import treasureChest from '@/assets/castle/finds/treasure-chest.webp.asset.json';
 import dreadLord from '@/assets/castle/finds/dread-lord.webp.asset.json';
-import yardAerial from '@/assets/castle/yard-aerial.webp.asset.json';
+import yardAerial from '@/assets/castle/yard-gothic.webp.asset.json';
+import yardSnow from '@/assets/castle/yard-gothic-snow.webp.asset.json';
 import scaffold from '@/assets/castle/scaffold.webp.asset.json';
 import caravan from '@/assets/castle/caravan.webp.asset.json';
 import raidMap from '@/assets/castle/raid-map-wide.webp.asset.json';
@@ -38,7 +39,7 @@ import regionGallows from '@/assets/castle/regions/gallows.webp.asset.json';
 import regionRuins from '@/assets/castle/regions/ruins.webp.asset.json';
 import type { CastleBuilding } from './castle-rules';
 import type { RaidBiome } from './raid-rules';
-export const castleArt = { yard: yardAerial.url, grounds: grounds.url, groundsTall: groundsTall.url, wood: wood.url, stone: stone.url, scaffold: scaffold.url, caravan: caravan.url, raidMap: raidMap.url, raidMapTall: raidMapTall.url, raidMapTile: raidMapTile.url };
+export const castleArt = { yard: yardAerial.url, yardSnow: yardSnow.url, grounds: grounds.url, groundsTall: groundsTall.url, wood: wood.url, stone: stone.url, scaffold: scaffold.url, caravan: caravan.url, raidMap: raidMap.url, raidMapTall: raidMapTall.url, raidMapTile: raidMapTile.url };
 export const castleBuildingArt: Record<CastleBuilding, string> = { keep: keep.url, lumber: lumber.url, quarry: quarry.url, store: store.url, vault: vault.url, academy: academy.url, quarters: quarters.url, farm: farm.url, trader: trader.url, walls: walls.url, barracks: barracks.url };
 export const soldierArt = { vampire: soldierVampire.url, werewolf: soldierWerewolf.url };
 /** Things found on the world map between the castles. */

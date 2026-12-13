@@ -5,3 +5,5 @@
 - `CatacombMap`, `QuestJourney` and `BattlePanel` are overlays inside `.reference-world` with no `stage` container around them: lay out their own root with viewport media queries, their children with their own container queries; on phones the world is taller than the screen, so full-screen overlays use `100dvh`.
 - Pre-game screens (`LoginGate`, `GateNotice`, `CharacterGate` in `gate-screens.tsx`, art in `gate-art.ts`) render before the game shell and hold no game state; `dawn-game.tsx` only decides which one shows.
 - The Castle is one yard painted from above (`castleArt.yard`) inside `.castle-aerial`, a cover-sized scrolling plane that opens centred and is dragged like a map; buildings are transparent hotspots placed by `yardPlots` in `castle-panel.tsx` in percent of the painting, so replace painting and places together and never put building sprites back on it.
+
+- The Castle yard has two paintings with identical building places (`castleArt.yard`, and `castleArt.yardSnow` while `yuleActive`); repaint both together with `yardPlots` so hotspots never drift between seasons.

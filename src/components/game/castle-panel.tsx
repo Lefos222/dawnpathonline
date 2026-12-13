@@ -1,3 +1,4 @@
+import { yuleActive } from '@/lib/yule-rules';
 import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type MouseEvent as ReactMouseEvent } from 'react';
 import { X, Hammer, Minus, Plus, Clock, Sparkles, Droplets, ArrowRight, LoaderCircle, Axe, Pickaxe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -82,7 +83,7 @@ export function CastlePanel({ character, castle, busy, now, run }: { character: 
     {mapOpen && <RaidMap character={character} castle={castle} busy={busy} now={now} run={run} onClose={() => setMapOpen(false)} />}
     <div className="castle-aerial" ref={centreYard} onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerLeave={dragEnd} onClickCapture={swallowDrag}>
       <div className="castle-yard">
-        <img className="castle-yard-art" src={castleArt.yard} alt="" draggable={false} />
+        <img className="castle-yard-art" src={yuleActive(now) ? castleArt.yardSnow : castleArt.yard} alt="" draggable={false} />
         {castleBuildings.map(name => {
           const built = castleLevel(castle, name);
           const rising = construction?.building === name;
