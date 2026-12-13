@@ -3824,12 +3824,11 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
 @media (prefers-reduced-motion: reduce) { .duel4-bar > i, .duel4-bar > i::after, .duel4-bar > i::before, .duel4-xp > i { animation: none; } }
 /* Christmas */
 .yule-layer { position: fixed; inset: 0; z-index: 70; pointer-events: none; overflow: hidden; }
-.yule-garland { position: absolute; top: 0; left: 0; right: 0; height: clamp(40px, 7.5vh, 84px); background-repeat: repeat-x; background-position: top center; background-size: auto 250%; filter: drop-shadow(0 4px 6px var(--background)); }
 .yule-wreath { position: absolute; top: clamp(4px, 1vh, 10px); left: 50%; width: clamp(38px, 6.5vh, 70px); transform: translateX(-50%); filter: drop-shadow(0 4px 6px var(--background)); }
 .yule-snow i { position: absolute; top: -12px; border-radius: 50%; background: var(--foreground); opacity: .75; box-shadow: 0 0 6px var(--foreground); animation: yule-fall linear infinite; }
 @keyframes yule-fall { to { transform: translate3d(40px, 106vh, 0); } }
 @media (prefers-reduced-motion: reduce) { .yule-snow { display: none; } }
-@media (max-width: 600px) { .yule-garland { height: 36px; } .yule-wreath { display: none; } }
+@media (max-width: 600px) { .yule-wreath { display: none; } }
 
 /* ---- Live health, troop raids, phone layouts ---- */
 .duel4-bar > i { transition: none; }
@@ -3882,4 +3881,35 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
   .castle-yard { flex: none; width: max(100cqw, calc(64cqh * 16 / 9)); }
   .castle-yard .castle-tag { font-size: 11px; padding: 2px 6px; }
   .castle-yard .castle-caravan { width: 9%; }
+}
+
+/* ---- Living Castle yard: bats, torches, smoke, mist and lantern-bearers over the painting; Gather all ---- */
+.castle-gatherall { height: 38px; padding: 0 14px; gap: 7px; justify-content: center; font-family: var(--font-heading); font-size: 13px; color: var(--foreground); border: 1px solid color-mix(in oklab, var(--blood-bright) 60%, transparent); background: linear-gradient(color-mix(in oklab, var(--primary) 55%, var(--background)), color-mix(in oklab, var(--primary) 22%, var(--background))); box-shadow: 0 3px 12px color-mix(in oklab, var(--background) 70%, transparent); }
+.castle-gatherall:hover:not(:disabled), .castle-gatherall:focus-visible { filter: brightness(1.25); color: var(--foreground); }
+.castle-gatherall:not(:disabled) { animation: castle-gather-call 2.4s ease-in-out infinite; }
+.castle-gatherall svg { width: 16px; height: 16px; color: var(--gold); }
+@keyframes castle-gather-call { 50% { box-shadow: 0 0 16px color-mix(in oklab, var(--blood-bright) 70%, transparent); } }
+.castle-float.castle-haul { left: 0; top: 100%; bottom: auto; white-space: nowrap; font-size: 15px; animation-name: castle-haul; animation-duration: 2.5s; }
+@keyframes castle-haul { from { opacity: 0; transform: translateY(-6px); } 15% { opacity: 1; transform: translateY(6px); } 80% { opacity: 1; transform: translateY(10px); } to { opacity: 0; transform: translateY(26px); } }
+.castle-life { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.castle-life::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 46%, transparent 42%, color-mix(in oklab, var(--background) 62%, transparent) 100%), linear-gradient(color-mix(in oklab, var(--primary) 14%, transparent), transparent 40%); }
+.castle-life > i { position: absolute; display: block; }
+.castle-fire { width: 5%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, color-mix(in oklab, var(--gold) 75%, transparent), color-mix(in oklab, var(--blood-bright) 35%, transparent) 45%, transparent 72%); mix-blend-mode: screen; animation: castle-flicker 1.9s ease-in-out infinite; }
+@keyframes castle-flicker { 0%, 100% { opacity: .55; scale: .9; } 18% { opacity: .95; scale: 1.08; } 34% { opacity: .6; scale: .94; } 55% { opacity: 1; scale: 1.14; } 76% { opacity: .7; scale: .98; } }
+.castle-keepglow { left: 50.4%; top: 42%; width: 24%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, color-mix(in oklab, var(--blood-bright) 42%, transparent), transparent 75%); mix-blend-mode: screen; animation: castle-pulse 5.5s ease-in-out infinite; }
+.castle-moonglow { left: 28.4%; top: 1.5%; width: 16%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, color-mix(in oklab, var(--blood-bright) 55%, transparent), transparent 72%); mix-blend-mode: screen; animation: castle-pulse 8s ease-in-out infinite; }
+@keyframes castle-pulse { 0%, 100% { opacity: .35; } 50% { opacity: .95; } }
+.castle-smoke { width: 3.2%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in oklab, var(--foreground) 38%, transparent), transparent 72%); opacity: 0; filter: blur(3px); animation: castle-smoke 9s linear infinite; }
+@keyframes castle-smoke { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.5); } 15% { opacity: .55; } 100% { opacity: 0; transform: translate(170%, -420%) scale(3.2); } }
+.castle-walker { left: var(--ax); top: var(--ay); width: .7%; aspect-ratio: 1; border-radius: 50%; opacity: 0; background: var(--gold); box-shadow: 0 0 10px 4px color-mix(in oklab, var(--gold) 60%, transparent), 0 0 26px 10px color-mix(in oklab, var(--blood-bright) 30%, transparent); animation: castle-walk 30s ease-in-out infinite; }
+@keyframes castle-walk { 0%, 100% { left: var(--ax); top: var(--ay); opacity: .9; } 44%, 56% { left: var(--bx); top: var(--by); opacity: .9; } 50% { left: var(--bx); top: var(--by); opacity: .35; } }
+.castle-mist { inset: 0 -30% 0 -30%; opacity: .5; background: radial-gradient(ellipse 22% 9% at 22% 30%, color-mix(in oklab, var(--foreground) 16%, transparent), transparent), radial-gradient(ellipse 28% 10% at 68% 58%, color-mix(in oklab, var(--foreground) 13%, transparent), transparent), radial-gradient(ellipse 20% 8% at 45% 84%, color-mix(in oklab, var(--foreground) 15%, transparent), transparent); filter: blur(10px); animation: castle-mist 46s linear infinite alternate; }
+.castle-mist.is-low { opacity: .38; animation-duration: 64s; animation-direction: alternate-reverse; scale: 1 -1; }
+@keyframes castle-mist { from { transform: translateX(-14%); } to { transform: translateX(14%); } }
+.castle-bat { left: var(--sx); top: var(--sy); width: var(--size); aspect-ratio: 1; opacity: 0; background: var(--bat) 0 0 / 200% 100% no-repeat; filter: drop-shadow(0 6px 5px color-mix(in oklab, var(--background) 75%, transparent)); animation: castle-bat-flap .26s steps(1) infinite, castle-bat-fly 12s linear infinite; }
+@keyframes castle-bat-flap { 0% { background-position: 0 0; } 50%, 100% { background-position: 100% 0; } }
+@keyframes castle-bat-fly { 0% { left: var(--sx); top: var(--sy); opacity: 0; transform: translate(-50%, -50%) scaleX(var(--flip)) scale(.3); } 6% { opacity: 1; } 50% { transform: translate(-50%, -110%) scaleX(var(--flip)) scale(.9); } 94% { opacity: 1; } 100% { left: var(--ex); top: var(--ey); opacity: 0; transform: translate(-50%, -50%) scaleX(var(--flip)) scale(1.15); } }
+@media (max-width: 700px) {
+  .castle-stock .castle-gatherall { grid-column: 1 / -1; height: 44px; }
+  .castle-resource { grid-template-columns: 26px minmax(0, 1fr); }
 }

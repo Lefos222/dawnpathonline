@@ -5,6 +5,7 @@ import { forgeGear } from './equipment-forge';
 import { relicGear } from './equipment-relics';
 import { novaGear } from './equipment-nova';
 import { grimGear } from './equipment-grim';
+import { duskGear } from './equipment-dusk';
 import type { CastleState, CastleGain } from './castle-rules';
 import type { RaidState, RaidOutcome } from './raid-rules';
 import type { FoeState, FoeOutcome } from './foe-rules';
@@ -123,7 +124,7 @@ export const gearCatalog:CatalogItem[]=Array.from({length:160},(_,index)=>{
  const tier=Math.floor(index/40),classIndex=Math.floor(index%40/10),piece=index%10;
  const primary=['str','mag','wis','agi'][classIndex]??'str';
  return {name:`${['Initiate','Adept','Elder','Sovereign'][tier]} ${setNames[classIndex]} ${pieces[piece]}`,art:`class-${classIndex}-${piece}`,slot:setSlots[piece]??'Main Hand',stat:[primary,'arm','vit','pre','spd',primary,'lee','lck','res','res'][piece]??primary,class:classNames[classIndex]??'Bloodwarrior',requiredLevel:tierLevels[tier]??1,shop:piece>=5||piece===0&&(classIndex===1||classIndex===2)?'The Alchemist':'The Armory',tier};
-}).concat(additionalGear,tavernGear,forgeGear,relicGear,novaGear,grimGear).map((item,index)=>{const secondary=catalogSecondary(index,item.stat,item.slot);return secondary?{...item,secondary}:item;});
+}).concat(additionalGear,tavernGear,forgeGear,relicGear,novaGear,grimGear,duskGear).map((item,index)=>{const secondary=catalogSecondary(index,item.stat,item.slot);return secondary?{...item,secondary}:item;});
 /** Shops always sell at the buyer's own level: price and power follow the level, the tier only adds rarity. */
 export const gearPrice=(level:number,index:number)=>Math.floor(goldScale(level)*(90+(index%10)*15)*(1+(gearCatalog[index]?.tier??0)*0.75));
 export const gearRarity=(index:number)=>['Common','Uncommon','Rare','Epic'][gearCatalog[index]?.tier??0]??'Common';
@@ -158,4 +159,4 @@ export type Character = {
   potion_inventory:Record<string,number>;potion_buffs:Record<string,{bonus:number;remaining:number}>;
 };
 export type ArenaOpponent={id:string;name:string;race:string;class:string;gender:string;level:number;honor:number;rating:number;challengeable:boolean};
-export type GameResponse = { character: Character | null; serverTime: string; castle?: CastleState; wheel?: { spins: number }; raids?: RaidState; foes?: FoeState; result?: { raid?: RaidOutcome; foe?: FoeOutcome; board?: BoardGift; gain?: CastleGain; spin?: WheelSpin; title?: string; victory?: boolean; fee?:number; gold?: number; xp?: number; log?: BattleTurn[]; maxHp?: number; enemyMaxHp?: number; loot?:GameItem; monster?:number;stage?:number;caravanXp?:number;honor?:number;opponent?:{name:string;class:string;gender:string;race:string} } };
+export type GameResponse = { character: Character | null; serverTime: string; castle?: CastleState; wheel?: { spins: number }; raids?: RaidState; foes?: FoeState; result?: { raid?: RaidOutcome; foe?: FoeOutcome; board?: BoardGift; gain?: CastleGain; gains?: { wood: number; stone: number; gold: number; xp: number }; spin?: WheelSpin; title?: string; victory?: boolean; fee?:number; gold?: number; xp?: number; log?: BattleTurn[]; maxHp?: number; enemyMaxHp?: number; loot?:GameItem; monster?:number;stage?:number;caravanXp?:number;honor?:number;opponent?:{name:string;class:string;gender:string;race:string} } };

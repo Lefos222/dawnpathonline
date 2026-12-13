@@ -172,6 +172,7 @@ export function DawnGame() {
       else if (response.result?.foe) playGameSound(response.result.foe.loot ? 'loot' : response.result.foe.won ? 'victory' : 'defeat', location);
       else if (response.result?.raid) playGameSound(response.result.raid.won ? 'victory' : 'defeat', location);
       else if (response.result?.gain) playGameSound(response.result.gain.kind === 'wood' ? 'gatherWood' : response.result.gain.kind === 'stone' ? 'gatherStone' : response.result.gain.kind === 'gold' ? 'gatherGold' : 'reward');
+      else if (response.result?.gains) playGameSound(response.result.gains.gold ? 'gatherGold' : response.result.gains.wood ? 'gatherWood' : response.result.gains.stone ? 'gatherStone' : 'reward');
       else if (response.result?.loot) playGameSound('loot',location);
       if (action === 'create') { setCreationOpen(false);setNewHero(false);setEnteredUser(user.id); setLocation('The Inn'); void qc.invalidateQueries({ queryKey: ['dawn-roster', user.id] }); }
       return response;

@@ -239,6 +239,13 @@
       "when": 1797142895081,
       "tag": "0033_troop_raids_and_more_gear",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797144111243,
+      "tag": "0034_castle_gather_all_more_gear",
+      "breakpoints": true
     }
   ]
 }

@@ -13,7 +13,6 @@ export type CastleState = {
 };
 export type CastleGain = { kind: 'wood' | 'stone' | 'gold' | 'xp'; amount: number };
 export const castleMaxLevel = 20;
-export const castleGatherBlood = 5;
 export const castleBufferHours = 8;
 export const castleDefinitions: Record<CastleBuilding, { name: string; blurb: string; wood: number; stone: number; gold: number }> = {
   keep: { name: 'The Keep', blurb: 'The heart of your castle. No other building may rise above it.', wood: 40, stone: 50, gold: 100 },
@@ -35,7 +34,6 @@ export const castleCost = (building: CastleBuilding, nextLevel: number) => {
 };
 export const castleBuildSeconds = (nextLevel: number, quartersLevel: number) => Math.floor(90 * nextLevel ** 2.1 * (1 - Math.min(0.5, 0.05 * quartersLevel)));
 export const castleStorageCap = (storeLevel: number) => 300 + 400 * storeLevel;
-export const castleGatherAmount = (sourceLevel: number) => 12 + 4 * sourceLevel;
 export const castleFinishPetals = (remainingSeconds: number) => Math.max(1, Math.ceil(remainingSeconds / 300));
 export const castleProducers = ['lumber', 'quarry', 'vault', 'academy'] as const;
 export type CastleProducer = (typeof castleProducers)[number];

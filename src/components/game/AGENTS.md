@@ -7,3 +7,4 @@
 - The Castle is one yard painted from above (`castleArt.yard`) inside `.castle-aerial`, a cover-sized scrolling plane that opens centred and is dragged like a map; buildings are transparent hotspots placed by `yardPlots` in `castle-panel.tsx` in percent of the painting, so replace painting and places together and never put building sprites back on it.
 
 - The Castle yard has two paintings with identical building places (`castleArt.yard`, and `castleArt.yardSnow` while `yuleActive`); repaint both together with `yardPlots` so hotspots never drift between seasons.
+- The Castle yard's life (`.castle-life`: bats, torches, smoke, mist, lantern-bearers) is a non-interactive layer placed in percent of the painting (`yardFires`, `yardBats`… in `castle-panel.tsx`); move those places whenever the painting changes.

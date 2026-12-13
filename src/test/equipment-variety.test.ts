@@ -14,9 +14,17 @@ describe('class equipment variety',()=>{
   });
  }
  it('preserves old IDs and rotates all twenty-eight new options',()=>{
-  expect(gearCatalog).toHaveLength(292);
+  expect(gearCatalog).toHaveLength(332);
   expect(gearCatalog[159]?.name).toBe('Sovereign Nightfang Mantle');
   for(let index=160;index<188;index++) expect([shopAvailable(index,0),shopAvailable(index,1)].filter(Boolean)).toHaveLength(1);
-   expect(shopAvailable(292,0)).toBe(false);
+   expect(shopAvailable(332,0)).toBe(false);
  });
+  it('appends forty dusk pieces for every class, each with its own picture', () => {
+    expect(gearCatalog[292]?.name).toBe('Seraph-Slayer Greatsword');
+    expect(gearCatalog[331]?.name).toBe('Hourglass of Stolen Years');
+    const dusk = gearCatalog.slice(292);
+    expect(dusk).toHaveLength(40);
+    for (const cls of ['Bloodwarrior', 'Shadow Assassin', 'Necromancer', 'Plague Bringer']) expect(dusk.filter(item => item.class === cls).length).toBeGreaterThanOrEqual(8);
+    expect(new Set(dusk.map(item => item.art)).size).toBe(40);
+  });
 });

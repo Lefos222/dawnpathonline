@@ -1,6 +1,6 @@
 import { yuleActive } from '@/lib/yule-rules';
 import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type MouseEvent as ReactMouseEvent } from 'react';
-import { X, Hammer, Minus, Plus, Clock, Sparkles, Droplets, ArrowRight, LoaderCircle, Axe, Pickaxe } from 'lucide-react';
+import { X, Hammer, Minus, Plus, Clock, Sparkles, ArrowRight, LoaderCircle, Wheat } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Currency } from './currency';
 import { castleArt, castleBuildingArt, soldierArt } from '@/lib/castle-assets';
@@ -8,9 +8,10 @@ import { currencyArt } from '@/lib/polished-assets';
 import type { Character, GameResponse } from '@/lib/game-rules';
 import { RaidMap } from './raid-map';
 import { mapEmblem } from '@/lib/map-exploration';
-import { castleBuildings, castleDefinitions, castleLevel, castleCost, castleBuildSeconds, castleStorageCap, castleGatherAmount, castleGatherBlood, castleFinishPetals, castlePending, castleBlocker, castleEffect, castleMaxLevel, castleRate, caravanGold, caravanLoad, caravanLoadsReady, caravanXp, isProducer, producerYield, armyOf, armyCapacity, armyAttackPercent, armyPlunderPercent, soldierKinds, soldierDefinitions, soldierGold, soldierResourceCost, traderLoad, traderRate, traderGoldPrice, type CastleBuilding, type CastleState, type CastleGain } from '@/lib/castle-rules';
+import batFlight from '@/assets/castle/life/bat-flight.webp.asset.json';
+import { castleBuildings, castleDefinitions, castleLevel, castleCost, castleBuildSeconds, castleStorageCap, castleFinishPetals, castlePending, castleBlocker, castleEffect, castleMaxLevel, castleRate, caravanGold, caravanLoad, caravanLoadsReady, caravanXp, isProducer, producerYield, armyOf, armyCapacity, armyAttackPercent, armyPlunderPercent, soldierKinds, soldierDefinitions, soldierGold, soldierResourceCost, traderLoad, traderRate, traderGoldPrice, type CastleBuilding, type CastleState, type CastleGain } from '@/lib/castle-rules';
 
-export type CastleAction = 'raidmap' | 'raidattack' | 'foestate' | 'foefight' | 'castle' | 'castlegather' | 'castlecollect' | 'castlebuild' | 'castlefinish' | 'castletribute' | 'castlerecruit' | 'castletrade';
+export type CastleAction = 'raidmap' | 'raidattack' | 'foestate' | 'foefight' | 'castle' | 'castlecollectall' | 'castlecollect' | 'castlebuild' | 'castlefinish' | 'castletribute' | 'castlerecruit' | 'castletrade';
 export type CastleRun = (action: CastleAction, payload?: Record<string, string | number>) => Promise<GameResponse | undefined>;
 const BRICKS = 14;
 /** Where each building stands on the yard painted from above: centre and size in percent of the picture. Change picture and places together. */
@@ -20,6 +21,16 @@ const yardPlots: Record<CastleBuilding, { x: number; y: number; w: number; h: nu
   quarry: { x: 80.4, y: 46.7, w: 20, h: 22 }, farm: { x: 16.3, y: 70, w: 18, h: 22 }, store: { x: 35, y: 68, w: 16, h: 22 },
   walls: { x: 50.4, y: 81, w: 16, h: 18 }, trader: { x: 77.5, y: 70.4, w: 20, h: 22 },
 };
+/** Life on the yard painting, in percent of the picture: torches, chimneys, lantern-bearers on the paths and bats. Looks only. */
+const yardFires: [number, number][] = [[40, 56], [57.5, 59.3], [61.2, 55], [36.4, 48.2], [64.2, 48.2], [48.1, 73], [52.5, 73], [76.1, 28.1], [79.8, 31.6], [72.5, 64.5]];
+const yardSmoke: [number, number][] = [[62, 8], [70, 12], [62, 8], [70, 12]];
+/** from x, from y, to x, to y, seconds for the walk there and back */
+const yardWalkers: [number, number, number, number, number][] = [[50.3, 77, 50.3, 63, 26], [41, 51, 25, 35, 34], [60, 53, 74, 66, 30], [33, 62, 46, 68, 38]];
+/** start x, start y, end x, end y, size, seconds of flight, delay: the first six burst from the Keep's spire, the rest cross the sky */
+const yardBats: [number, number, number, number, number, number, number][] = [
+  [50.4, 14, -8, -6, 5, 9, 0], [50.4, 14, 108, 2, 5.5, 10, 0.6], [50.4, 14, 20, -10, 4, 8, 1.3], [50.4, 14, 86, -10, 4.5, 9, 2.1], [50.4, 14, -8, 40, 6, 11, 3], [50.4, 14, 108, 46, 6, 12, 3.8],
+  [106, 20, -8, 34, 3.6, 17, -4], [-6, 70, 106, 52, 4.2, 21, -11], [104, 84, -8, 62, 3.2, 19, -2], [-6, 8, 106, 26, 3, 23, -15],
+];
 const plotStyle = (name: CastleBuilding) => { const p = yardPlots[name]; return { '--x': `${p.x}%`, '--y': `${p.y}%`, '--w': `${p.w}%`, '--h': `${p.h}%` } as CSSProperties; };
 export const castleClock = (seconds: number) => { const s = Math.max(0, Math.ceil(seconds)); const h = Math.floor(s / 3600); return `${h ? `${h}:` : ''}${String(Math.floor(s / 60) % 60).padStart(h ? 2 : 1, '0')}:${String(s % 60).padStart(2, '0')}`; };
 function YieldIcon({ kind }: { kind: CastleGain['kind'] }) {
@@ -34,6 +45,7 @@ export function CastlePanel({ character, castle, busy, now, run }: { character: 
   const [caravan, setCaravan] = useState(false);
   const [loads, setLoads] = useState(1);
   const [mapOpen, setMapOpen] = useState(false);
+  const [haul, setHaul] = useState<{ id: number; text: string } | null>(null);
   const settled = useRef('');
   // The yard is larger than the screen on phones and wide monitors: it opens centred and is dragged like a map.
   const yard = useRef<HTMLDivElement | null>(null);
@@ -49,11 +61,15 @@ export function CastlePanel({ character, castle, busy, now, run }: { character: 
     // A finished construction is settled by the game the moment its timer runs out.
     if (construction && now > 0 && buildLeft <= 0 && settled.current !== construction.ends) { settled.current = construction.ends; void run('castle'); }
   }, [construction, buildLeft, now, run]);
+  useEffect(() => { if (!haul) return; const clear = setTimeout(() => setHaul(null), 2600); return () => clearTimeout(clear); }, [haul]);
   useEffect(() => { if (!float) return; const clear = setTimeout(() => setFloat(null), 1700); return () => clearTimeout(clear); }, [float]);
   if (!castle) return <div className="castle-loading" role="status"><LoaderCircle className="animate-spin" />Surveying your lands…</div>;
 
   const cap = castleStorageCap(castleLevel(castle, 'store'));
   const gained = async (at: string, job: Promise<GameResponse | undefined>) => { const gain = (await job)?.result?.gain; if (gain) setFloat({ id: Date.now(), at, gain }); };
+  // One press empties every working building; the game applies the same limits as collecting one by one.
+  const waiting = castleBuildings.some(name => isProducer(name) && castleLevel(castle, name) > 0 && castlePending(castle, name, character.level, now) >= 1);
+  const gatherAll = async () => { const gains = (await run('castlecollectall'))?.result?.gains; if (!gains) return; const text = ([['wood', 'Wood'], ['stone', 'Stone'], ['gold', 'Gold'], ['xp', 'XP']] as const).filter(([kind]) => gains[kind] > 0).map(([kind, label]) => `+${gains[kind].toLocaleString()} ${label}`).join(' · '); if (text) setHaul({ id: Date.now(), text }); };
   const ready = caravanLoadsReady(castle);
   const sending = Math.max(1, Math.min(loads, ready));
   const pick = castle && selected;
@@ -73,17 +89,24 @@ export function CastlePanel({ character, castle, busy, now, run }: { character: 
       {(['wood', 'stone'] as const).map(kind => <div className="castle-resource" key={kind}>
         <img src={castleArt[kind]} alt="" />
         <span className="castle-amount"><strong>{castle[kind].toLocaleString()}</strong><small>/ {cap.toLocaleString()} {kind === 'wood' ? 'Wood' : 'Stone'}</small></span>
-        <Button variant="ghost" className="castle-gather" aria-label={`Gather ${kind === 'wood' ? 'Wood' : 'Stone'}`} title={`Spend ${castleGatherBlood} Blood to gather by hand`} disabled={busy || character.blood_energy < castleGatherBlood || castle[kind] >= cap} onClick={() => void gained(kind, run('castlegather', { resource: kind }))}>
-          {kind === 'wood' ? <Axe /> : <Pickaxe />}+{Math.min(castleGatherAmount(castleLevel(castle, kind === 'wood' ? 'lumber' : 'quarry')), Math.max(0, cap - castle[kind]))}<span><Droplets />{castleGatherBlood}</span>
-        </Button>
         {float?.at === kind && <b className="castle-float" key={float.id}>+{float.gain.amount}</b>}
       </div>)}
+      <Button variant="ghost" className="castle-gatherall" disabled={busy || !waiting} onClick={() => void gatherAll()}><Wheat />Gather all</Button>
+      {haul && <b className="castle-float castle-haul" key={haul.id}>{haul.text}</b>}
     </div>
     <Button variant="ghost" data-game-object className="castle-mapgate" aria-label="Open the world map" onClick={() => { setSelected(null); setCaravan(false); setMapOpen(true); }}><img src={mapEmblem} alt="" /><span>World Map</span><small>Explore the realm</small></Button>
     {mapOpen && <RaidMap character={character} castle={castle} busy={busy} now={now} run={run} onClose={() => setMapOpen(false)} />}
     <div className="castle-aerial" ref={centreYard} onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerLeave={dragEnd} onClickCapture={swallowDrag}>
       <div className="castle-yard">
         <img className="castle-yard-art" src={yuleActive(now) ? castleArt.yardSnow : castleArt.yard} alt="" draggable={false} />
+        <div className="castle-life" aria-hidden="true" style={{ '--bat': `url(${batFlight.url})` } as CSSProperties}>
+          <i className="castle-moonglow" /><i className="castle-keepglow" />
+          {yardFires.map(([x, y], i) => <i className="castle-fire" key={i} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${-(i * 0.37) % 2}s` }} />)}
+          {yardSmoke.map(([x, y], i) => <i className="castle-smoke" key={i} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${-i * 2.3}s` }} />)}
+          {yardWalkers.map((walk, i) => <i className="castle-walker" key={i} style={{ '--ax': `${walk[0]}%`, '--ay': `${walk[1]}%`, '--bx': `${walk[2]}%`, '--by': `${walk[3]}%`, animationDuration: `${walk[4]}s`, animationDelay: `${-i * 5}s` } as CSSProperties} />)}
+          <i className="castle-mist" /><i className="castle-mist is-low" />
+          {yardBats.map((bat, i) => <i className="castle-bat" key={i} style={{ '--sx': `${bat[0]}%`, '--sy': `${bat[1]}%`, '--ex': `${bat[2]}%`, '--ey': `${bat[3]}%`, '--flip': bat[2] > bat[0] ? -1 : 1, '--size': `${bat[4]}%`, animationDuration: `.26s, ${bat[5]}s`, animationDelay: `${-i * 0.07}s, ${bat[6]}s` } as CSSProperties} />)}
+        </div>
         {castleBuildings.map(name => {
           const built = castleLevel(castle, name);
           const rising = construction?.building === name;

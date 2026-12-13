@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { castleCost, castleBuildSeconds, castleStorageCap, castleGatherAmount, castleFinishPetals, castlePending, castleBlocker, castleRate, type CastleState } from '@/lib/castle-rules';
+import { castleCost, castleBuildSeconds, castleStorageCap, castleFinishPetals, castlePending, castleBlocker, castleRate, type CastleState } from '@/lib/castle-rules';
 import { wheelSegments, wheelSegmentFor, wheelCost, wheelSpinsLeft, wheelStopAngle } from '@/lib/wheel-rules';
 
 const at = '2026-01-01T00:00:00.000Z';
@@ -24,11 +24,9 @@ describe('castle rules', () => {
     expect(castleBuildSeconds(1, 2)).toBe(81);
     expect(castleBuildSeconds(1, 20)).toBe(45);
   });
-  it('stores 300 plus 400 per Storehouse level and gathers 12 plus 4 per source level', () => {
+  it('stores 300 plus 400 per Storehouse level', () => {
     expect(castleStorageCap(0)).toBe(300);
     expect(castleStorageCap(3)).toBe(1500);
-    expect(castleGatherAmount(0)).toBe(12);
-    expect(castleGatherAmount(5)).toBe(32);
   });
   it('lets the Storehouse always hold the next Keep level', () => {
     for (let level = 1; level <= 20; level++) { const cost = castleCost('keep', level); expect(Math.max(cost.wood, cost.stone)).toBeLessThanOrEqual(castleStorageCap(level - 1)); }
