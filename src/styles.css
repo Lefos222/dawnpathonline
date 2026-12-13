@@ -3860,3 +3860,26 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
   .five-attributes .stat-training { gap: 6px; }
   .race-traits { font-size: 12px; }
 }
+
+/* ---- The Castle seen from above: one painted yard, dragged like a map; buildings are hotspots on the painting ---- */
+.castle-aerial { position: absolute; inset: 0; z-index: 1; overflow: auto; container-type: size; scrollbar-width: none; overscroll-behavior: contain; touch-action: pan-x pan-y; cursor: grab; pointer-events: auto; background: var(--background); }
+.castle-aerial:active { cursor: grabbing; }
+.castle-yard { position: relative; width: max(100cqw, calc(100cqh * 16 / 9)); aspect-ratio: 16 / 9; }
+.castle-yard-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; }
+.castle-yard .castle-plot { left: var(--x); top: var(--y); bottom: auto; width: var(--w); height: var(--h); aspect-ratio: auto; transform: translate(-50%, -50%); z-index: 2; }
+.castle-yard .castle-plot.is-selected { z-index: 4; }
+.castle-yard .castle-building { border-radius: 42%; transform-origin: 50% 50%; }
+.castle-yard .castle-building:hover, .castle-yard .castle-building:focus-visible, .castle-yard .is-selected > .castle-building { transform: none; filter: none; background: radial-gradient(closest-side, color-mix(in oklab, var(--gold) 26%, transparent), transparent 78%) !important; box-shadow: 0 0 0 2px color-mix(in oklab, var(--gold) 55%, transparent), 0 0 26px color-mix(in oklab, var(--blood-bright) 55%, transparent); }
+.castle-yard .is-ruin > .castle-building { background: radial-gradient(closest-side, color-mix(in oklab, var(--background) 82%, transparent) 45%, transparent 82%) !important; }
+.castle-yard .castle-tag { bottom: 4%; font-size: clamp(10px, 1.05cqw, 13px); gap: 5px; }
+.castle-yard .castle-tag b { font-weight: 600; color: var(--foreground); }
+.castle-yard .castle-building > img.castle-scaffold { inset: 12%; width: 76%; height: 76%; object-fit: contain; }
+.castle-yard .castle-caravan { left: 62%; top: 94%; bottom: auto; width: 6.5%; transform: translate(-50%, -60%); z-index: 3; }
+.castle-yard .castle-caravan .castle-tag { bottom: -6px; }
+.staged-castle .reference-world-art { visibility: hidden; }
+@media (max-width: 700px) {
+  .castle-aerial { display: flex; align-items: center; background: radial-gradient(ellipse at center, color-mix(in oklab, var(--primary) 18%, var(--background)), var(--background)); }
+  .castle-yard { flex: none; width: max(100cqw, calc(64cqh * 16 / 9)); }
+  .castle-yard .castle-tag { font-size: 11px; padding: 2px 6px; }
+  .castle-yard .castle-caravan { width: 9%; }
+}

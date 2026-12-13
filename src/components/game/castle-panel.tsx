@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type MouseEvent as ReactMouseEvent } from 'react';
 import { X, Hammer, Minus, Plus, Clock, Sparkles, Droplets, ArrowRight, LoaderCircle, Axe, Pickaxe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Currency } from './currency';
@@ -12,6 +12,14 @@ import { castleBuildings, castleDefinitions, castleLevel, castleCost, castleBuil
 export type CastleAction = 'raidmap' | 'raidattack' | 'foestate' | 'foefight' | 'castle' | 'castlegather' | 'castlecollect' | 'castlebuild' | 'castlefinish' | 'castletribute' | 'castlerecruit' | 'castletrade';
 export type CastleRun = (action: CastleAction, payload?: Record<string, string | number>) => Promise<GameResponse | undefined>;
 const BRICKS = 14;
+/** Where each building stands on the yard painted from above: centre and size in percent of the picture. Change picture and places together. */
+const yardPlots: Record<CastleBuilding, { x: number; y: number; w: number; h: number }> = {
+  academy: { x: 16.7, y: 22, w: 13, h: 34 }, barracks: { x: 33.8, y: 21.5, w: 15, h: 26 }, keep: { x: 50.4, y: 40, w: 22, h: 46 },
+  quarters: { x: 65.4, y: 22, w: 15, h: 26 }, vault: { x: 83.3, y: 21.5, w: 13, h: 28 }, lumber: { x: 18, y: 48, w: 18, h: 20 },
+  quarry: { x: 80.4, y: 46.7, w: 20, h: 22 }, farm: { x: 16.3, y: 70, w: 18, h: 22 }, store: { x: 35, y: 68, w: 16, h: 22 },
+  walls: { x: 50.4, y: 81, w: 16, h: 18 }, trader: { x: 77.5, y: 70.4, w: 20, h: 22 },
+};
+const plotStyle = (name: CastleBuilding) => { const p = yardPlots[name]; return { '--x': `${p.x}%`, '--y': `${p.y}%`, '--w': `${p.w}%`, '--h': `${p.h}%` } as CSSProperties; };
 export const castleClock = (seconds: number) => { const s = Math.max(0, Math.ceil(seconds)); const h = Math.floor(s / 3600); return `${h ? `${h}:` : ''}${String(Math.floor(s / 60) % 60).padStart(h ? 2 : 1, '0')}:${String(s % 60).padStart(2, '0')}`; };
 function YieldIcon({ kind }: { kind: CastleGain['kind'] }) {
   if (kind === 'xp') return <Sparkles aria-label="Experience" />;
@@ -26,6 +34,14 @@ export function CastlePanel({ character, castle, busy, now, run }: { character: 
   const [loads, setLoads] = useState(1);
   const [mapOpen, setMapOpen] = useState(false);
   const settled = useRef('');
+  // The yard is larger than the screen on phones and wide monitors: it opens centred and is dragged like a map.
+  const yard = useRef<HTMLDivElement | null>(null);
+  const centreYard = useCallback((el: HTMLDivElement | null) => { yard.current = el; if (el) { el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2; el.scrollTop = (el.scrollHeight - el.clientHeight) / 2; } }, []);
+  const drag = useRef<{ x: number; y: number; left: number; top: number; moved: boolean } | null>(null);
+  const dragStart = (event: ReactPointerEvent<HTMLDivElement>) => { if (event.pointerType !== 'mouse' || !yard.current) return; drag.current = { x: event.clientX, y: event.clientY, left: yard.current.scrollLeft, top: yard.current.scrollTop, moved: false }; };
+  const dragMove = (event: ReactPointerEvent<HTMLDivElement>) => { const d = drag.current; if (!d || !yard.current) return; const dx = event.clientX - d.x, dy = event.clientY - d.y; if (!d.moved && Math.hypot(dx, dy) < 6) return; d.moved = true; yard.current.scrollLeft = d.left - dx; yard.current.scrollTop = d.top - dy; };
+  const dragEnd = () => { const d = drag.current; if (d) setTimeout(() => { if (drag.current === d) drag.current = null; }, 0); };
+  const swallowDrag = (event: ReactMouseEvent<HTMLDivElement>) => { if (drag.current?.moved) { event.preventDefault(); event.stopPropagation(); } drag.current = null; };
   const construction = castle?.construction ?? null;
   const buildLeft = construction ? (Date.parse(construction.ends) - now) / 1000 : 0;
   useEffect(() => {
@@ -52,7 +68,6 @@ export function CastlePanel({ character, castle, busy, now, run }: { character: 
   const progress = construction ? Math.max(0, Math.min(1, (now - Date.parse(construction.started)) / Math.max(1, Date.parse(construction.ends) - Date.parse(construction.started)))) : 0;
 
   return <>
-    <div className="castle-sky" aria-hidden="true"><i className="castle-moon" /><i className="castle-fog f1" /><i className="castle-fog f2" /></div>
     <div className="castle-stock" aria-label="Castle stock">
       {(['wood', 'stone'] as const).map(kind => <div className="castle-resource" key={kind}>
         <img src={castleArt[kind]} alt="" />
@@ -63,28 +78,30 @@ export function CastlePanel({ character, castle, busy, now, run }: { character: 
         {float?.at === kind && <b className="castle-float" key={float.id}>+{float.gain.amount}</b>}
       </div>)}
     </div>
-    <Button variant="ghost" data-game-object className={`castle-caravan ${ready ? 'is-ready' : ''}`} aria-label="Open the caravan" aria-pressed={caravan} onClick={() => { setSelected(null); setCaravan(!caravan); }}>
-      <img src={castleArt.caravan} alt="" draggable={false} />
-      <span className="castle-tag">Caravan{ready ? ` · ${ready}` : ''}</span>
-      {float?.at === 'caravan' && <b className="castle-float" key={float.id}>+{float.gain.amount}</b>}
-    </Button>
     <Button variant="ghost" data-game-object className="castle-mapgate" aria-label="Open the world map" onClick={() => { setSelected(null); setCaravan(false); setMapOpen(true); }}><img src={mapEmblem} alt="" /><span>World Map</span><small>Explore the realm</small></Button>
     {mapOpen && <RaidMap character={character} castle={castle} busy={busy} now={now} run={run} onClose={() => setMapOpen(false)} />}
-    <div className="castle-grounds">
-      {castleBuildings.map(name => {
-        const built = castleLevel(castle, name);
-        const rising = construction?.building === name;
-        const pending = isProducer(name) ? castlePending(castle, name, character.level, now) : 0;
-        return <div className={`castle-plot castle-${name} ${built ? '' : 'is-ruin'} ${rising ? 'is-rising' : ''} ${selected === name ? 'is-selected' : ''}`} key={name}>
-          <Button variant="ghost" data-game-object className="castle-building" aria-label={`${castleDefinitions[name].name}, level ${built}`} aria-pressed={selected === name} onClick={() => { setCaravan(false); setSelected(name); }}>
-            <img src={castleBuildingArt[name]} alt="" draggable={false} />
-            {rising && <img className="castle-scaffold" src={castleArt.scaffold} alt="" draggable={false} />}
-            <span className="castle-tag">{rising ? <><Hammer />{castleClock(buildLeft)}</> : built ? <>Lv {built}</> : <><Hammer />Build</>}</span>
-          </Button>
-          {isProducer(name) && pending >= Math.max(1, Math.floor(castleRate(name, built, character.level) / 6)) && <Button variant="ghost" className="castle-bubble" aria-label={`Collect from ${castleDefinitions[name].name}`} disabled={busy} onClick={() => void gained(name, run('castlecollect', { building: name }))}><YieldIcon kind={producerYield[name]} />{pending.toLocaleString()}</Button>}
-          {float?.at === name && <b className="castle-float" key={float.id}>+{float.gain.amount}</b>}
-        </div>;
-      })}
+    <div className="castle-aerial" ref={centreYard} onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerLeave={dragEnd} onClickCapture={swallowDrag}>
+      <div className="castle-yard">
+        <img className="castle-yard-art" src={castleArt.yard} alt="" draggable={false} />
+        {castleBuildings.map(name => {
+          const built = castleLevel(castle, name);
+          const rising = construction?.building === name;
+          const pending = isProducer(name) ? castlePending(castle, name, character.level, now) : 0;
+          return <div className={`castle-plot castle-${name} ${built ? '' : 'is-ruin'} ${rising ? 'is-rising' : ''} ${selected === name ? 'is-selected' : ''}`} style={plotStyle(name)} key={name}>
+            <Button variant="ghost" data-game-object className="castle-building" aria-label={`${castleDefinitions[name].name}, level ${built}`} aria-pressed={selected === name} onClick={() => { setCaravan(false); setSelected(name); }}>
+              {rising && <img className="castle-scaffold" src={castleArt.scaffold} alt="" draggable={false} />}
+              <span className="castle-tag"><b>{castleDefinitions[name].name}</b>{rising ? <><Hammer />{castleClock(buildLeft)}</> : built ? <>Lv {built}</> : <><Hammer />Build</>}</span>
+            </Button>
+            {isProducer(name) && pending >= Math.max(1, Math.floor(castleRate(name, built, character.level) / 6)) && <Button variant="ghost" className="castle-bubble" aria-label={`Collect from ${castleDefinitions[name].name}`} disabled={busy} onClick={() => void gained(name, run('castlecollect', { building: name }))}><YieldIcon kind={producerYield[name]} />{pending.toLocaleString()}</Button>}
+            {float?.at === name && <b className="castle-float" key={float.id}>+{float.gain.amount}</b>}
+          </div>;
+        })}
+        <Button variant="ghost" data-game-object className={`castle-caravan ${ready ? 'is-ready' : ''}`} aria-label="Open the caravan" aria-pressed={caravan} onClick={() => { setSelected(null); setCaravan(!caravan); }}>
+          <img src={castleArt.caravan} alt="" draggable={false} />
+          <span className="castle-tag">Caravan{ready ? ` · ${ready}` : ''}</span>
+      {float?.at === 'caravan' && <b className="castle-float" key={float.id}>+{float.gain.amount}</b>}
+        </Button>
+      </div>
     </div>
     {caravan && !pick && <section className="castle-inspector" role="dialog" aria-label="The Caravan">
       <header><img src={castleArt.caravan} alt="" /><div><h2>The Caravan</h2><span>Trade away your surplus</span></div><Button variant="ghost" size="icon" aria-label="Close caravan" onClick={() => setCaravan(false)}><X /></Button></header>
