@@ -8,3 +8,5 @@
 
 - The Castle yard has two paintings with identical building places (`castleArt.yard`, and `castleArt.yardSnow` while `yuleActive`); repaint both together with `yardPlots` so hotspots never drift between seasons.
 - The Castle yard's life (`.castle-life`: bats, torches, smoke, mist, lantern-bearers) is a non-interactive layer placed in percent of the painting (`yardFires`, `yardBats`… in `castle-panel.tsx`); move those places whenever the painting changes.
+- Room life (`room-life.tsx`: lights, embers, smoke, motes) is placed in percent of each painting and rides a plane that tracks the picture (`.tavern-plane`, `.room-plane`); fire lights stay small, local and gentle, never a glow that flashes the whole room.
+- The world chat is one scrolling list with the newest message at the bottom (`world-chat.tsx`); never page it.

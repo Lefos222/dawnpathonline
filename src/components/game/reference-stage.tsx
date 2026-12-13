@@ -1,3 +1,4 @@
+import { RoomLife, livingRooms } from './room-life';
 import { useEffect, useState } from 'react';
 import { gateArt } from '@/lib/gate-art';
 import type { ReactNode } from 'react';
@@ -90,6 +91,7 @@ export function ReferenceStage({ location, character, characterArt, creation, si
       <div className="scene-stage">
         <img key={creation ? 'creation' : location} className={`reference-world-art ${(locationArt[location] || stagedRooms[location] || repaintedRooms[location]) && !creation ? 'generated-scene' : ''} ${!creation && paintedKeepers.includes(location) ? 'repainted-scene' : ''}`} src={creation ? gateArt.wide : stagedRooms[location] ?? repaintedRooms[location] ?? locationArt[location] ?? gateArt.wide} alt={`${location} gothic scene`} />
         {!creation && location === 'The Inn' && <img className="reference-world-art generated-scene tavern-tall-art" src={innHall.tall} alt="" />}
+        {!creation && livingRooms.includes(location) && <div className="room-plane" key={`life-${location}`}><RoomLife scene={location} /></div>}
         {!creation && location === 'The Castle' && <img className="reference-world-art generated-scene castle-tall-art" src={castleArt.groundsTall} alt="" />}
         <h1 className="sr-only">{creation ? 'Choose your name and character' : location}</h1>
         {!creation && worldLayer}

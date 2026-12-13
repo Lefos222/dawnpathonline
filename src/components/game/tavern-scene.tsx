@@ -1,3 +1,4 @@
+import { RoomLife } from './room-life';
 import { useEffect, useState } from 'react';
 import { Droplets, Plus, CalendarDays } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -44,9 +45,9 @@ export function TavernScene({ character, busy, act, boardOpen, onBoard, onRefill
   };
   const bubbleFor = (who: Figure) => bubble?.who === who && !quiet && <span className="tavern-bubble" role="status">“{bubble.text}”</span>;
   return <>
-    <div className="tavern-glow" aria-hidden="true"><i className="tavern-fire" /><i className="tavern-mote m1" /><i className="tavern-mote m2" /><i className="tavern-mote m3" /><i className="tavern-mote m4" /></div>
     {/* The Innkeeper, the Bone Dealer at his far table and the toilet door are painted into the hall; this plane tracks the painting so their buttons stay on them. */}
     <div className="tavern-plane">
+      <RoomLife scene="innWide" className="life-wide" /><RoomLife scene="innTall" className="life-tall" />
       <Button variant="ghost" data-game-object className="tavern-spot tavern-door" aria-label="Guard the toilet" onClick={() => setOpen('toilet')}><span className="tavern-sign" aria-hidden="true">Toilet</span></Button>
       <Button variant="ghost" data-game-object className="tavern-spot tavern-keeper" aria-label="Ask the Innkeeper for missions" onClick={() => { greet('keeper'); setOpen(null); onBoard(); }}>{bubbleFor('keeper')}</Button>
       <Button variant="ghost" data-game-object className="tavern-spot tavern-dealer" aria-label="Play cups with the Bone Dealer" onClick={() => { greet('dealer'); setOpen('cups'); }}><span className="tavern-sign" aria-hidden="true">Cups</span>{bubbleFor('dealer')}</Button>
