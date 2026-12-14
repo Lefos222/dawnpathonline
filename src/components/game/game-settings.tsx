@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ambientTracks } from '@/lib/game-audio';
 
 export type GamePreferences={audio:boolean;voices:boolean;music:number;effects:number;track:string};
-export const defaultPreferences:GamePreferences={audio:true,voices:true,music:35,effects:60,track:'legend'};
+export const defaultPreferences:GamePreferences={audio:true,voices:true,music:35,effects:60,track:'nocturne'};
 export function GameSettings({preferences,onChange,onClose,onSignOut,onCharacters}:{onCharacters:()=>void;preferences:GamePreferences;onChange:(next:GamePreferences)=>void;onClose:()=>void;onSignOut:()=>void}){
  const [fullscreen,setFullscreen]=useState(false);const [error,setError]=useState('');
  useEffect(()=>{const sync=()=>setFullscreen(Boolean(document.fullscreenElement));sync();document.addEventListener('fullscreenchange',sync);return()=>document.removeEventListener('fullscreenchange',sync);},[]);

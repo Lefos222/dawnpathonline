@@ -25,9 +25,10 @@ describe('ambient playback', () => {
     const track={src:'',loop:false,preload:'',dataset:{},volume:0,load:vi.fn(),play:vi.fn().mockResolvedValue(undefined),pause:vi.fn()};
     const AudioMock=vi.fn(function(){return track;});vi.stubGlobal('Audio',AudioMock);
     setAmbientTrack('legend');startAmbientMusic();document.dispatchEvent(new Event('pointerdown'));
-    expect(AudioMock).toHaveBeenCalledWith(ambientTracks[0].url);
-    setAmbientTrack('original');expect(track.src).toBe(ambientTracks[1].url);expect(track.load).toHaveBeenCalledTimes(1);expect(track.loop).toBe(true);expect(AudioMock).toHaveBeenCalledTimes(1);
-    setAmbientTrack('legend');expect(track.src).toBe(ambientTracks[0].url);
+    expect(AudioMock).toHaveBeenCalledWith(ambientTracks[1].url);
+    setAmbientTrack('original');expect(track.src).toBe(ambientTracks[2].url);expect(track.load).toHaveBeenCalledTimes(1);expect(track.loop).toBe(true);expect(AudioMock).toHaveBeenCalledTimes(1);
+    setAmbientTrack('legend');expect(track.src).toBe(ambientTracks[1].url);
+    setAmbientTrack('nocturne');expect(track.src).toBe(ambientTracks[0].url);expect(AudioMock).toHaveBeenCalledTimes(1);
   });
 });
 describe('voice lines switch', () => {

@@ -78,3 +78,5 @@ use the editor.
 - Keep the monthly board identical in `board-rules.ts` and `dawn_board` (one claim per UTC day, in order, layout seeded by year and month) via action `boardclaim`; the old `daily` action stays refused so both cannot pay.
 - `scheduleNpcVoices` owns every unprompted NPC line and remembers each keeper's last line so none repeats within ten minutes, even across room changes.
 - Catacombs are a linear path (`characters.catacomb_stage`, `dawn_catacomb`, combat scaling keyed on the activity's `stage`); keep `catacomb-rules.ts` previews identical to those functions, and Caravan numbers identical in `castle-rules.ts` and `dawn_castle` (`castletribute`).
+- Friend chat goes through `dawn_social` actions prefixed `friend` (`friendchat`, `friendseen`) into `friend_messages`, read back in the social state as `chats`; the browser never writes that table, so only accepted friends can talk.
+- The first entry of `ambientTracks` is the default music; add a track by appending or prepending there and never start a second audio player.
