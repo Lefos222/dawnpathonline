@@ -260,13 +260,6 @@
       "when": 1797145150821,
       "tag": "0036_shop_petal_prices",
       "breakpoints": true
-    },
-    {
-      "idx": 37,
-      "version": "7",
-      "when": 1797211199642,
-      "tag": "0037_friend_chat",
-      "breakpoints": true
     }
   ]
 }
