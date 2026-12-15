@@ -4066,3 +4066,30 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
 .castle-cost .lacking { animation: castle-lack 2.2s ease-in-out infinite; }
 @keyframes castle-lack { 0%, 86%, 100% { transform: none; } 90% { transform: translateX(-2px); } 94% { transform: translateX(2px); } }
 @media (prefers-reduced-motion: reduce) { .castle-works, .castle-raised i, .castle-bricks::after { display: none; } .is-rising .castle-tag, .is-rising .castle-tag svg, .castle-count, .castle-timer svg, .castle-finish, .castle-cost .lacking, .castle-bricks i.laid { animation: none !important; } }
+
+/* Touch usability: preserve the painted rooms and desktop arrangement. */
+@media (max-width: 900px) {
+  .dawn-app { max-width: 100%; }
+  .dawn-app .reference-sidebar { max-width: calc(100vw - 24px); padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .dawn-app .touch-menu-toggle { min-height: 44px; }
+  .dawn-app button { touch-action: manipulation; }
+  .dawn-app .menu-footer button, .dawn-app .result-close { min-width: 44px; min-height: 44px; }
+  .dawn-app .reference-nav-button.clean-nav-item { min-height: 48px; }
+  .dawn-app input:not([type="range"]), .dawn-app textarea { font-size: 16px; }
+  .dawn-app .game-settings { width: min(430px, calc(100vw - 24px)); max-height: calc(100dvh - 100px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; padding: 18px; }
+  .dawn-app .game-settings > button:not(.result-close) { min-height: 44px; height: auto; }
+  .dawn-app .game-settings input[type="range"] { min-height: 36px; }
+  .dawn-app .world-chat.is-open { width: calc(100vw - 20px); max-width: calc(100vw - 20px); }
+  .dawn-app .world-chat form { min-width: 0; }
+  .dawn-app .world-chat form input { min-width: 0; flex: 1; }
+  .dawn-app .duel4-foot { flex-wrap: wrap; gap: 6px; }
+  .dawn-app .duel4-foot button { min-height: 44px; }
+  .dawn-app .duel4-head > div { min-width: 0; }
+  .dawn-app .duel4-head h2 { overflow-wrap: anywhere; }
+  .dawn-app .merchant-inspector h3 { overflow-wrap: anywhere; }
+}
+@media (max-width: 380px) {
+  .dawn-app .merchant-stock { gap: 4px; }
+  .dawn-app .merchant-item { min-width: 0; }
+  .dawn-app .duel4-field { grid-template-columns: minmax(0, 1fr) 38px minmax(0, 1fr); }
+}

@@ -62,7 +62,7 @@ export function ReferenceStage({ location, character, characterArt, creation, si
         <Button variant="ghost" className="clean-nav-item selected" aria-label="Character creation" onClick={onCreation}><Shield /><span>Create Hero</span></Button>
         <Button variant="ghost" className="clean-nav-item" aria-label="Characters" onClick={() => go('The Sanctum')}><Users /><span>Sanctum</span></Button>
       </div> : <>
-        <Button variant="ghost" className="reference-player player-card" onClick={() => character ? onGo('Inventory') : onCreation()} aria-label={character ? `Character ${character.name}` : 'Character creation'}>
+        <Button variant="ghost" className="reference-player player-card" onClick={() => { setMenuOpen(false); if (character) onGo('Inventory'); else onCreation(); }} aria-label={character ? `Character ${character.name}` : 'Character creation'}>
           <span className="player-portrait">
             <img className="reference-player-face" src={characterArt} alt={character?.class ?? 'Your character'} />
             {character && <span className="player-level">{character.level}</span>}
@@ -83,7 +83,7 @@ export function ReferenceStage({ location, character, characterArt, creation, si
       </>}
       <footer className="menu-footer">
         <Button variant="ghost" className="effects-toggle" aria-label={effectsOn ? 'Disable menu effects' : 'Enable menu effects'} aria-pressed={effectsOn} title={effectsOn ? 'Disable menu effects' : 'Enable menu effects'} onClick={() => setEffectsOn(!effectsOn)}>{effectsOn ? <Sparkles /> : <Moon />}</Button>
-        <Button variant="ghost" className="effects-toggle" aria-label="Settings" title="Settings" onClick={onSettings}><Settings /></Button>
+        <Button variant="ghost" className="effects-toggle" aria-label="Settings" title="Settings" onClick={() => { setMenuOpen(false); onSettings(); }}><Settings /></Button>
       </footer>
     </aside>
     <main className={`reference-world ${!creation && stagedRooms[location] ? `reference-staged staged-${location === 'The Inn' ? 'tavern' : location === 'The Castle' ? 'castle' : 'wheel'}` : ''}`}>
