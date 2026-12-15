@@ -6,7 +6,7 @@ import { projectileArt } from '@/lib/adventure-assets';
 import { duelArt } from '@/lib/path-art';
 import { xpRequired, type Character, type GameResponse } from '@/lib/game-rules';
 import { Currency } from './currency';
-import { playGameSound } from '@/lib/game-audio';
+import { playGameSound, playClassAttack } from '@/lib/game-audio';
 
 type Result = NonNullable<GameResponse['result']>;
 type Turn = NonNullable<Result['log']>[number];
@@ -46,12 +46,18 @@ export function BattlePanel({ result, character, onClose, onRepeat }: { result: 
   const playerTurn = turn?.actor === 'player';
   useEffect(() => { if (done || paused) return; const timer = setTimeout(() => setStep(s => s + 1), 1100 / speed); return () => clearTimeout(timer); }, [step, done, paused, speed]);
   // Sound follows the playback only; rewards were already settled by the server.
-  useEffect(() => { if (step > 0 && step <= log.length) playGameSound('hit'); }, [step, log.length]);
   useEffect(() => { if (done) playGameSound(result.victory === false ? 'defeat' : 'victory'); }, [done, result.victory]);
   const enemy = monsters[result.monster ?? 0];
   const foe = result.opponent;
   const foeName = foe?.name ?? enemy?.name ?? 'Opponent';
   const enemyClass = foe?.class ?? (['Bloodwarrior', 'Necromancer', 'Plague Bringer', 'Shadow Assassin'][Math.floor((result.monster ?? 0) % 4)] ?? 'Bloodwarrior');
+  const soundedStep = useRef(0);
+  useEffect(() => {
+    if (step <= 0 || step > log.length || soundedStep.current === step) return;
+    soundedStep.current = step;
+    if (!turn) return;
+    playClassAttack(turn.actor === 'player' ? character.class : enemyClass);
+  }, [step, log.length, turn, character.class, enemyClass]);
   const maxHp = Math.max(1, result.maxHp ?? 100);
   const enemyMaxHp = Math.max(1, result.enemyMaxHp ?? 100);
   const ph = Math.max(0, Math.min(maxHp, turn?.playerHp ?? maxHp));
