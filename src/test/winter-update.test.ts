@@ -50,7 +50,7 @@ describe('winter update rules', () => {
   });
   it('adds a farm, trader, walls and barracks, and builds slower at higher levels', () => {
     for (const name of ['farm', 'trader', 'walls', 'barracks']) expect(castleBuildings).toContain(name);
-    expect(castleBuildSeconds(10, 0)).toBe(Math.floor(90 * 10 ** 2.1));
+    expect(castleBuildSeconds(10, 0)).toBe(Math.floor(3600 * 10 ** 1.5));
     expect(castleBuildSeconds(10, 0)).toBeGreaterThan(3 * 3600);
     expect(traderRate(1)).toBe(55);
     expect(traderRate(20)).toBe(95);

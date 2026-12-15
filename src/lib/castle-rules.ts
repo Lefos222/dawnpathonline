@@ -32,9 +32,9 @@ export const castleCost = (building: CastleBuilding, nextLevel: number) => {
   const d = castleDefinitions[building];
   return { wood: Math.floor(d.wood * nextLevel ** 1.6), stone: Math.floor(d.stone * nextLevel ** 1.6), gold: Math.floor(d.gold * nextLevel ** 1.5) };
 };
-export const castleBuildSeconds = (nextLevel: number, quartersLevel: number) => Math.floor(90 * nextLevel ** 2.1 * (1 - Math.min(0.5, 0.05 * quartersLevel)));
+export const castleBuildSeconds = (nextLevel: number, quartersLevel: number) => Math.floor(3600 * nextLevel ** 1.5 * (1 - Math.min(0.5, 0.05 * quartersLevel)));
 export const castleStorageCap = (storeLevel: number) => 300 + 400 * storeLevel;
-export const castleFinishPetals = (remainingSeconds: number) => Math.max(1, Math.ceil(remainingSeconds / 300));
+export const castleFinishPetals = (remainingSeconds: number) => Math.max(2, Math.ceil(remainingSeconds / 1800));
 export const castleProducers = ['lumber', 'quarry', 'vault', 'academy'] as const;
 export type CastleProducer = (typeof castleProducers)[number];
 export const isProducer = (building: CastleBuilding): building is CastleProducer => (castleProducers as readonly string[]).includes(building);

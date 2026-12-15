@@ -20,9 +20,10 @@ describe('castle rules', () => {
     expect(castleBlocker(castle({ construction: { building: 'keep', level: 1, started: at, ends: at } }), 'keep', 1000)).toBe('Your builders are busy');
   });
   it('builds 5% faster per Thrall Quarters level, up to half the time', () => {
-    expect(castleBuildSeconds(1, 0)).toBe(90);
-    expect(castleBuildSeconds(1, 2)).toBe(81);
-    expect(castleBuildSeconds(1, 20)).toBe(45);
+    expect(castleBuildSeconds(1, 0)).toBe(3600);
+    expect(castleBuildSeconds(1, 2)).toBe(3240);
+    expect(castleBuildSeconds(1, 20)).toBe(1800);
+    expect(castleBuildSeconds(2, 0)).toBeGreaterThan(2 * 3600);
   });
   it('stores 300 plus 400 per Storehouse level', () => {
     expect(castleStorageCap(0)).toBe(300);
@@ -40,10 +41,11 @@ describe('castle rules', () => {
     expect(castlePending(lands, 'vault', 7, start + 3600000)).toBe(Math.floor(10 * 7 ** 0.6));
     expect(castlePending(lands, 'quarry', 7, start + 3600000)).toBe(0);
   });
-  it('charges one Petal per five minutes left to finish now', () => {
-    expect(castleFinishPetals(1)).toBe(1);
-    expect(castleFinishPetals(300)).toBe(1);
-    expect(castleFinishPetals(301)).toBe(2);
+  it('charges one Petal per half hour left to finish now, never fewer than two', () => {
+    expect(castleFinishPetals(1)).toBe(2);
+    expect(castleFinishPetals(3600)).toBe(2);
+    expect(castleFinishPetals(3601)).toBe(3);
+    expect(castleFinishPetals(10 * 3600)).toBe(20);
   });
 });
 
