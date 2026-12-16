@@ -3467,6 +3467,10 @@ img { -webkit-user-drag: none; }
 .hooded-packs b { font-family:var(--font-heading); color:var(--gold); font-size:calc(16px * var(--ui-text-scale)); }
 .hooded-packs em { position:absolute; top:4px; right:4px; font-style:normal; font-size:calc(10px * var(--ui-text-scale)); padding:1px 5px; color:var(--foreground); background:var(--blood-bright); }
 .hooded-note { margin:0; font-family:var(--font-story); font-size:calc(14px * var(--ui-text-scale)); color:var(--muted-foreground); text-align:center; }
+.hooded-footer { display:grid; gap:6px; }
+.hooded-redeem { display:flex; gap:8px; }
+.hooded-redeem input { flex:1; min-width:0; min-height:40px; padding:8px 12px; border:1px solid var(--gold-muted); border-radius:4px; background:var(--item-well); color:var(--foreground); font-family:var(--font-heading); letter-spacing:.08em; text-transform:uppercase; }
+.hooded-redeem-note { margin:0; font-family:var(--font-story); font-size:calc(13px * var(--ui-text-scale)); color:var(--gold); text-align:center; }
 @media (max-width: 900px) {
   .reference-world .reference-content:has(.hooded-screen) { position:relative; inset:auto; left:auto; right:auto; top:auto; bottom:auto; width:auto; margin:10px 8px 0; padding:0; overflow:visible; container-type:normal; }
   .reference-world:has(.hooded-screen) .npc-dialogue { left:3%; right:auto; bottom:6%; width:min(60%,260px); }

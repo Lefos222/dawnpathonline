@@ -840,6 +840,7 @@ export type Database = {
         Returns: Json
       }
       dawn_raid: { Args: { p_action: string; p_payload: Json }; Returns: Json }
+      dawn_redeem: { Args: { p_payload: Json }; Returns: Json }
       dawn_roster: {
         Args: { p_action: string; p_payload?: Json }
         Returns: Json
