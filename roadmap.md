@@ -115,3 +115,7 @@
 ## Future systems not delivered in this expansion
 - Coven wars remain outside this expansion. Potions, membership/upgrades, private mail, shared rankings and player Arena are now connected.
 - Licensed music and comprehensive long-term economy balancing.
+## Seasons, Titan and MageKnight (December 2026)
+- [x] Four-month seasons with an automatic Titan crowning (first in the Hall of Blood); nothing restarts between seasons.
+- [x] MageKnight class with portraits, emblem, powers, attack sound, projectile and eight gear pieces.
+- [x] Female/Male buttons at character creation show the hero's own pictures.

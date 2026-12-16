@@ -8,7 +8,9 @@
  */
 
 export type RaceName = 'Human' | 'Elf' | 'Spirit' | 'Vampire';
-export type ClassName = 'Bloodwarrior' | 'Necromancer' | 'Plague Bringer' | 'Shadow Assassin';
+export type ClassName = 'Bloodwarrior' | 'Necromancer' | 'Plague Bringer' | 'Shadow Assassin' | 'MageKnight';
+/** The four classes of the counter cycle; the MageKnight stands outside it. */
+export type CycleClass = Exclude<ClassName, 'MageKnight'>;
 
 /** A race's full kit. Multipliers are applied where the number is used. */
 export type RaceBalance = {
@@ -74,6 +76,8 @@ export const classMainAttribute: Record<ClassName, { key: string; name: string; 
   'Shadow Assassin': { key: 'dexterity', name: 'Dexterity', stat: 'agi' },
   'Necromancer': { key: 'intelligence', name: 'Intelligence', stat: 'mag' },
   'Plague Bringer': { key: 'constitution', name: 'Constitution', stat: 'vit' },
+  // The hybrid: its blows are the average of Strength and Intelligence (`dawn_combat`, `dawn_arena`).
+  'MageKnight': { key: 'strength', name: 'Strength & Intelligence', stat: 'str' },
 };
 
 /**
@@ -82,7 +86,7 @@ export const classMainAttribute: Record<ClassName, { key: string; name: string; 
  * Intelligence shrugs off Constitution, and Constitution outlasts Strength — a
  * clean four-class cycle where every class also has a class that beats it.
  */
-export const classCounter: Record<ClassName, { counters: ClassName; reduction: number; note: string }> = {
+export const classCounter: Record<CycleClass, { counters: CycleClass; reduction: number; note: string }> = {
   'Bloodwarrior': { counters: 'Shadow Assassin', reduction: 0.1, note: 'Steel turns aside the assassin’s quick blades.' },
   'Shadow Assassin': { counters: 'Necromancer', reduction: 0.1, note: 'Silence smothers a spell before it lands.' },
   'Necromancer': { counters: 'Plague Bringer', reduction: 0.1, note: 'The dead do not sicken twice.' },
@@ -94,18 +98,19 @@ export const counterCap = 0.1;
 
 /** The share of damage a defender ignores from an attacker's main-attribute attacks, capped at 10%. */
 export const counterReduction = (defender: string, attacker: string) => {
-  const rule = classCounter[defender as ClassName];
+  const rule = classCounterOf(defender);
   if (!rule || rule.counters !== attacker) return 0;
   return Math.min(counterCap, rule.reduction);
 };
 
 export const classMainAttributeOf = (className: string) => classMainAttribute[className as ClassName];
-export const classCounterOf = (className: string) => classCounter[className as ClassName];
+export function classCounterOf(className: string): { counters: CycleClass; reduction: number; note: string } | undefined { return (classCounter as Record<string, { counters: CycleClass; reduction: number; note: string }>)[className]; }
 /** "Strength path · counters Shadow Assassin (−10% damage)" for the class screen. */
 export const classPathLabel = (className: string) => {
   const main = classMainAttributeOf(className);
   const counter = classCounterOf(className);
-  if (!main || !counter) return '';
+  if (!main) return '';
+  if (!counter) return `${main.name} path`;
   return `${main.name} path · counters ${counter.counters} (−${Math.round(Math.min(counterCap, counter.reduction) * 100)}% damage)`;
 };
 
@@ -132,9 +137,13 @@ export const classTalent = {
   miasma: 0.92,
   /** The Shadow Assassin's guaranteed critical lands on this round. */
   ambushRound: 1,
+  /** MageKnight damage multiplier on every second round. */
+  runeblade: 1.12,
+  /** Share of the enemy's next blow a MageKnight takes after a Runic Strike. */
+  spellGuard: 0.75,
 } as const;
 
-export const classKit: Record<ClassName, ClassKit> = {
+export const classKit = {
   'Bloodwarrior': {
     role: 'Frontline bruiser',
     ability: 'Blood Cleave',
@@ -167,6 +176,15 @@ export const classKit: Record<ClassName, ClassKit> = {
     talentText: 'The opening strike of every fight is always critical.',
     passive: '+5% critical chance · +5% dodge',
   },
+} as Record<ClassName, ClassKit>;
+
+classKit['MageKnight'] = {
+  role: 'Armoured battlemage',
+  ability: 'Runic Strike',
+  abilityText: `Every third round: a 135% blow, and the enemy’s next strike is cut by ${Math.round((1 - classTalent.spellGuard) * 100)}%.`,
+  talent: 'Runeblade',
+  talentText: `Every second round the charged blade lands ${Math.round((classTalent.runeblade - 1) * 100)}% harder.`,
+  passive: '+5% damage · strikes with Strength and Intelligence together',
 };
 
 export const classKitOf = (className: string): ClassKit | undefined => classKit[className as ClassName];

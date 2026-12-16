@@ -757,6 +757,46 @@ export type Database = {
         }
         Relationships: []
       }
+      season_titans: {
+        Row: {
+          character_id: string | null
+          class: string
+          crowned_at: string
+          ends_on: string
+          gender: string
+          honor: number
+          level: number
+          name: string
+          season: number
+          starts_on: string
+        }
+        ComputedFields: never
+        Insert: {
+          character_id?: string | null
+          class: string
+          crowned_at?: string
+          ends_on: string
+          gender: string
+          honor: number
+          level: number
+          name: string
+          season: number
+          starts_on: string
+        }
+        Update: {
+          character_id?: string | null
+          class?: string
+          crowned_at?: string
+          ends_on?: string
+          gender?: string
+          honor?: number
+          level?: number
+          name?: string
+          season?: number
+          starts_on?: string
+        }
+        Relationships: []
+      }
       transactions: {
         Row: {
           action: string
@@ -919,6 +959,12 @@ export type Database = {
         Args: { p_action: string; p_payload?: Json }
         Returns: Json
       }
+      dawn_season_number: { Args: { p_at?: string }; Returns: number }
+      dawn_season_settle: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      dawn_season_start: { Args: { p_season: number }; Returns: string }
       dawn_shop_available: {
         Args: { p_catalog: number; p_epoch: number }
         Returns: boolean

@@ -34,6 +34,7 @@ import innScene from '@/assets/inn-reference/inn-scene-coinkeeper.webp';
 import innBlood from '@/assets/inn-reference/blood-frame-tight.png.asset.json';
 import innMobile from '@/assets/inn-reference/inn-mobile.png.asset.json';
 import innTitle from '@/assets/inn-reference/inn-title.png.asset.json';
+import mageknightCard from '@/assets/opening/mageknight-female.webp.asset.json';
 import { raceBalance, classMainAttributeOf, classCounterOf, counterCap } from './balance-rules';
 export { illustratedRooms as locationArt, illustratedMonsters as monsters, characterPortrait, equipmentImage, gearImages, illustratedBorders } from './illustrated-assets';
 
@@ -76,4 +77,5 @@ export const classes = [
   { name: 'Necromancer', image: necromancer.url, ability: 'Soul Drain', description: 'Command the dead. Consume the living.', passive: '+8% magic damage', ...classPath('Necromancer') },
   { name: 'Plague Bringer', image: plague.url, ability: 'Pestilence', description: 'Masters of toxins and virulent plagues.', passive: '+8% damage against afflicted enemies', ...classPath('Plague Bringer') },
   { name: 'Shadow Assassin', image: assassin.url, ability: 'Shadow Execution', description: 'A whisper in the dark. A blade at your throat.', passive: '+5% critical chance · +5% dodge chance', ...classPath('Shadow Assassin') },
+  { name: 'MageKnight', image: mageknightCard.url, ability: 'Runic Strike', description: 'Steel in one hand, sorcery in the other.', passive: '+5% damage · strikes with Strength and Intelligence', ...classPath('MageKnight') },
 ] as const;

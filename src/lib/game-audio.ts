@@ -4,6 +4,7 @@ import attackWarrior from '@/assets/sfx/attack-bloodwarrior.mp3.asset.json';
 import attackNecromancer from '@/assets/sfx/attack-necromancer.mp3.asset.json';
 import attackPlague from '@/assets/sfx/attack-plague-bringer.mp3.asset.json';
 import attackAssassin from '@/assets/sfx/attack-shadow-assassin.mp3.asset.json';
+import attackMageKnight from '@/assets/sfx/attack-mageknight.mp3.asset.json';
 import sfxHover from '@/assets/sfx/hover.mp3.asset.json';
 import sfxDrag from '@/assets/sfx/drag.mp3.asset.json';
 import sfxDrop from '@/assets/sfx/drop.mp3.asset.json';
@@ -79,10 +80,10 @@ function audioContext() {
   try { context = new AudioContext(); } catch { context = undefined; }
   return context;
 }
-export type GameSound = 'click' | 'hover' | 'drag' | 'drop' | 'navigate' | 'inventory' | 'victory' | 'defeat' | 'reward' | 'purchase' | 'loot' | 'levelup' | 'error' | 'hit' | 'battle' | 'potion' | 'unlock' | 'gatherWood' | 'gatherStone' | 'gatherGold' | 'wolfHowl' | 'attackWarrior' | 'attackNecromancer' | 'attackPlague' | 'attackAssassin';
+export type GameSound = 'click' | 'hover' | 'drag' | 'drop' | 'navigate' | 'inventory' | 'victory' | 'defeat' | 'reward' | 'purchase' | 'loot' | 'levelup' | 'error' | 'hit' | 'battle' | 'potion' | 'unlock' | 'gatherWood' | 'gatherStone' | 'gatherGold' | 'wolfHowl' | 'attackWarrior' | 'attackNecromancer' | 'attackPlague' | 'attackAssassin' | 'attackMageKnight';
 /** Recorded effect files; every game sound plays one of these instead of a generated tone. */
-const soundUrls: Record<GameSound, string> = { click: sfxClick.url, hover: sfxHover.url, drag: sfxDrag.url, drop: sfxDrop.url, navigate: sfxNavigate.url, inventory: sfxInventory.url, victory: sfxVictory.url, defeat: sfxDefeat.url, reward: sfxReward.url, purchase: sfxPurchase.url, loot: sfxLoot.url, levelup: sfxLevelup.url, error: sfxError.url, hit: sfxHit.url, battle: sfxBattle.url, potion: sfxPotion.url, unlock: sfxLevelup.url, gatherWood: sfxGatherWood.url, gatherStone: sfxGatherStone.url, gatherGold: sfxGatherGold.url, wolfHowl: sfxWolfHowl.url, attackWarrior: attackWarrior.url, attackNecromancer: attackNecromancer.url, attackPlague: attackPlague.url, attackAssassin: attackAssassin.url };
-const classAttackSounds: Record<string, GameSound> = { Bloodwarrior: 'attackWarrior', Necromancer: 'attackNecromancer', 'Plague Bringer': 'attackPlague', 'Shadow Assassin': 'attackAssassin' };
+const soundUrls: Record<GameSound, string> = { click: sfxClick.url, hover: sfxHover.url, drag: sfxDrag.url, drop: sfxDrop.url, navigate: sfxNavigate.url, inventory: sfxInventory.url, victory: sfxVictory.url, defeat: sfxDefeat.url, reward: sfxReward.url, purchase: sfxPurchase.url, loot: sfxLoot.url, levelup: sfxLevelup.url, error: sfxError.url, hit: sfxHit.url, battle: sfxBattle.url, potion: sfxPotion.url, unlock: sfxLevelup.url, gatherWood: sfxGatherWood.url, gatherStone: sfxGatherStone.url, gatherGold: sfxGatherGold.url, wolfHowl: sfxWolfHowl.url, attackWarrior: attackWarrior.url, attackNecromancer: attackNecromancer.url, attackPlague: attackPlague.url, attackAssassin: attackAssassin.url, attackMageKnight: attackMageKnight.url };
+const classAttackSounds: Record<string, GameSound> = { Bloodwarrior: 'attackWarrior', Necromancer: 'attackNecromancer', 'Plague Bringer': 'attackPlague', 'Shadow Assassin': 'attackAssassin', MageKnight: 'attackMageKnight' };
 export function playClassAttack(className: string) { playGameSound(classAttackSounds[className] ?? 'hit'); }
 /** Quiet cursor ticks sit under the louder event sounds. */
 const soundTrim: Partial<Record<GameSound, number>> = { hover: 0.3, click: 0.55, drag: 0.5, drop: 0.6, navigate: 0.7, inventory: 0.8, hit: 0.7, wolfHowl: 0.5 };

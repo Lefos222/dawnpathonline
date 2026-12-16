@@ -47,19 +47,20 @@ describe('Race balance', () => {
 describe('Class main attributes and defensive counters', () => {
   it('gives each class its own main attribute', () => {
     const attributes = Object.values(classMainAttribute).map(entry => entry.key);
-    expect(new Set(attributes).size).toBe(classes.length);
-    expect(attributes.sort()).toEqual(['constitution', 'dexterity', 'intelligence', 'strength']);
+    expect(new Set(attributes).size).toBe(4);
+    expect(classMainAttribute['MageKnight'].name).toBe('Strength & Intelligence');
     for (const entry of classes) expect(classPathLabel(entry.name)).toContain(entry.attribute);
   });
 
   it('forms one clean counter cycle across the four classes', () => {
     const countered = Object.values(classCounter).map(entry => entry.counters);
-    expect(new Set(countered).size).toBe(classes.length);
-    for (const entry of classes) expect(countered as string[]).toContain(entry.name);
+    expect(new Set(countered).size).toBe(4);
+    for (const entry of classes.filter(each => each.name !== 'MageKnight')) expect(countered as string[]).toContain(entry.name);
+    expect(counterReduction('MageKnight', 'Bloodwarrior')).toBe(0);
   });
 
   it('reduces only the main-attribute attacks of the class it counters, never above 10%', () => {
-    for (const entry of classes) {
+    for (const entry of classes.filter(each => each.name !== 'MageKnight')) {
       const counter = classCounter[entry.name as keyof typeof classCounter];
       expect(counterReduction(entry.name, counter.counters)).toBe(counter.reduction);
       expect(counterReduction(entry.name, counter.counters)).toBeLessThanOrEqual(counterCap);
@@ -76,9 +77,11 @@ import { classKit, classTalent } from '@/lib/balance-rules';
 describe('class powers', () => {
   it('gives every class its own signature power and talent', () => {
     const kits = Object.values(classKit);
-    expect(kits).toHaveLength(4);
-    expect(new Set(kits.map(kit => kit.ability)).size).toBe(4);
-    expect(new Set(kits.map(kit => kit.talent)).size).toBe(4);
+    expect(kits).toHaveLength(5);
+    expect(new Set(kits.map(kit => kit.ability)).size).toBe(5);
+    expect(new Set(kits.map(kit => kit.talent)).size).toBe(5);
+    expect(classKit['MageKnight'].abilityText).toContain('25%');
+    expect(classKit['MageKnight'].talentText).toContain('12%');
   });
   it('states the talent numbers the game applies', () => {
     expect(classTalent.bloodRage).toBe(1.15);

@@ -288,6 +288,13 @@
       "when": 1797464576551,
       "tag": "0040_double_weekend_class_talents",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797465202751,
+      "tag": "0041_seasons_titans_mageknight",
+      "breakpoints": true
     }
   ]
 }

@@ -55,17 +55,21 @@ import { novaGearArt } from './nova-assets';
 import { grimGearArt } from './grim-assets';
 import { duskGearArt } from './dusk-assets';
 import { eclipseGearArt } from './eclipse-assets';
+import { runeGearArt } from './rune-assets';
+import mageknightMale from '@/assets/opening/mageknight-male.webp.asset.json';
+import mageknightFemale from '@/assets/opening/mageknight-female.webp.asset.json';
 import { nightMonsters } from './monsters-v3';
 
 export const illustratedRooms:Record<string,string>={'The Armory':armory,'The Alchemist':magic,'The Stable':stable,'Blood Arena':arena,'Abyssal Catacombs':catacombs,'The Sanctum':sanctum,'Inventory':inventory,'The Coven':coven,'Mail':mail,'Hall of Fame':ranking,...polishedRooms,...adventureRooms};
 export const illustratedBorders={scene:sceneBorder.url,portrait:portraitBorder.url};
 export const illustratedMonsters=[{name:'Inquisition Scout',image:scout},{name:'Crypt Wraith',image:wraith},{name:'Vampire Raider',image:raider},{name:'Plague Ghoul',image:ghoul},{name:'Grave Knight',image:knight},{name:'Abyssal Demon',image:demon},...extraEnemies,...newMonsters,...nightMonsters];
-export const gearImages:Record<string,string>={blade,staff,scythe,daggers,helmet,chest,gloves,boots,cloak,ring,amulet,relic,talisman,potion,mare,wolf,gargoyle,nightmare,...classGearArt,...varietyGearArt,...tavernGearArt,...forgeGearArt,...relicGearArt,...novaGearArt,...grimGearArt,...duskGearArt,...eclipseGearArt};
+export const gearImages:Record<string,string>={blade,staff,scythe,daggers,helmet,chest,gloves,boots,cloak,ring,amulet,relic,talisman,potion,mare,wolf,gargoyle,nightmare,...classGearArt,...varietyGearArt,...tavernGearArt,...forgeGearArt,...relicGearArt,...novaGearArt,...grimGearArt,...duskGearArt,...eclipseGearArt,...runeGearArt};
 const portraits:Record<string,{Male:string;Female:string}>={
  'Bloodwarrior':{Male:warriorMale.url,Female:warriorFemale},'Necromancer':{Male:necroMale.url,Female:necroFemale},
  'Plague Bringer':{Male:plagueMale.url,Female:plagueFemale},'Shadow Assassin':{Male:assassinMale.url,Female:assassinFemale.url},
+ 'MageKnight':{Male:mageknightMale.url,Female:mageknightFemale.url},
 };
-export function characterPortrait(chosenClass:string,gender:string){const pair=portraits[chosenClass];return (gender==='Male'?cleanMalePortraits[chosenClass]:pair?.Female)??assassinFemale.url;}
+export function characterPortrait(chosenClass:string,gender:string){const pair=portraits[chosenClass];return (gender==='Male'?(cleanMalePortraits[chosenClass]??pair?.Male):pair?.Female)??assassinFemale.url;}
 export function equipmentImage(item:Pick<GameItem,'slot'|'stat'|'name'|'art'> & {tier?:number}){
  if(item.art&&((item.tier??0)>0||/^(Adept|Elder|Sovereign) /.test(item.name))&&veteranGearArt[item.art])return veteranGearArt[item.art];
  if(item.art&&gearImages[item.art])return gearImages[item.art];

@@ -5,6 +5,7 @@ import bloodwarrior from '@/assets/opening/emblem-bloodwarrior.webp.asset.json';
 import necromancer from '@/assets/opening/emblem-necromancer.webp.asset.json';
 import plague from '@/assets/opening/emblem-plague.webp.asset.json';
 import assassin from '@/assets/opening/emblem-assassin.webp.asset.json';
+import mageknight from '@/assets/opening/emblem-mageknight.webp.asset.json';
 
 /** Paintings for a new hero's opening: the dark forest, the road to the Sanctuary and the Hooded One's face. */
 export const openingArt = { forest: forest.url, sanctuary: sanctuary.url, hooded: hoodedFace.url };
@@ -15,4 +16,5 @@ export const classEmblems: Record<string, string> = {
   'Necromancer': necromancer.url,
   'Plague Bringer': plague.url,
   'Shadow Assassin': assassin.url,
+  'MageKnight': mageknight.url,
 };

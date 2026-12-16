@@ -7,6 +7,7 @@ import { novaGear } from './equipment-nova';
 import { grimGear } from './equipment-grim';
 import { duskGear } from './equipment-dusk';
 import { eclipseGear } from './equipment-eclipse';
+import { runeGear } from './equipment-rune';
 import type { CastleState, CastleGain } from './castle-rules';
 import type { RaidState, RaidOutcome } from './raid-rules';
 import type { FoeState, FoeOutcome } from './foe-rules';
@@ -50,12 +51,12 @@ export const groupValue = (attributes: Record<string, number>, group: AttributeG
 /** Gold for the next training of an attribute: twice the old single-stat price, because it raises several stats at once. */
 export const groupCost = (bought: Record<string, number>, group: AttributeGroup) => { const p = bought[group.stats[0]] ?? 0; return Math.min(100000000, (Math.floor(5 * 1.12 ** Math.min(p, 130)) + p * 2) * 2); };
 // One trained attribute per class, each class its own: Strength, Dexterity, Intelligence, Constitution.
-export const classPrimaryGroup: Record<string, string> = { 'Bloodwarrior': 'strength', 'Shadow Assassin': 'dexterity', 'Necromancer': 'intelligence', 'Plague Bringer': 'constitution' };
+export const classPrimaryGroup: Record<string, string> = { 'Bloodwarrior': 'strength', 'Shadow Assassin': 'dexterity', 'Necromancer': 'intelligence', 'Plague Bringer': 'constitution', 'MageKnight': 'strength' };
 const groupedLabel = (stats: { stat: string; bonus: number }[]) => { const totals = new Map<string, number>(); for (const each of stats) { const name = attributeGroupOf(each.stat)?.name ?? each.stat.toUpperCase(); totals.set(name, (totals.get(name) ?? 0) + each.bonus); } return [...totals].map(([name, bonus]) => `+${bonus} ${name}`).join(' · '); };
-export const classPrimaryStats:Record<string,string[]> = {'Bloodwarrior':['str','vit','arm'],'Necromancer':['mag','wis','lee'],'Plague Bringer':['mag','wis','res'],'Shadow Assassin':['agi','spd','pre']};
+export const classPrimaryStats:Record<string,string[]> = {'Bloodwarrior':['str','vit','arm'],'Necromancer':['mag','wis','lee'],'Plague Bringer':['mag','wis','res'],'Shadow Assassin':['agi','spd','pre'],'MageKnight':['str','mag','arm']};
 // The one stat each bloodline is built around. Training it is the class path, and
 // the inventory marks it with Blood Dust so the next upgrade is never a guess.
-export const classPrimaryStat:Record<string,string> = {'Bloodwarrior':'str','Necromancer':'mag','Plague Bringer':'wis','Shadow Assassin':'agi'};
+export const classPrimaryStat:Record<string,string> = {'Bloodwarrior':'str','Necromancer':'mag','Plague Bringer':'wis','Shadow Assassin':'agi','MageKnight':'str'};
 export const primaryStatFor=(className:string)=>classPrimaryStat[className]??'str';
 export const equipmentSlots=['Head','Chest','Gloves','Boots','Main Hand','Off-Hand / Relic','Amulet','Ring','Talisman','Cloak'] as const;
 export const backpackCapacity=10;
@@ -134,7 +135,7 @@ export const gearCatalog:CatalogItem[]=Array.from({length:160},(_,index)=>{
  const tier=Math.floor(index/40),classIndex=Math.floor(index%40/10),piece=index%10;
  const primary=['str','mag','wis','agi'][classIndex]??'str';
  return {name:`${['Initiate','Adept','Elder','Sovereign'][tier]} ${setNames[classIndex]} ${pieces[piece]}`,art:`class-${classIndex}-${piece}`,slot:setSlots[piece]??'Main Hand',stat:[primary,'arm','vit','pre','spd',primary,'lee','lck','res','res'][piece]??primary,class:classNames[classIndex]??'Bloodwarrior',requiredLevel:tierLevels[tier]??1,shop:piece>=5||piece===0&&(classIndex===1||classIndex===2)?'The Alchemist':'The Armory',tier};
-}).concat(additionalGear,tavernGear,forgeGear,relicGear,novaGear,grimGear,duskGear,eclipseGear).map((item,index)=>{const secondary=catalogSecondary(index,item.stat,item.slot);return secondary?{...item,secondary}:item;});
+}).concat(additionalGear,tavernGear,forgeGear,relicGear,novaGear,grimGear,duskGear,eclipseGear,runeGear).map((item,index)=>{const secondary=catalogSecondary(index,item.stat,item.slot);return secondary?{...item,secondary}:item;});
 /** Shops always sell at the buyer's own level: price and power follow the level, the tier only adds rarity. */
 export const gearPrice=(level:number,index:number)=>Math.floor(goldScale(level)*(90+(index%10)*15)*(1+(gearCatalog[index]?.tier??0)*0.75));
 export const gearRarity=(index:number)=>['Common','Uncommon','Rare','Epic'][gearCatalog[index]?.tier??0]??'Common';
