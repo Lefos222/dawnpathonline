@@ -108,3 +108,65 @@ export const classPathLabel = (className: string) => {
   if (!main || !counter) return '';
   return `${main.name} path · counters ${counter.counters} (−${Math.round(Math.min(counterCap, counter.reduction) * 100)}% damage)`;
 };
+
+/**
+ * Each class's full kit as shown at character creation. The numbers repeat what the
+ * database combat function (`dawn_combat`) applies: the signature power lands every
+ * third round, the talent is always on. Change both together.
+ */
+export type ClassKit = {
+  role: string;
+  ability: string;
+  abilityText: string;
+  talent: string;
+  talentText: string;
+  passive: string;
+};
+
+export const classTalent = {
+  /** Bloodwarrior damage multiplier while below half health. */
+  bloodRage: 1.15,
+  /** Share of the enemy's first blow a Necromancer takes. */
+  boneWard: 0.5,
+  /** Share of a poisoned enemy's blow a Plague Bringer takes. */
+  miasma: 0.92,
+  /** The Shadow Assassin's guaranteed critical lands on this round. */
+  ambushRound: 1,
+} as const;
+
+export const classKit: Record<ClassName, ClassKit> = {
+  'Bloodwarrior': {
+    role: 'Frontline bruiser',
+    ability: 'Blood Cleave',
+    abilityText: 'Every third round: a 150% blow, with a 1 in 5 chance to heal 5% health.',
+    talent: 'Blood Rage',
+    talentText: `Below half health, every blow lands ${Math.round((classTalent.bloodRage - 1) * 100)}% harder.`,
+    passive: '+8% damage · +5% health',
+  },
+  'Necromancer': {
+    role: 'Dark caster',
+    ability: 'Soul Drain',
+    abilityText: 'Every third round: a 120% spell that returns 8% of its damage as health.',
+    talent: 'Bone Ward',
+    talentText: `The enemy’s first blow of a fight is cut by ${Math.round((1 - classTalent.boneWard) * 100)}%.`,
+    passive: '+8% damage',
+  },
+  'Plague Bringer': {
+    role: 'Enduring poisoner',
+    ability: 'Pestilence',
+    abilityText: 'Every third round: poisons the enemy, eating up to 10% of its health.',
+    talent: 'Miasma',
+    talentText: `Poisoned enemies strike ${Math.round((1 - classTalent.miasma) * 100)}% weaker.`,
+    passive: '+8% damage against poisoned enemies',
+  },
+  'Shadow Assassin': {
+    role: 'Swift executioner',
+    ability: 'Shadow Execution',
+    abilityText: 'Every third round: a 175% strike with +20% critical chance.',
+    talent: 'Ambush',
+    talentText: 'The opening strike of every fight is always critical.',
+    passive: '+5% critical chance · +5% dodge',
+  },
+};
+
+export const classKitOf = (className: string): ClassKit | undefined => classKit[className as ClassName];

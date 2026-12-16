@@ -26,6 +26,8 @@ import { TavernScene } from './tavern-scene';
 import { WheelRoom } from './wheel-room';
 import { DailyBoard } from './daily-board';
 import { WeekendHerald } from './weekend-herald';
+import { CharacterCreation } from './character-creation';
+import { HeroOpening } from './hero-opening';
 import { boardClaimable } from '@/lib/board-rules';
 import { CastlePanel } from './castle-panel';
 import { CatacombMap } from './catacomb-map';
@@ -62,6 +64,7 @@ export function DawnGame() {
   const [menu, setMenu] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [creationOpen, setCreationOpen] = useState(false);
+  const [opening, setOpening] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [preferences,setPreferences]=useState<GamePreferences>(defaultPreferences);
   const [preferencesReady,setPreferencesReady]=useState(false);
@@ -175,7 +178,7 @@ export function DawnGame() {
       else if (response.result?.gain) playGameSound(response.result.gain.kind === 'wood' ? 'gatherWood' : response.result.gain.kind === 'stone' ? 'gatherStone' : response.result.gain.kind === 'gold' ? 'gatherGold' : 'reward');
       else if (response.result?.gains) playGameSound(response.result.gains.gold ? 'gatherGold' : response.result.gains.wood ? 'gatherWood' : response.result.gains.stone ? 'gatherStone' : 'reward');
       else if (response.result?.loot) playGameSound('loot',location);
-      if (action === 'create') { setCreationOpen(false);setNewHero(false);setEnteredUser(user.id); setLocation('The Inn'); void qc.invalidateQueries({ queryKey: ['dawn-roster', user.id] }); }
+      if (action === 'create') { setOpening(response.character?.name ?? String(payload['name'] ?? 'stranger')); setCreationOpen(false);setNewHero(false);setEnteredUser(user.id); setLocation('The Inn'); void qc.invalidateQueries({ queryKey: ['dawn-roster', user.id] }); }
       return response;
     } catch (e) { setError(e instanceof Error ? e.message : 'The night is restless. Please try again.'); playGameSound('error',location); return undefined; }
     finally { setBusy(false); }
@@ -198,6 +201,7 @@ export function DawnGame() {
   if(state.isError&&!character)return <GateNotice title="The realm did not answer"><p role="alert">Your character could not be loaded. The night may be restless.</p><Button className="gothic-button" disabled={state.isFetching} onClick={()=>void state.refetch()}>{state.isFetching?<LoaderCircle className="animate-spin"/>:<ChevronRight/>}Try again</Button><Button variant="ghost" onClick={()=>void supabase.auth.signOut()}><LogOut/>Sign out</Button></GateNotice>;
   if(enteredUser!==user.id&&heroes.length>0&&!newHero)return <CharacterGate roster={heroes} picked={pickedHero} title={wornTitle} busy={gateBusy} error={gateError} onPick={id=>{setGateError('');setPickedHero(id);}} onEnter={hero=>void enterAs(hero)} onNew={()=>{void (async()=>{if(await rosterDo('release')){setNewHero(true);setCreationOpen(true);}})();}} onDelete={(hero,typed)=>{void (async()=>{if(await rosterDo('delete',hero,typed))setPickedHero('');})();}} onSwitch={()=>void supabase.auth.signOut()}/>;
   return <div className="dawn-app">
+    {opening&&<HeroOpening name={opening} onDone={()=>setOpening('')}/>}
     <ReferenceStage location={location} character={character} characterArt={characterArt} creation={creationOpen} signedIn={!!user} onGo={name=>{if(character){setCreationOpen(false);go(name);}}} onCreation={()=>setCreationOpen(true)} onSignIn={()=>setAuthOpen(true)} onSettings={()=>setSettingsOpen(true)} onCloseCreation={()=>{if(character)setCreationOpen(false);}} onRefill={()=>act('refill')} busy={busy} title={wornTitle} worldLayer={creationOpen||!character||result?undefined:<>{herald&&<WeekendHerald now={now+offset} onClose={closeHerald}/>}{gifts&&<DailyBoard character={character} now={now+offset} busy={busy} run={action=>run(action)} onClose={()=>setGifts(false)}/>}{location==='The Inn'?<TavernScene character={character} busy={busy} act={act} boardOpen={board} onBoard={()=>setBoard(open=>!open)} giftReady={giftReady} onGifts={()=>setGifts(true)} onRefill={()=>act('refill')}/>:location==='The Castle'?<CastlePanel character={character} castle={lands.data?.castle} busy={busy} now={now+offset} run={run}/>:location==='Wheel of Fate'?<WheelRoom character={character} spins={lands.data?.wheel?.spins} run={run} onLeave={()=>go('The Inn')}/>:undefined}</>} creationChildren={<CharacterCreation busy={busy} error={error} onCreate={payload=>act('create',payload)} onBack={heroes.length>0?()=>{setError('');setNewHero(false);setEnteredUser(null);}:undefined}/>}>
     <div key={location} className={`reference-content ${creationOpen?'hidden':''} ${['The Inn','The Castle','Wheel of Fate','Cathedral'].includes(location)?'scene-clear':''}`}>
       {error && <div role="alert" className="game-error">{error}<Button variant="ghost" size="icon" aria-label="Dismiss error" onClick={() => setError('')}><X/></Button></div>}
@@ -220,24 +224,4 @@ export function DawnGame() {
     </ReferenceStage>
 
   </div>;
-}
-
-function CharacterCreation({busy,error,onCreate,onBack}:{busy:boolean;error:string;onCreate:(payload:Record<string,string>)=>void;onBack?:(()=>void)|undefined}) {
-  const [race,setRace]=useState('Human'); const [chosenClass,setClass]=useState('Plague Bringer'); const [gender,setGender]=useState('Female'); const [name,setName]=useState('');
-  const selected=classes.find(c=>c.name===chosenClass) ?? classes[2];
-  const orderedRaces=[races[0],races[1],races[3],races[2]];
-  const orderedClasses=[classes[2],classes[0],classes[1],classes[3]];
-  const preview=characterPortrait(chosenClass,gender);
-  return <form className="reference-character-form" onSubmit={e=>{e.preventDefault();const named=cleanName(name);if(validName(named))onCreate({name:named,race,class:chosenClass,gender});}}>
-    <div className="reference-creation-title"><img src={uiArt.title} alt=""/><h2>CHOOSE YOUR NAME AND CHARACTER!</h2></div>
-    <div className="reference-selections">
-      <h3>RACE</h3><div className="reference-choice-grid">{orderedRaces.map(r=><Button key={r.name} variant="ghost" type="button" className={`reference-choice ${race===r.name?'selected':''}`} onClick={()=>setRace(r.name)} aria-pressed={race===r.name}><img src={r.image} alt=""/><span>{r.name}</span></Button>)}</div>
-      <h3>CLASS</h3><div className="reference-choice-grid">{orderedClasses.map(c=><Button key={c.name} variant="ghost" type="button" className={`reference-choice ${chosenClass===c.name?'selected':''}`} onClick={()=>setClass(c.name)} aria-pressed={chosenClass===c.name}><img src={characterPortrait(c.name,gender)} alt=""/><span>{c.name}</span></Button>)}</div>
-      <div className="reference-class-copy"><strong>{selected.name.toUpperCase()}:</strong><p>{selected.description.toUpperCase()}</p><p className="class-traits"><b>Main attribute</b> {selected.attribute} · <b>Counters</b> {selected.counter} <span className="trait-plus">−{selected.counterPercent}% damage</span></p>{(()=>{const bloodline=races.find(r=>r.name===race);return bloodline?<p className="race-traits"><b>{bloodline.name}</b> <span className="trait-plus">+ {bloodline.passive}</span> <span className="trait-minus">− {bloodline.weakness}</span></p>:null;})()}</div>
-    </div>
-    <div className="reference-character-preview"><h3>YOUR CHARACTER</h3><div className="reference-portrait"><div className="portrait-ornament"/><img className="reference-portrait-face" src={preview} alt={`${gender} ${race} ${chosenClass}`}/><div className="reference-gender">{['Female','Male'].map(g=><Button key={g} variant="ghost" type="button" className={gender===g?'selected':''} aria-label={g} aria-pressed={gender===g} onClick={()=>setGender(g)}>{g==='Female'?'♀':'♂'}</Button>)}</div></div><label htmlFor="character-name">YOUR NAME</label><div className="reference-name"><img src={referenceArt.name} alt=""/><input id="character-name" aria-label="YOUR NAME" value={name} onChange={e=>setName(e.target.value)} minLength={3} maxLength={16} pattern="[A-Za-z0-9]+( [A-Za-z0-9]+)*" title="Letters, numbers and single spaces" required autoComplete="off"/><Button variant="ghost" type="button" aria-label="Generate character name" onClick={()=>setName(['Nyx Ashborn','Vesper Morrigan','Morrigan Vale','Ashborn Nyx'][Math.floor(Math.random()*4)]??'Nyx Ashborn')}><Dices/></Button></div></div>
-    {onBack&&<Button variant="ghost" type="button" className="reference-creation-back" onClick={onBack}><ChevronLeft/>My characters</Button>}
-    {error&&<p className="reference-creation-error" role="alert">{error}</p>}
-    <Button variant="ghost" className="reference-save" type="submit" aria-label="Save & enter" disabled={busy||!validName(cleanName(name))}><img src={referenceArt.save} alt="Save & enter"/></Button>
-  </form>;
 }

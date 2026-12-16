@@ -71,3 +71,21 @@ describe('Class main attributes and defensive counters', () => {
     expect(counterReduction('Nobody', 'Bloodwarrior')).toBe(0);
   });
 });
+
+import { classKit, classTalent } from '@/lib/balance-rules';
+describe('class powers', () => {
+  it('gives every class its own signature power and talent', () => {
+    const kits = Object.values(classKit);
+    expect(kits).toHaveLength(4);
+    expect(new Set(kits.map(kit => kit.ability)).size).toBe(4);
+    expect(new Set(kits.map(kit => kit.talent)).size).toBe(4);
+  });
+  it('states the talent numbers the game applies', () => {
+    expect(classTalent.bloodRage).toBe(1.15);
+    expect(classTalent.boneWard).toBe(0.5);
+    expect(classTalent.miasma).toBe(0.92);
+    expect(classKit['Bloodwarrior'].talentText).toContain('15%');
+    expect(classKit['Necromancer'].talentText).toContain('50%');
+    expect(classKit['Plague Bringer'].talentText).toContain('8%');
+  });
+});

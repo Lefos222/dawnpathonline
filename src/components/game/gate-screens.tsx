@@ -38,6 +38,7 @@ export function LoginGate({ ready, busy, error, onSignIn }: { ready: boolean; bu
     {!ready ? <LoaderCircle className="animate-spin gate-spinner" aria-label="Opening the gates" /> : <>
       <Button className="google-button gate-google" disabled={busy} onClick={onSignIn}>{busy ? <LoaderCircle className="animate-spin" /> : <GoogleMark />}Continue with Google</Button>
       {error && <p role="alert" className="text-destructive gate-error">{error}</p>}
+      <p className="gate-weekend">Every Saturday and Sunday: double Gold and Experience.</p>
       <small>Up to three characters for each account. Your progress is kept forever.</small>
     </>}
   </main></Gate>;

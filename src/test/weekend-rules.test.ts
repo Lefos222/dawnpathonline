@@ -19,10 +19,10 @@ describe('weekend event', () => {
     expect(weekendActive(monday)).toBe(false);
   });
 
-  it('adds 15% Gold and XP only while it runs', () => {
-    expect(weekendGold(100, saturday)).toBe(115);
-    expect(weekendXp(100, sunday)).toBe(115);
-    expect(weekendAmount(30, saturday)).toBe(34);
+  it('doubles Gold and XP only while it runs', () => {
+    expect(weekendGold(100, saturday)).toBe(200);
+    expect(weekendXp(100, sunday)).toBe(200);
+    expect(weekendAmount(30, saturday)).toBe(60);
     expect(weekendGold(0, saturday)).toBe(0);
     expect(weekendGold(100, monday)).toBe(100);
     expect(weekendXp(100, friday)).toBe(100);

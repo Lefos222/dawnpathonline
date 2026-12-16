@@ -21,10 +21,10 @@ export function WeekendHerald({ now, onClose }: { now: number; onClose: () => vo
   return <aside className={`weekend-herald${live ? ' live' : ''}`} role="status" aria-label="Weekend event reminder">
     <img className="herald-face" src={vampire} alt="" draggable={false} />
     <div className="herald-words">
-      <span className="herald-name">The Count</span>
+      <span className="herald-name">The Count{live && <b className="herald-double">×2 Gold & XP</b>}</span>
       <p>{live
-        ? `“${weekendEvent.name} burns until dawn on Monday — ${left} left. Do not waste the night.”`
-        : `“Do not forget our weekend event. ${weekendEvent.name} begins in ${left}.”`}</p>
+        ? `“${weekendEvent.name} burns until dawn on Monday — ${left} left. Every fight pays double Gold and Experience.”`
+        : `“Do not forget our weekend event. ${weekendEvent.name} begins in ${left} — double Gold and Experience, every Saturday and Sunday.”`}</p>
     </div>
     <Button variant="ghost" size="icon" className="herald-close" aria-label="Dismiss the weekend reminder" onClick={onClose}><X /></Button>
   </aside>;

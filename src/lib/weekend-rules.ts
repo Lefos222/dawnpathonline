@@ -1,12 +1,12 @@
 /**
- * The weekend event. From Saturday 00:00 to Monday 00:00 UTC the realm pays 15% more
+ * The weekend event. From Saturday 00:00 to Monday 00:00 UTC the realm pays double
  * Gold and XP and Hearts drop from every won fight. The database reward functions
  * (`dawn_combat`, `dawn_expand` hunts, `dawn_arena`, `dawn_heart_drop`) apply the same
  * numbers, so the previews here never promise more than the game pays.
  */
 export const weekendEvent = {
   name: 'Blood Moon Weekend',
-  bonusPercent: 15,
+  bonusPercent: 100,
   heartChance: 0.65,
   usualHeartChance: 0.45,
 } as const;

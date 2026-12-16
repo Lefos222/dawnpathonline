@@ -281,6 +281,13 @@
       "when": 1797464003393,
       "tag": "0039_gift_code_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797464576551,
+      "tag": "0040_double_weekend_class_talents",
+      "breakpoints": true
     }
   ]
 }

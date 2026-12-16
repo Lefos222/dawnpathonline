@@ -78,3 +78,5 @@ use the editor.
 - Keep the monthly board identical in `board-rules.ts` and `dawn_board` (one claim per UTC day, in order, layout seeded by year and month) via action `boardclaim`; the old `daily` action stays refused so both cannot pay.
 - `scheduleNpcVoices` owns every unprompted NPC line and remembers each keeper's last line so none repeats within ten minutes, even across room changes.
 - Catacombs are a linear path (`characters.catacomb_stage`, `dawn_catacomb`, combat scaling keyed on the activity's `stage`); keep `catacomb-rules.ts` previews identical to those functions, and Caravan numbers identical in `castle-rules.ts` and `dawn_castle` (`castletribute`).
+- Keep class kits (`classKit`/`classTalent` in `balance-rules.ts`) and the weekend multiplier (`weekend-rules.ts`) identical to `dawn_combat` and `dawn_arena`; creation text and previews must never promise what fights do not pay.
+- `HeroOpening` plays once from the `create` response and holds no game state; character creation lives in `character-creation.tsx` inside the stage frame.
