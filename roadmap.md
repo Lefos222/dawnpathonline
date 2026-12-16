@@ -1,5 +1,7 @@
 # DAWN PATH
 
+- [ ] Deliver a downloadable 16:9, six-second Castle teaser (480p, bats, living fires/mist, original logo and website); awaiting approval of the visual preview before the 2.47-credit video render.
+
 - [x] Castle recreated as a yard painted from above (EmberFall style): eleven buildings as named places on the painting, dragged like a map, smaller on phones. Looked at on a test page at computer and phone size; not opened as a signed-in player.
 
 - [x] 32 more pieces of gear (292 in all, every one sold and droppable), raids fought with chosen soldiers (at least one), health draining live in battle, tighter phone layouts for the Castle and raid cards. Not opened in the game.
