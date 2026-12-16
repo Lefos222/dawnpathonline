@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Currency } from './currency';
 import { currencyArt } from '@/lib/polished-assets';
 import { heartPacks, heartPackBonus, hoodedWares, hoodedAmount, hoodedPackName, type HoodedWare } from '@/lib/hooded-rules';
-import { giftFor, normalizeGiftCode } from '@/lib/redeem-rules';
+import { normalizeGiftCode } from '@/lib/redeem-rules';
 import type { Character, GameResponse } from '@/lib/game-rules';
 
 /** The Hooded One's stall: a price list only, plus the gift codes he honours. Nothing here can be bought until payments are verified, so it has no buy controls. */
@@ -14,15 +14,16 @@ export function HoodedPanel({ character, busy, redeem }: { character: Character 
   const shown = hoodedWares.find(w => w.ware === ware) ?? hoodedWares[0]!;
   const level = character?.level ?? 1;
   const owned = ware === 'hearts' ? character?.hearts ?? 0 : ware === 'petals' ? character?.bloodstones ?? 0 : character?.gold ?? 0;
-  /** The database folds and pays the code itself; this only spares a round trip for a code the stall does not know. */
+  /** The database alone knows every active code, pays the gift and refuses repeat claims. */
   async function claim(event: FormEvent) {
     event.preventDefault();
-    const gift = giftFor(code);
+    const normalized = normalizeGiftCode(code);
     setNote('');
-    if (!gift) { setNote('The Hooded One does not know that code.'); return; }
-    const response = await redeem(gift.code);
+    if (!normalized) return;
+    const response = await redeem(normalized);
     const paid = response?.result?.gift;
     if (paid) { setCode(''); setNote(`The Hooded One pays ${paid.gold.toLocaleString()} Gold, ${paid.petals} Red Petals and ${paid.hearts} Hearts.`); }
+    else { setNote('The Hooded One refused that code. Check the spelling or whether this account already claimed it.'); }
   }
   return <section className={`hooded-screen hooded-${ware}`} aria-label="The Hooded One’s prices">
     <header><div><h2>{shown.title}</h2><p>{shown.blurb}</p></div>{character && <Currency kind={ware} amount={owned} />}</header>
@@ -40,7 +41,7 @@ export function HoodedPanel({ character, busy, redeem }: { character: Character 
         <Button className="gothic-button" type="submit" disabled={busy || !code}>{busy ? 'Redeeming…' : 'Redeem'}</Button>
       </form>}
       {note && <p className="hooded-redeem-note" role="status">{note}</p>}
-      <p className="hooded-note" role="note">The Hooded One is only showing his prices tonight. His stall is not open for trade yet.</p>
+      <p className="hooded-note" role="note">Each gift code can be claimed once per account. The Hooded One is only showing his prices tonight; his stall is not open for trade yet.</p>
     </footer>
   </section>;
 }

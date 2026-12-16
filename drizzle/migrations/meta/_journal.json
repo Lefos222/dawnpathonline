@@ -267,6 +267,20 @@
       "when": 1797366881181,
       "tag": "0037_castle_builds_take_hours",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797463990089,
+      "tag": "0038_account_gift_codes",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1797464003393,
+      "tag": "0039_gift_code_indexes",
+      "breakpoints": true
     }
   ]
 }

@@ -582,6 +582,80 @@ export type Database = {
         }
         Relationships: []
       }
+      gift_codes: {
+        Row: {
+          active: boolean
+          code: string
+          created_at: string
+          gold: number
+          hearts: number
+          petals: number
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          code: string
+          created_at?: string
+          gold?: number
+          hearts?: number
+          petals?: number
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          created_at?: string
+          gold?: number
+          hearts?: number
+          petals?: number
+        }
+        Relationships: []
+      }
+      gift_redemptions: {
+        Row: {
+          account_id: string
+          character_id: string
+          code: string
+          created_at: string
+          gold: number
+          hearts: number
+          petals: number
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          character_id: string
+          code: string
+          created_at?: string
+          gold: number
+          hearts: number
+          petals: number
+        }
+        Update: {
+          account_id?: string
+          character_id?: string
+          code?: string
+          created_at?: string
+          gold?: number
+          hearts?: number
+          petals?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gift_redemptions_character_id_fkey"
+            columns: ["character_id"]
+            isOneToOne: false
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gift_redemptions_code_fkey"
+            columns: ["code"]
+            isOneToOne: false
+            referencedRelation: "gift_codes"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
       gold_guesses: {
         Row: {
           character_id: string
@@ -840,6 +914,7 @@ export type Database = {
         Returns: Json
       }
       dawn_raid: { Args: { p_action: string; p_payload: Json }; Returns: Json }
+      dawn_redeem: { Args: { p_payload: Json }; Returns: Json }
       dawn_roster: {
         Args: { p_action: string; p_payload?: Json }
         Returns: Json
