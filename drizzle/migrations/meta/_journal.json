@@ -323,6 +323,13 @@
       "when": 1797467070589,
       "tag": "0045_instagram_reward_paid_on_request",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1797467260359,
+      "tag": "0046_rewards_for_every_hero",
+      "breakpoints": true
     }
   ]
 }

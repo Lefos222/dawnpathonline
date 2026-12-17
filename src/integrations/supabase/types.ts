@@ -641,13 +641,6 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "gift_redemptions_character_id_fkey"
-            columns: ["character_id"]
-            isOneToOne: false
-            referencedRelation: "characters"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "gift_redemptions_code_fkey"
             columns: ["code"]
             isOneToOne: false

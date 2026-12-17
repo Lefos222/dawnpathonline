@@ -66,12 +66,12 @@ export const rosterAction=createServerFn({method:'POST'}).middleware([requireSup
  return rows as unknown as RosterEntry[];
 });
 
-/** The Instagram follow reward: a player leaves their Instagram name, and only a game owner (checked in the database) can approve it, which pays the Gold once per account. */
+/** The Instagram follow reward: a player sends their Instagram name and the database pays the active hero at once, once per hero. */
 export const followReward = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ action: z.enum(['state', 'request', 'approve', 'reject']), handle: z.string().max(80).optional(), account: z.string().uuid().optional() }))
+  .inputValidator(z.object({ action: z.enum(['state', 'request']), handle: z.string().max(80).optional() }))
   .handler(async ({ data, context }): Promise<FollowState> => {
-    const { data: state, error } = await context.supabase.rpc('dawn_instagram', { p_action: data.action, p_payload: { handle: data.handle ?? '', account: data.account ?? null } });
+    const { data: state, error } = await context.supabase.rpc('dawn_instagram', { p_action: data.action, p_payload: { handle: data.handle ?? '' } });
     if (error) throw new Error(error.message);
     return state as unknown as FollowState;
   });

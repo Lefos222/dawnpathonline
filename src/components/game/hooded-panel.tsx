@@ -27,7 +27,7 @@ export function HoodedPanel({ character, busy, redeem }: { character: Character 
     const response = await redeem(normalized);
     const paid = response?.result?.gift;
     if (paid) { setCode(''); setNote(`The Hooded One pays ${giftLine(paid)}.`); }
-    else { setNote('The Hooded One refused that code. Check the spelling or whether this account already claimed it.'); }
+    else { setNote('The Hooded One refused that code. Check the spelling or whether this hero already claimed it.'); }
   }
   return <section className={`hooded-screen hooded-${vip ? 'vip-tab' : ware}`} aria-label="The Hooded One’s prices">
     <header><div><h2>{vip ? 'The Hooded One’s favour' : shown.title}</h2><p>{vip ? 'VIP packs last a set number of days and bring daily comforts.' : shown.blurb}</p></div>{character && !vip && <Currency kind={ware} amount={owned} />}</header>
@@ -52,7 +52,7 @@ export function HoodedPanel({ character, busy, redeem }: { character: Character 
         <Button className="gothic-button" type="submit" disabled={busy || !code}>{busy ? 'Redeeming…' : 'Redeem'}</Button>
       </form>}
       {note && <p className="hooded-redeem-note" role="status">{note}</p>}
-      <p className="hooded-note" role="note">Each gift code can be claimed once per account. The Hooded One is only showing his prices tonight; his stall is not open for trade yet.</p>
+      <p className="hooded-note" role="note">Each of your heroes can claim every gift code once. The Hooded One is only showing his prices tonight; his stall is not open for trade yet.</p>
     </footer>
   </section>;
 }
