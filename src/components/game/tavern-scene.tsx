@@ -53,7 +53,6 @@ export function TavernScene({ character, busy, act, boardOpen, onBoard, onRefill
       <Button variant="ghost" data-game-object className="tavern-spot tavern-dealer" aria-label="Play cups with the Bone Dealer" onClick={() => { greet('dealer'); setOpen('cups'); }}><span className="tavern-sign" aria-hidden="true">Cups</span>{bubbleFor('dealer')}</Button>
     </div>
     {!quiet && <nav className="tavern-business" aria-label="Inn activities">
-      <span className="tavern-business-heading">Business after dark<small>Choose your next venture</small></span>
       <Button variant="ghost" onClick={() => { greet('keeper'); setOpen(null); onBoard(); }}><ScrollText /><span>Contracts<small>Gold & experience</small></span></Button>
       <Button variant="ghost" onClick={() => { greet('dealer'); setOpen('cups'); }}><Dices /><span>Three cups<small>The Bone Dealer</small></span></Button>
       <Button variant="ghost" onClick={() => setOpen('toilet')}><Shield /><span>Guard the door<small>Earn Gold on duty</small></span></Button>

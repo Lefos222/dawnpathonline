@@ -4286,8 +4286,7 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
 .staged-tavern .tavern-spot.tavern-dealer { left: 26%; top: 40%; width: 10%; height: 20%; }
 .staged-tavern .tavern-sign { border-color: var(--blood-bright); background: color-mix(in oklab, var(--background) 88%, transparent); padding: 5px 10px; box-shadow: 0 3px 12px var(--background); letter-spacing: .08em; }
 .staged-tavern .tavern-bubble { border-color: var(--blood-bright); }
-.tavern-business { position: absolute; z-index: 6; left: 3%; right: 3%; bottom: 3%; display: grid; grid-template-columns: minmax(100px,.8fr) repeat(3,minmax(0,1fr)); gap: 8px; padding: 10px; border: 1px solid var(--blood-bright); background: linear-gradient(110deg, color-mix(in oklab,var(--primary) 24%,var(--background)), color-mix(in oklab,var(--background) 93%,transparent)); box-shadow: 0 0 0 3px color-mix(in oklab,var(--background) 75%,transparent), 0 8px 25px var(--background); }
-.tavern-business-heading { display: flex; flex-direction: column; justify-content: center; padding: 0 6px; font-family: var(--font-heading); font-size: calc(12px * var(--ui-text-scale)); color: var(--gold); }
+.tavern-business { position: absolute; z-index: 6; left: 3%; right: 3%; bottom: 3%; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; padding: 10px; border: 1px solid var(--blood-bright); background: linear-gradient(110deg, color-mix(in oklab,var(--primary) 24%,var(--background)), color-mix(in oklab,var(--background) 93%,transparent)); box-shadow: 0 0 0 3px color-mix(in oklab,var(--background) 75%,transparent), 0 8px 25px var(--background); }
 .tavern-business small { display: block; margin-top: 3px; font-family: var(--font-story); font-size: calc(12px * var(--ui-text-scale)); color: var(--muted-foreground); font-weight: 400; }
 .dawn-app .tavern-business > button { height: auto; min-height: 56px; display: grid; grid-template-columns: 24px minmax(0,1fr); gap: 10px; justify-content: start; padding: 8px 12px; white-space: normal; text-align: left; border: 1px solid color-mix(in oklab,var(--blood-bright) 42%,transparent); background: color-mix(in oklab,var(--card) 76%,transparent); color: var(--gold); font-family: var(--font-heading); font-size: calc(12px * var(--ui-text-scale)); }
 .tavern-business > button svg { width: 23px; height: 23px; color: var(--blood-bright); }
@@ -4319,8 +4318,6 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
 }
 @media (max-width:900px) {
   .tavern-business { left: 10px; right: 10px; bottom: max(18px,env(safe-area-inset-bottom)); grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; padding: 8px; }
-  .tavern-business-heading { grid-column: 1/-1; flex-direction: row; align-items: center; justify-content: space-between; font-size: 10px; }
-  .tavern-business-heading small { font-size: 11px; margin: 0; }
   .dawn-app .tavern-business > button { grid-template-columns: minmax(0,1fr); justify-items: center; text-align: center; min-height: 78px; padding: 8px 3px; font-size: 10px; gap: 5px; }
   .tavern-business > button small { font-size: 10px; }
   .dawn-app .staged-tavern .tavern-refill { bottom: 157px; right: 12px; }
