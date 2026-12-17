@@ -1,0 +1,35 @@
+import a0 from '@/assets/gear-v12/horde-0-0.webp.asset.json';
+import a1 from '@/assets/gear-v12/horde-0-1.webp.asset.json';
+import a2 from '@/assets/gear-v12/horde-0-2.webp.asset.json';
+import a3 from '@/assets/gear-v12/horde-0-3.webp.asset.json';
+import a4 from '@/assets/gear-v12/horde-0-4.webp.asset.json';
+import a5 from '@/assets/gear-v12/horde-1-0.webp.asset.json';
+import a6 from '@/assets/gear-v12/horde-1-1.webp.asset.json';
+import a7 from '@/assets/gear-v12/horde-1-2.webp.asset.json';
+import a8 from '@/assets/gear-v12/horde-2-0.webp.asset.json';
+import a9 from '@/assets/gear-v12/horde-2-1.webp.asset.json';
+import a10 from '@/assets/gear-v12/horde-2-2.webp.asset.json';
+import a11 from '@/assets/gear-v12/horde-3-0.webp.asset.json';
+import a12 from '@/assets/gear-v12/horde-3-1.webp.asset.json';
+import a13 from '@/assets/gear-v12/horde-3-2.webp.asset.json';
+import a14 from '@/assets/gear-v12/horde-4-0.webp.asset.json';
+import a15 from '@/assets/gear-v12/horde-4-1.webp.asset.json';
+import a16 from '@/assets/gear-v12/horde-4-2.webp.asset.json';
+import a17 from '@/assets/gear-v12/horde-5-0.webp.asset.json';
+import a18 from '@/assets/gear-v12/horde-5-1.webp.asset.json';
+import a19 from '@/assets/gear-v12/horde-5-2.webp.asset.json';
+import a20 from '@/assets/gear-v12/horde-6-0.webp.asset.json';
+import a21 from '@/assets/gear-v12/horde-6-1.webp.asset.json';
+import a22 from '@/assets/gear-v12/horde-6-2.webp.asset.json';
+import a23 from '@/assets/gear-v12/horde-7-0.webp.asset.json';
+import a24 from '@/assets/gear-v12/horde-7-1.webp.asset.json';
+import a25 from '@/assets/gear-v12/horde-7-2.webp.asset.json';
+import a26 from '@/assets/gear-v12/horde-8-0.webp.asset.json';
+import a27 from '@/assets/gear-v12/horde-8-1.webp.asset.json';
+import a28 from '@/assets/gear-v12/horde-8-2.webp.asset.json';
+import a29 from '@/assets/gear-v12/horde-9-0.webp.asset.json';
+import a30 from '@/assets/gear-v12/horde-9-1.webp.asset.json';
+import a31 from '@/assets/gear-v12/horde-9-2.webp.asset.json';
+
+/** Pictures for the second generated collection in `equipment-legion.ts`, keyed `horde-<slot>-<piece>`. */
+export const hordeGearArt:Record<string,string>={'horde-0-0':a0.url,'horde-0-1':a1.url,'horde-0-2':a2.url,'horde-0-3':a3.url,'horde-0-4':a4.url,'horde-1-0':a5.url,'horde-1-1':a6.url,'horde-1-2':a7.url,'horde-2-0':a8.url,'horde-2-1':a9.url,'horde-2-2':a10.url,'horde-3-0':a11.url,'horde-3-1':a12.url,'horde-3-2':a13.url,'horde-4-0':a14.url,'horde-4-1':a15.url,'horde-4-2':a16.url,'horde-5-0':a17.url,'horde-5-1':a18.url,'horde-5-2':a19.url,'horde-6-0':a20.url,'horde-6-1':a21.url,'horde-6-2':a22.url,'horde-7-0':a23.url,'horde-7-1':a24.url,'horde-7-2':a25.url,'horde-8-0':a26.url,'horde-8-1':a27.url,'horde-8-2':a28.url,'horde-9-0':a29.url,'horde-9-1':a30.url,'horde-9-2':a31.url};

@@ -15,9 +15,24 @@ const slots:[string,string[],string[]][]=[
  ['Cloak',['Shroud','Cape','Pall'],['res','spd','arm','agi','lck']],
 ];
 const classes=['Bloodwarrior','Necromancer','Plague Bringer','Shadow Assassin','MageKnight'];
-export const legionGear=():CatalogItem[]=>themes.flatMap((theme,t)=>slots.map(([slot,nouns,stats],s)=>{
+/** Second collection (catalog IDs 856-1155): thirty more sets built from new kinds of pieces, pictures in `horde-assets.ts`. */
+const themes2=['Barrowborn','Charnel','Deathless','Eldritch','Famine','Grimhollow','Harrowed','Inquisitor','Jackal','Kraken','Leechlord','Marrow','Nocturne','Ossuary','Penitent','Revenant','Sepulchral','Tyrant','Undying','Vesper','Warlock','Zealot','Banshee','Cursed','Dirge','Executioner','Gloom','Heretic','Mortuary','Nightmare'];
+const slots2:[string,string[],string[]][]=[
+ ['Main Hand',['Flail','Spear','War Axe','Twin Daggers','Crossbow'],['str','mag','agi','wis','pen']],
+ ['Head',['Horned Helm','Deathmask','Circlet'],['arm','res','wis','mag','vit']],
+ ['Chest',['Brigandine','Vestments','Bone Cuirass'],['vit','arm','res','str']],
+ ['Gloves',['Claw Gauntlets','Bracers','Mitts'],['pre','str','agi','pen','lee']],
+ ['Boots',['Greaves','Sandals','Warboots'],['spd','agi','lck','vit']],
+ ['Off-Hand / Relic',['Buckler','Candle Skull','Orb'],['arm','res','mag','wis','str']],
+ ['Amulet',['Torc','Medallion','Rosary'],['lee','vit','mag','wis','lck']],
+ ['Ring',['Serpent Coil','Talon Ring','Bloodstone'],['lck','pre','pen','str','agi']],
+ ['Talisman',['Totem','Blood Phial','Runestone'],['res','wis','lee','spd','mag']],
+ ['Cloak',['Mantle','Wingcloak','Wolf Pelt'],['res','spd','arm','agi','lck']],
+];
+const build=(names:string[],table:[string,string[],string[]][],prefix:string):CatalogItem[]=>names.flatMap((theme,t)=>table.map(([slot,nouns,stats],s)=>{
  const stat=stats[(t+s)%stats.length]??'vit';
  const tier=t%4;
  const shop=s>=5||s===0&&(stat==='mag'||stat==='wis')?'The Alchemist':'The Armory';
- return {name:`${theme} ${nouns[(t+s)%nouns.length]}`,art:`legion-${s}-${(t+s)%nouns.length}`,slot,stat,class:classes[t%classes.length]??'Bloodwarrior',requiredLevel:[1,5,12,25][tier]??1,shop,tier};
+ return {name:`${theme} ${nouns[(t+s)%nouns.length]}`,art:`${prefix}-${s}-${(t+s)%nouns.length}`,slot,stat,class:classes[t%classes.length]??'Bloodwarrior',requiredLevel:[1,5,12,25][tier]??1,shop,tier};
 }));
+export const legionGear=():CatalogItem[]=>build(themes,slots,'legion').concat(build(themes2,slots2,'horde'));

@@ -358,6 +358,13 @@
       "when": 1797469230734,
       "tag": "0050_legion_gear_500_with_art",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1797469692760,
+      "tag": "0051_horde_gear_300",
+      "breakpoints": true
     }
   ]
 }

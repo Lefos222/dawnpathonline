@@ -20,4 +20,4 @@
 - Soldier kinds, prices and percentages live in `dawn_soldiers()` (database) and `soldierDefinitions` (`castle-rules.ts`); `dawn_castle` recruiting and `dawn_raid` attack, plunder and losses read that one list, so add or retune a soldier in both places together.
 - Petal prices on shop gear come from `gearPetals(seed, index)` in `game-rules.ts` and `dawn_shop_petals` in the database (same hash, same shipment seed); `gearbuy` charges both Gold and Petals, so change the two together.
 - The wolf howl is one timer (`scheduleWolfHowls` in `game-audio.ts`, every fifteen minutes) started once by `dawn-game.tsx`; never start another.
-- `legionGear` (`equipment-legion.ts`, catalog IDs 356-855) is generated from a theme list; regenerate its `gear_catalog` rows from `gearCatalog` whenever the generator changes, and append further sets after it.
+- `legionGear` (`equipment-legion.ts`, catalog IDs 356-1155) is generated from two theme lists, the second appended after the first; regenerate its `gear_catalog` rows from `gearCatalog` whenever the generator changes, and append further sets after it.
