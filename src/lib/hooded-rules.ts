@@ -29,3 +29,14 @@ const containers = ['Pinch', 'Handful', 'Pouch', 'Jar', 'Casket', 'Coffer', 'Rel
 export const hoodedAmount = (ware: HoodedWare, pack: HeartPack, level: number) =>
   ware === 'hearts' ? pack.hearts : ware === 'petals' ? pack.hearts * 2 : Math.floor(pack.hearts * 20 * Math.max(1, level) ** 0.6);
 export const hoodedPackName = (ware: HoodedWare, index: number) => `${index === heartPacks.length - 1 ? 'The Hooded One’s' : index === 0 ? 'A' : 'A'} ${containers[index] ?? 'Pouch'}${index === heartPacks.length - 1 ? '' : ` of ${hoodedWares.find(w => w.ware === ware)?.noun ?? 'Hearts'}`}`;
+
+/** VIP packs on the stall. Display only, like every other ware here: no perk is active and nothing can be bought until payments are verified. */
+export type VipPack = { name: string; days: number; euros: number; perks: string[] };
+export const vipPacks: VipPack[] = [
+  { name: 'VIP Special Pack', days: 28, euros: 8.99, perks: ['Free extra Blood refills at the Inn every day, with no Petal cost', '2 free steeds of your choice, 14 days each, enough for all 28 days on the fastest steed'] },
+  { name: 'VIP Premium', days: 14, euros: 9.99, perks: ['3 free spins on the Wheel of Fate every day', 'Up to 3 free new shipments a day in both the Weapon Shop and the Magic Shop'] },
+  { name: 'VIP Petal Collector', days: 14, euros: 2.99, perks: ['50 Red Petals at once', '5 Red Petals a day delivered to your mailbox'] },
+  { name: 'VIP Petal Farmer', days: 28, euros: 24.99, perks: ['500 Red Petals at once', '10 Red Petals a day delivered to your mailbox'] },
+];
+/** Every Petal a pack hands over across its whole run; zero for packs that give none. */
+export const vipPetals = (pack: VipPack) => { const upfront = /^(\d+) Red Petals at once/.exec(pack.perks[0] ?? ''); const daily = /^(\d+) Red Petals a day/.exec(pack.perks[1] ?? ''); return upfront && daily ? Number(upfront[1]) + Number(daily[1]) * pack.days : 0; };

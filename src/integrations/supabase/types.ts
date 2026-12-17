@@ -695,6 +695,31 @@ export type Database = {
           },
         ]
       }
+      instagram_claims: {
+        Row: {
+          account_id: string
+          created_at: string
+          decided_at: string | null
+          handle: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          created_at?: string
+          decided_at?: string | null
+          handle: string
+          status?: string
+        }
+        Update: {
+          account_id?: string
+          created_at?: string
+          decided_at?: string | null
+          handle?: string
+          status?: string
+        }
+        Relationships: []
+      }
       private_letters: {
         Row: {
           body: string
@@ -833,6 +858,25 @@ export type Database = {
           },
         ]
       }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       wheel_spins: {
         Row: {
           amount: number
@@ -944,6 +988,10 @@ export type Database = {
       dawn_game: { Args: { p_action: string; p_payload?: Json }; Returns: Json }
       dawn_gold_scale: { Args: { p_level: number }; Returns: number }
       dawn_guess: { Args: { p_payload: Json }; Returns: Json }
+      dawn_instagram: {
+        Args: { p_action: string; p_payload?: Json }
+        Returns: Json
+      }
       dawn_loadout: {
         Args: { p_action: string; p_payload: Json }
         Returns: Json
@@ -988,9 +1036,16 @@ export type Database = {
         }[]
       }
       dawn_wheel: { Args: { p_action: string; p_payload: Json }; Returns: Json }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "moderator" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1117,6 +1172,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "moderator", "user"],
+    },
   },
 } as const

@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { HoodedPanel } from '@/components/game/hooded-panel';
 import type { Character, GameResponse } from '@/lib/game-rules';
 
+vi.mock('@/components/game/instagram-follow', () => ({ InstagramFollow: () => null }));
+
 const hero = { level: 4, gold: 100, bloodstones: 5, hearts: 20 } as Character;
 const paid = { result: { title: 'The Hooded One pays his gift', gift: { gold: 5000, petals: 5, hearts: 10 } } } as unknown as GameResponse;
 

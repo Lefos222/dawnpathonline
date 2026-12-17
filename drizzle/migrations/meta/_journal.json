@@ -302,6 +302,20 @@
       "when": 1797465634408,
       "tag": "0042_strict_daily_board",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797466620488,
+      "tag": "0043_instagram_follow_approval",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797466632821,
+      "tag": "0044_instagram_follow_policy_tidy",
+      "breakpoints": true
     }
   ]
 }
