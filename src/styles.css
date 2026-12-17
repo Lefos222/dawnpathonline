@@ -4266,3 +4266,10 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
   .forge-foot .forge-error { grid-column: 1 / -1; order: -1; }
   .forge-foot .forge-back { width: auto; min-height: 50px; }
 }
+
+/* The Hooded One's invitation and the gift mark on his menu entry */
+.herald-visit { align-self:flex-start; min-height:34px; margin-top:4px; padding:0 12px; font-size:calc(11px * var(--ui-text-scale)); }
+.reference-nav-button.has-surprise { position:relative; }
+.reference-nav-button.has-surprise::after { content:''; position:absolute; top:50%; right:30px; width:9px; height:9px; margin-top:-4.5px; border-radius:50%; background:var(--blood-bright); border:1px solid var(--gold); box-shadow:0 0 8px var(--blood-bright); animation:forge-pulse 2.4s ease-in-out infinite; pointer-events:none; }
+@media (max-width: 900px) { .herald-visit { min-height:44px; } }
+@media (prefers-reduced-motion: reduce) { .reference-nav-button.has-surprise::after { animation:none; } }

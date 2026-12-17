@@ -26,6 +26,7 @@ import { TavernScene } from './tavern-scene';
 import { WheelRoom } from './wheel-room';
 import { DailyBoard } from './daily-board';
 import { WeekendHerald } from './weekend-herald';
+import { HoodedHerald } from './hooded-herald';
 import { CharacterCreation } from './character-creation';
 import { HeroOpening } from './hero-opening';
 import { boardClaimable } from '@/lib/board-rules';
@@ -103,10 +104,14 @@ export function DawnGame() {
   useEffect(() => { if (giftReady && enteredUser && !greeted.current) { greeted.current = true; setGifts(true); } }, [giftReady, enteredUser]);
   const [herald, setHerald] = useState(false);
   const heralded = useRef(false);
-  const closeHerald = useCallback(() => setHerald(false), []);
+  const [whisper, setWhisper] = useState(false);
+  const whispered = useRef(false);
+  // When the Count leaves, the Hooded One whispers once per visit about the codes and surprises at his stall.
+  const closeHerald = useCallback(() => { setHerald(false); if (!whispered.current) { whispered.current = true; setWhisper(true); } }, []);
+  const closeWhisper = useCallback(() => setWhisper(false), []);
   // The Count rises once per visit to remind the player about the weekend event, then leaves.
   useEffect(() => {
-    if (!enteredUser) { heralded.current = false; return; }
+    if (!enteredUser) { heralded.current = false; whispered.current = false; return; }
     if (!character || now <= 0 || heralded.current) return;
     heralded.current = true;
     setHerald(true);
@@ -202,7 +207,7 @@ export function DawnGame() {
   if(enteredUser!==user.id&&heroes.length>0&&!newHero)return <CharacterGate roster={heroes} picked={pickedHero} title={wornTitle} busy={gateBusy} error={gateError} onPick={id=>{setGateError('');setPickedHero(id);}} onEnter={hero=>void enterAs(hero)} onNew={()=>{void (async()=>{if(await rosterDo('release')){setNewHero(true);setCreationOpen(true);}})();}} onDelete={(hero,typed)=>{void (async()=>{if(await rosterDo('delete',hero,typed))setPickedHero('');})();}} onSwitch={()=>void supabase.auth.signOut()}/>;
   return <div className="dawn-app">
     {opening&&<HeroOpening name={opening} onDone={()=>setOpening('')}/>}
-    <ReferenceStage location={location} character={character} characterArt={characterArt} creation={creationOpen} signedIn={!!user} onGo={name=>{if(character){setCreationOpen(false);go(name);}}} onCreation={()=>setCreationOpen(true)} onSignIn={()=>setAuthOpen(true)} onSettings={()=>setSettingsOpen(true)} onCloseCreation={()=>{if(character)setCreationOpen(false);}} onRefill={()=>act('refill')} busy={busy} title={wornTitle} worldLayer={creationOpen||!character||result?undefined:<>{herald&&<WeekendHerald now={now+offset} onClose={closeHerald}/>}{gifts&&<DailyBoard character={character} now={now+offset} busy={busy} run={action=>run(action)} onClose={()=>setGifts(false)}/>}{location==='The Inn'?<TavernScene character={character} busy={busy} act={act} boardOpen={board} onBoard={()=>setBoard(open=>!open)} giftReady={giftReady} onGifts={()=>setGifts(true)} onRefill={()=>act('refill')}/>:location==='The Castle'?<CastlePanel character={character} castle={lands.data?.castle} busy={busy} now={now+offset} run={run}/>:location==='Wheel of Fate'?<WheelRoom character={character} spins={lands.data?.wheel?.spins} run={run} onLeave={()=>go('The Inn')}/>:undefined}</>} creationChildren={<CharacterCreation busy={busy} error={error} onCreate={payload=>act('create',payload)} onBack={heroes.length>0?()=>{setError('');setNewHero(false);setEnteredUser(null);}:undefined}/>}>
+    <ReferenceStage location={location} character={character} characterArt={characterArt} creation={creationOpen} signedIn={!!user} onGo={name=>{if(character){setCreationOpen(false);go(name);}}} onCreation={()=>setCreationOpen(true)} onSignIn={()=>setAuthOpen(true)} onSettings={()=>setSettingsOpen(true)} onCloseCreation={()=>{if(character)setCreationOpen(false);}} onRefill={()=>act('refill')} busy={busy} title={wornTitle} worldLayer={creationOpen||!character||result?undefined:<>{herald&&<WeekendHerald now={now+offset} onClose={closeHerald}/>}{whisper&&!herald&&character&&location!=='The Hooded One'&&<HoodedHerald name={character.name} onVisit={()=>{setWhisper(false);go('The Hooded One');}} onClose={closeWhisper}/>}{gifts&&<DailyBoard character={character} now={now+offset} busy={busy} run={action=>run(action)} onClose={()=>setGifts(false)}/>}{location==='The Inn'?<TavernScene character={character} busy={busy} act={act} boardOpen={board} onBoard={()=>setBoard(open=>!open)} giftReady={giftReady} onGifts={()=>setGifts(true)} onRefill={()=>act('refill')}/>:location==='The Castle'?<CastlePanel character={character} castle={lands.data?.castle} busy={busy} now={now+offset} run={run}/>:location==='Wheel of Fate'?<WheelRoom character={character} spins={lands.data?.wheel?.spins} run={run} onLeave={()=>go('The Inn')}/>:undefined}</>} creationChildren={<CharacterCreation busy={busy} error={error} onCreate={payload=>act('create',payload)} onBack={heroes.length>0?()=>{setError('');setNewHero(false);setEnteredUser(null);}:undefined}/>}>
     <div key={location} className={`reference-content ${creationOpen?'hidden':''} ${['The Inn','The Castle','Wheel of Fate','Cathedral'].includes(location)?'scene-clear':''}`}>
       {error && <div role="alert" className="game-error">{error}<Button variant="ghost" size="icon" aria-label="Dismiss error" onClick={() => setError('')}><X/></Button></div>}
       {state.error && <div className="game-error" role="alert">Your character could not be loaded.<Button variant="ghost" onClick={() => state.refetch()}>Try again</Button></div>}
