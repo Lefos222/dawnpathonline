@@ -316,6 +316,13 @@
       "when": 1797466632821,
       "tag": "0044_instagram_follow_policy_tidy",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1797467070589,
+      "tag": "0045_instagram_reward_paid_on_request",
+      "breakpoints": true
     }
   ]
 }

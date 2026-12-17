@@ -8,9 +8,8 @@ import { instagramReward, type FollowState } from '@/lib/redeem-rules';
 type Ask = { action: 'request'; handle: string } | { action: 'approve' | 'reject'; account: string };
 
 /**
- * The Instagram follow reward. A player leaves their Instagram name and waits; the Gold is paid by the
- * database only when a game owner approves the request, so opening the page alone pays nothing.
- * Game owners also see the waiting list here.
+ * The Instagram follow reward. A player follows, sends their Instagram name and the database pays the Gold
+ * at once, once per account and once per Instagram name. The follow itself is taken on trust (the owner's choice).
  */
 export function InstagramFollow({ characterId }: { characterId: string }) {
   const call = useServerFn(followReward);
@@ -24,7 +23,7 @@ export function InstagramFollow({ characterId }: { characterId: string }) {
     onMutate: () => setNote(''),
     onSuccess: (next: FollowState, ask) => {
       qc.setQueryData(key, next);
-      if (ask.action === 'request') { setName(''); }
+      if (ask.action === 'request') { setName(''); setNote(next.paid ? `Thank you for following. The Hooded One pays ${next.paid.toLocaleString()} Gold.` : 'Thank you for following.'); void qc.invalidateQueries({ queryKey: ['dawn-character'] }); }
       if (ask.action === 'approve') { setNote(next.paid ? `Approved. ${next.paid.toLocaleString()} Gold was paid.` : 'Approved. This account had already been paid.'); void qc.invalidateQueries({ queryKey: ['dawn-character'] }); }
       if (ask.action === 'reject') setNote('Refused. The player can send a name again.');
     },
@@ -37,14 +36,14 @@ export function InstagramFollow({ characterId }: { characterId: string }) {
   function submit(event: FormEvent) { event.preventDefault(); if (name.trim()) send.mutate({ action: 'request', handle: name }); }
   return <div className="hooded-follow-wrap">
     <div className="hooded-follow">
-      <p><strong>Follow DawnPath on Instagram</strong><span>{paid ? 'Reward paid. Thank you for following.' : waiting ? `@${claim?.handle} is waiting to be checked. The Gold arrives once your follow is confirmed.` : claim?.status === 'rejected' ? `We could not find @${claim.handle} among our followers. Follow, then send your name again.` : `${instagramReward.gold.toLocaleString()} Gold, once per account, after your follow is confirmed`}</span></p>
+      <p><strong>Follow DawnPath on Instagram</strong><span>{paid ? 'Reward paid. Thank you for following.' : waiting ? `@${claim?.handle} is waiting to be checked. The Gold arrives once your follow is confirmed.` : claim?.status === 'rejected' ? `We could not find @${claim.handle} among our followers. Follow, then send your name again.` : `Follow us, then send your Instagram name for ${instagramReward.gold.toLocaleString()} Gold, once per account`}</span></p>
       {!paid && <a className="hooded-follow-link" href={instagramReward.url} target="_blank" rel="noopener noreferrer">Open Instagram</a>}
       {state && !paid && !waiting && <form className="hooded-follow-form" onSubmit={submit}>
         <input aria-label="Your Instagram name" value={name} onChange={e => setName(e.target.value)} placeholder="Your Instagram name" maxLength={60} autoComplete="off" autoCapitalize="none" spellCheck={false} />
         <Button className="gothic-button" type="submit" disabled={send.isPending || !name.trim()}>Send</Button>
       </form>}
     </div>
-    {state?.admin && <div className="hooded-requests" aria-label="Instagram follow requests">
+    {state?.admin && state.requests.length > 0 && <div className="hooded-requests" aria-label="Instagram follow requests">
       <strong>Follow requests waiting: {state.requests.length}</strong>
       {state.requests.length > 0 && <ul>{state.requests.map(request => <li key={request.account}>
         <a href={`https://www.instagram.com/${request.handle}`} target="_blank" rel="noopener noreferrer">@{request.handle}</a>
