@@ -4310,8 +4310,9 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
 .gamble-dialog input { min-height: 44px; width: 100%; text-align: center; border: 1px solid var(--blood-bright); background: var(--card); color: var(--gold); font-size: 18px; }
 .toilet-dialog .toilet-hours { width: 100%; padding: 12px; border: 1px solid color-mix(in oklab,var(--blood-bright) 40%,transparent); background: var(--card); }
 @container stage (max-aspect-ratio: 4/3) {
-  .staged-tavern .tavern-tall-art { object-position: 50% center !important; }
-  .staged-tavern .tavern-plane { left: 50%; transform: translate(-50%,-50%); }
+  /* Fit the full upright hall: cover crops the keeper off narrow phones. */
+  .staged-tavern .tavern-tall-art { object-fit: contain; object-position: 50% center !important; }
+  .staged-tavern .tavern-plane { left: 50%; width: min(100cqw, 66.667cqh); height: min(100cqh, 150cqw); transform: translate(-50%,-50%); }
   .staged-tavern .tavern-spot.tavern-keeper { left: 85%; top: 29%; width: 14%; height: 15%; }
   .staged-tavern .tavern-spot.tavern-door { left: 32%; top: 26%; width: 10%; height: 13%; }
   .staged-tavern .tavern-spot.tavern-dealer { left: 20%; top: 38%; width: 15%; height: 16%; }
