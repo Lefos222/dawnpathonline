@@ -4326,10 +4326,14 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
   .dawn-app .staged-tavern .tavern-refill { bottom: 157px; right: 12px; }
   .dawn-app .staged-tavern .tavern-gifts { top: 108px; right: 12px; }
   .dawn-app .inn-contracts.tavern-board, .dawn-app .gamble-dialog.tavern-dialog, .dawn-app .toilet-dialog.tavern-dialog { position: absolute !important; max-height: 86dvh; padding: 12px !important; }
-  .dawn-app .inn-contracts.tavern-board { gap: 8px !important; }
+  /* A short phone cannot fit the whole board: scroll it instead of spilling the accept button out of the frame. */
+  .dawn-app .inn-contracts.tavern-board { gap: 8px !important; overflow-y: auto; overscroll-behavior: contain; }
+  .inn-contracts > header, .inn-contracts .contract-innkeeper-line, .inn-contracts .contract-tabs, .inn-contracts .inn-contract-card, .inn-contracts .contract-drop, .inn-contracts > .gothic-button { flex: none; }
   .inn-contracts .inn-contract-card { grid-template-columns: 64px minmax(0,1fr); gap: 9px; padding: 9px; }
   .inn-contracts .inn-contract-enemy { width: 64px; height: 90px; }
-  .inn-contracts .contract-tabs > button[role=tab] { flex-direction: column; justify-content: center; gap: 3px; padding: 5px 2px; text-align: center; }
-  .inn-contracts .contract-tabs > button[role=tab] img { width: 30px; height: 30px; }
-  .inn-contracts .contract-tabs > button[role=tab] span { font-size: 10px; }
+  .inn-contracts .contract-tabs { gap: 4px; }
+  .inn-contracts .contract-tabs > button[role=tab] { flex-direction: column; justify-content: center; gap: 3px; padding: 6px 3px; text-align: center; }
+  .inn-contracts .contract-tabs > button[role=tab] img { width: 28px; height: 28px; }
+  .inn-contracts .contract-tabs > button[role=tab] span { justify-items: center; gap: 1px; font-size: 11px; line-height: 1.15; }
+  .inn-contracts .contract-tabs > button[role=tab] small { font-size: 9px; }
 }
