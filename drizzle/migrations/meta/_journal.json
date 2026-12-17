@@ -351,6 +351,13 @@
       "when": 1797469044913,
       "tag": "0049_legion_gear_300",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1797469230734,
+      "tag": "0050_legion_gear_500_with_art",
+      "breakpoints": true
     }
   ]
 }
