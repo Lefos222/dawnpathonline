@@ -2433,7 +2433,7 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
   .touch-menu-toggle span { font-family: var(--font-heading); font-size:calc(9px * var(--ui-text-scale)); letter-spacing: 0.08em; text-transform: uppercase; }
   .dawn-app .reference-stage:not(.reference-creating) .reference-logo-hit.menu-brand { position: relative !important; inset: auto !important; width: 100% !important; height: auto !important; }
   .dawn-app .reference-stage:not(.reference-creating) .reference-player.player-card { position: relative !important; inset: auto !important; width: 100% !important; height: auto !important; }
-  .dawn-app .reference-stage:not(.reference-creating) .reference-nav { display: flex !important; position: static !important; inset: auto !important; width: auto !important; padding: 2px 2px 8px 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+  .dawn-app .reference-stage:not(.reference-creating) .reference-nav { display: flex !important; position: static !important; inset: auto !important; width: auto !important; min-height: 0 !important; overflow-y: auto !important; overscroll-behavior: contain; padding: 2px 2px 8px 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
   .dawn-app .reference-world { width: 100% !important; height: 100dvh; }
   .dawn-app .reference-content { margin: 0; }
   .reference-mobile-logo { display: none !important; }
@@ -3018,7 +3018,7 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
 .astr-intro-sub { margin-top: 10px; font-size:calc(13px * var(--ui-text-scale)); letter-spacing: .5em; text-transform: uppercase; animation: astr-in-text 1s 1.4s ease both; }
 @keyframes astr-in-logo { from { opacity: 0; transform: scale(.3) rotate(-25deg); } to { opacity: 1; transform: none; } }
 @keyframes astr-in-ring { from { opacity: .9; transform: scale(.5); } to { opacity: 0; transform: scale(6); } }
-@keyframes astr-in-text { from { opacity: 0; transform: translateY(14px); letter-spacing: .8em; } to { opacity: 1; transform: none; } }
+@keyframes astr-in-text { from { opacity: 0; transform: translateY(14px); letter-spacing: .14em; } to { opacity: 1; transform: none; letter-spacing: 0; } }
 
 .astrion .astr-accent { color: var(--astr-glow); }
 .astrion .astr-muted { color: var(--astr-muted); }
@@ -3027,7 +3027,7 @@ html:has(.dawn-app),body:has(.dawn-app) { height:100%; overflow:hidden; }
 .astr-intro:not(.astr-intro-playing) .astr-intro-name,
 .astr-intro:not(.astr-intro-playing) .astr-intro-sub { animation: none; }
 .astr-intro-skip { position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); color: var(--astr-muted); }
-@media (max-width: 600px) { .astr-intro-name { font-size:calc(24px * var(--ui-text-scale)); } .astr-intro-name span { display: block; margin-top: 8px; } }
+@media (max-width: 600px) { .astr-intro-name { font-size: min(calc(24px * var(--ui-text-scale)), 7.2vw); } .astr-intro-name span { display: block; margin-top: 8px; } }
 
 /* ===== Inn v3: the Innkeeper, guests and toilet door are painted in; buttons ride a plane locked to the painting ===== */
 .tavern-tall-art { display: none; }
@@ -4314,6 +4314,8 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
   .staged-tavern .tavern-tall-art { object-fit: contain !important; object-position: 50% center !important; }
   .staged-tavern .tavern-plane { left: 50%; width: min(100cqw, 66.667cqh); height: min(100cqh, 150cqw); transform: translate(-50%,-50%); }
   .staged-tavern .tavern-spot.tavern-keeper { left: 85%; top: 29%; width: 14%; height: 15%; }
+  /* The keeper stands at the right edge; anchor its label inside the hall instead of centring it off-screen. */
+  .staged-tavern .tavern-spot.tavern-keeper .tavern-sign { left: auto; right: 0; transform: none; }
   .staged-tavern .tavern-spot.tavern-door { left: 32%; top: 26%; width: 10%; height: 13%; }
   .staged-tavern .tavern-spot.tavern-dealer { left: 20%; top: 38%; width: 15%; height: 16%; }
 }
