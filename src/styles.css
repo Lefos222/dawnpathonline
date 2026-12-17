@@ -4273,3 +4273,7 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
 .reference-nav-button.has-surprise::after { content:''; position:absolute; top:50%; right:30px; width:9px; height:9px; margin-top:-4.5px; border-radius:50%; background:var(--blood-bright); border:1px solid var(--gold); box-shadow:0 0 8px var(--blood-bright); animation:forge-pulse 2.4s ease-in-out infinite; pointer-events:none; }
 @media (max-width: 900px) { .herald-visit { min-height:44px; } }
 @media (prefers-reduced-motion: reduce) { .reference-nav-button.has-surprise::after { animation:none; } }
+
+/* World map: bandit camps and beast lairs stand out from roaming enemies */
+.raid-foe.is-kind-camp { border-color: var(--gold) !important; box-shadow: 0 0 14px color-mix(in oklab, var(--gold) 55%, transparent); }
+.raid-foe.is-kind-lair { width: 84px; height: 84px; border-color: var(--blood-bright) !important; box-shadow: 0 0 22px color-mix(in oklab, var(--blood-bright) 75%, transparent); }

@@ -16,7 +16,7 @@ export function HoodedHerald({ name, onVisit, onClose }: { name: string; onVisit
     <img className="herald-face" src={openingArt.hooded} alt="" draggable={false} />
     <div className="herald-words">
       <span className="herald-name">The Hooded One</span>
-      <p>“Psst, {name}. Come to my stall. I keep gift codes, a reward for following us on Instagram, and other surprises.”</p>
+      <p>“Psst, {name}. Come to my stall. I keep gift codes, a reward for following us on Instagram, and other surprises. Try DAWNPATHGIFT, for example… it might work.”</p>
       <Button className="gothic-button herald-visit" onClick={onVisit}>Visit the Hooded One</Button>
     </div>
     <Button variant="ghost" size="icon" className="herald-close" aria-label="Dismiss the Hooded One’s invitation" onClick={onClose}><X /></Button>

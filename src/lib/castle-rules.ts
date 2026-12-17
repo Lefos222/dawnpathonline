@@ -12,7 +12,7 @@ export type CastleState = {
   army?: { vampire?: number; werewolf?: number; ghoul?: number; banshee?: number; gargoyle?: number; knight?: number };
 };
 export type CastleGain = { kind: 'wood' | 'stone' | 'gold' | 'xp'; amount: number };
-export const castleMaxLevel = 20;
+export const castleMaxLevel = 100;
 export const castleBufferHours = 8;
 export const castleDefinitions: Record<CastleBuilding, { name: string; blurb: string; wood: number; stone: number; gold: number }> = {
   keep: { name: 'The Keep', blurb: 'The heart of your castle. No other building may rise above it.', wood: 40, stone: 50, gold: 100 },

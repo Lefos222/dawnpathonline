@@ -330,6 +330,20 @@
       "when": 1797467260359,
       "tag": "0046_rewards_for_every_hero",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1797467754210,
+      "tag": "0047_endless_catacombs_taller_castle",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1797467829838,
+      "tag": "0048_map_camps_and_lairs",
+      "breakpoints": true
     }
   ]
 }

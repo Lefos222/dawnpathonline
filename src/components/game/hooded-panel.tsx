@@ -52,7 +52,7 @@ export function HoodedPanel({ character, busy, redeem }: { character: Character 
         <Button className="gothic-button" type="submit" disabled={busy || !code}>{busy ? 'Redeeming…' : 'Redeem'}</Button>
       </form>}
       {note && <p className="hooded-redeem-note" role="status">{note}</p>}
-      <p className="hooded-note" role="note">Each of your heroes can claim every gift code once. The Hooded One is only showing his prices tonight; his stall is not open for trade yet.</p>
+      <p className="hooded-note" role="note">“Try DAWNPATHGIFT, for example… it might work.” Each of your heroes can claim every gift code once. The Hooded One is only showing his prices tonight; his stall is not open for trade yet.</p>
     </footer>
   </section>;
 }

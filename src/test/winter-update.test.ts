@@ -59,12 +59,14 @@ describe('winter update rules', () => {
     expect(foeKind(0, 0)).toBe('chest');
     expect(foeKind(-1, 2)).toBe('foe');
     expect(foeKind(0, 5)).toBe('mine');
+    expect(foeKind(0, 3)).toBe('lair');
+    expect(foeKind(1, 3)).toBe('camp');
     expect(foeStrength(10, 4)).toBe(741);
     expect(chestGold(1)).toBe(40);
     expect(mineGold(1)).toBe(108);
   });
   it('ends the Catacombs at one hundred stages with Petals every tenth', () => {
-    expect(catacombStages).toBe(100);
+    expect(catacombStages).toBe(100000);
     expect(catacombMilestonePetals(9)).toBe(5);
     expect(catacombMilestonePetals(10)).toBe(0);
   });

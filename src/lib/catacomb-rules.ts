@@ -8,8 +8,8 @@ import { raceGoldMod, raceHealthMod } from './balance-rules';
 export const catacombBlood = 10;
 export const catacombPageSize = 6;
 export const catacombMonsterCount = 36;
-/** The road ends after one hundred stages; every tenth stage also pays Petals the first time it falls. */
-export const catacombStages = 100;
+/** The road has no end (the database stops only at a far safety bound); every tenth stage also pays Petals the first time it falls. */
+export const catacombStages = 100000;
 export const catacombMilestonePetals = (stage: number) => (stage + 1) % 10 === 0 ? 5 : 0;
 export const catacombStage = (stage: number, race = '') => {
   const enemyLevel = 1 + 2 * stage;

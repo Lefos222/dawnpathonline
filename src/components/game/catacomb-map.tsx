@@ -66,7 +66,7 @@ export function CatacombMap({ character, busy, rest, onFight }: { character: Cha
       </div>
       <nav className="catacomb-pages" aria-label="Map pages">
         <Button variant="ghost" size="icon" aria-label="Earlier part of the road" disabled={page === 0} onClick={() => setPage(page - 1)}><ChevronLeft /></Button>
-        <span>{pageRegions}<small>{pageInfo.depth > 1 ? `Depth ${pageInfo.depth} · ` : ''}Stages {first + 1}–{Math.min(catacombStages, first + catacombPageSize)} of {catacombStages} · {progress} defeated</small></span>
+        <span>{pageRegions}<small>{pageInfo.depth > 1 ? `Depth ${pageInfo.depth} · ` : ''}Stages {first + 1}–{first + catacombPageSize} · endless road · {progress} defeated</small></span>
         <Button variant="ghost" size="icon" aria-label="Further along the road" disabled={first + catacombPageSize > progress || first + catacombPageSize >= catacombStages} onClick={() => setPage(page + 1)}><ChevronRight /></Button>
       </nav>
       <aside className={`catacomb-brief is-${state}`} aria-live="polite">
