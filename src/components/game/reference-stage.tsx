@@ -88,8 +88,8 @@ export function ReferenceStage({ location, character, characterArt, creation, si
     </aside>
     <main className={`reference-world ${!creation && stagedRooms[location] ? `reference-staged staged-${location === 'The Inn' ? 'tavern' : location === 'The Castle' ? 'castle' : 'wheel'}` : ''}`}>
       <div className="scene-stage">
-        <img key={creation ? 'creation' : location} className={`reference-world-art ${(locationArt[location] || stagedRooms[location] || repaintedRooms[location]) && !creation ? 'generated-scene' : ''} ${!creation && paintedKeepers.includes(location) ? 'repainted-scene' : ''}`} src={creation ? gateArt.wide : stagedRooms[location] ?? repaintedRooms[location] ?? locationArt[location] ?? gateArt.wide} alt={`${location} gothic scene`} />
-        {!creation && location === 'The Inn' && <img className="reference-world-art generated-scene tavern-tall-art" src={innHall.tall} alt="" />}
+        <img key={creation ? 'creation' : location} fetchPriority="high" width={1792} height={1008} className={`reference-world-art ${(locationArt[location] || stagedRooms[location] || repaintedRooms[location]) && !creation ? 'generated-scene' : ''} ${!creation && paintedKeepers.includes(location) ? 'repainted-scene' : ''}`} src={creation ? gateArt.wide : stagedRooms[location] ?? repaintedRooms[location] ?? locationArt[location] ?? gateArt.wide} alt={`${location} gothic scene`} />
+        {!creation && location === 'The Inn' && <img className="reference-world-art generated-scene tavern-tall-art" width={1024} height={1536} fetchPriority="high" src={innHall.tall} alt="" />}
         {!creation && livingRooms.includes(location) && <div className="room-plane" key={`life-${location}`}><RoomLife scene={location} /></div>}
         {!creation && location === 'The Castle' && <img className="reference-world-art generated-scene castle-tall-art" src={castleArt.groundsTall} alt="" />}
         <h1 className="sr-only">{creation ? 'Choose your name and character' : location}</h1>

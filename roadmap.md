@@ -1,5 +1,7 @@
 # DAWN PATH
 
+- [x] Remake the Inn with new wide and phone paintings, clearer in-room activities and crimson gothic panels; rewards unchanged. Automatic build passed; no game opening or gameplay tests, as requested.
+
 - [x] Character creation rebuilt (bloodline · hero · class with full kit and painted class emblems), a new hero's opening with the Hooded One in the dark forest, one new talent per class in contract and Catacomb fights, and weekends paying double Gold and Experience with reminders. Not opened in the game, as asked. Arena duels and world-map fights do not use the new talents yet.
 
 - [ ] Deliver the approved downloadable 16:9, six-second Castle teaser (480p, four seconds of generated motion then a two-second logo/website hold). Generation was refused for insufficient credits (about 1.65 credits required); no video was rendered. Awaiting available generation credits and permission to retry.

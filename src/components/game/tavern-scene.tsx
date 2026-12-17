@@ -1,6 +1,6 @@
 import { RoomLife } from './room-life';
 import { useEffect, useState } from 'react';
-import { Droplets, Plus, CalendarDays } from 'lucide-react';
+import { Droplets, Plus, CalendarDays, ScrollText, Dices, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { npcRecording } from '@/lib/npc-recordings';
 import { scheduleNpcVoices } from '@/lib/npc-voice-schedule';
@@ -49,9 +49,15 @@ export function TavernScene({ character, busy, act, boardOpen, onBoard, onRefill
     <div className="tavern-plane">
       <RoomLife scene="innWide" className="life-wide" /><RoomLife scene="innTall" className="life-tall" />
       <Button variant="ghost" data-game-object className="tavern-spot tavern-door" aria-label="Guard the toilet" onClick={() => setOpen('toilet')}><span className="tavern-sign" aria-hidden="true">Toilet</span></Button>
-      <Button variant="ghost" data-game-object className="tavern-spot tavern-keeper" aria-label="Ask the Innkeeper for missions" onClick={() => { greet('keeper'); setOpen(null); onBoard(); }}>{bubbleFor('keeper')}</Button>
+      <Button variant="ghost" data-game-object className="tavern-spot tavern-keeper" aria-label="Ask the Innkeeper for missions" onClick={() => { greet('keeper'); setOpen(null); onBoard(); }}><span className="tavern-sign" aria-hidden="true">Innkeeper</span>{bubbleFor('keeper')}</Button>
       <Button variant="ghost" data-game-object className="tavern-spot tavern-dealer" aria-label="Play cups with the Bone Dealer" onClick={() => { greet('dealer'); setOpen('cups'); }}><span className="tavern-sign" aria-hidden="true">Cups</span>{bubbleFor('dealer')}</Button>
     </div>
+    {!quiet && <nav className="tavern-business" aria-label="Inn activities">
+      <span className="tavern-business-heading">Business after dark<small>Choose your next venture</small></span>
+      <Button variant="ghost" onClick={() => { greet('keeper'); setOpen(null); onBoard(); }}><ScrollText /><span>Contracts<small>Gold & experience</small></span></Button>
+      <Button variant="ghost" onClick={() => { greet('dealer'); setOpen('cups'); }}><Dices /><span>Three cups<small>The Bone Dealer</small></span></Button>
+      <Button variant="ghost" onClick={() => setOpen('toilet')}><Shield /><span>Guard the door<small>Earn Gold on duty</small></span></Button>
+    </nav>}
     {onGifts && <Button variant="outline" className={`tavern-gifts ${giftReady ? 'is-ready' : ''}`} aria-label="Open the daily board" onClick={onGifts}><CalendarDays />Daily board{giftReady && <i aria-hidden="true" />}</Button>}
     <Button variant="outline" className={`blood-refill tavern-refill${freeRefill ? '' : ' paid-refill'}`} aria-label={`Refill ${refillBlood} Blood`} title={freeRefill ? 'Two free refills and your Blood reset daily at midnight, Greek time' : 'Your free refills are spent. One Red Petal restores 20 Blood until midnight, Greek time'} disabled={refillBlocked} onClick={onRefill}><Plus /><Droplets />{refillBlood} Blood <span>{freeRefill ? `${Math.max(0, dailyBloodRefills - character.refill_count)}/${dailyBloodRefills}` : `${petalRefillCost} Petal`}</span></Button>
     {open === 'cups' && <CupGame character={character} busy={busy} act={act} onClose={() => setOpen(null)} />}

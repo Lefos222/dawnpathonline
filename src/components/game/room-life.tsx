@@ -10,12 +10,12 @@ type Scene = { glows: Glow[]; rises: Rise[] };
 /** Life painted over each room, placed in percent of its picture. Looks only; move these whenever a painting changes. */
 const scenes: Record<string, Scene> = {
   innWide: {
-    glows: [[8.5, 55, 17, 'fire', 'flicker'], [8.5, 73, 22, 'fire', 'flicker'], [34, 9, 15, 'candle', 'flicker'], [80, 10, 15, 'candle', 'flicker'], [70, 23, 8, 'candle', 'flicker'], [33, 52, 5, 'candle', 'flicker'], [45, 48, 5, 'candle', 'flicker'], [98, 39, 6, 'candle', 'flicker'], [71.5, 44, 5, 'candle', 'flicker'], [1.5, 32, 5, 'candle', 'flicker'], [59, 50, 13, 'ghost', 'pulse'], [51.2, 24, 11, 'moon', 'pulse']],
-    rises: [[8.5, 58, 7, 'fire', 'ember'], [59, 46, 3, 'ghost', 'mote'], [50, 70, 5, 'candle', 'mote']],
+    glows: [[7, 53, 10, 'fire', 'flicker'], [32, 10, 12, 'candle', 'flicker'], [77, 11, 12, 'candle', 'flicker'], [33, 45, 4, 'candle', 'flicker'], [53, 45, 4, 'candle', 'flicker'], [94, 39, 4, 'candle', 'flicker'], [78, 45, 7, 'ghost', 'pulse']],
+    rises: [[7, 52, 5, 'fire', 'ember'], [78, 44, 3, 'ghost', 'mote']],
   },
   innTall: {
-    glows: [[7.5, 47, 20, 'fire', 'flicker'], [9, 57, 26, 'fire', 'flicker'], [41, 7, 30, 'candle', 'flicker'], [97, 42, 9, 'candle', 'flicker'], [46.5, 50.5, 7, 'candle', 'flicker'], [45, 46, 7, 'candle', 'flicker'], [63, 45.5, 20, 'ghost', 'pulse'], [62.5, 20.5, 20, 'moon', 'pulse']],
-    rises: [[7.5, 48, 6, 'fire', 'ember'], [63, 43, 3, 'ghost', 'mote'], [50, 70, 4, 'candle', 'mote']],
+    glows: [[5, 43, 11, 'fire', 'flicker'], [30, 10, 15, 'candle', 'flicker'], [73, 13, 14, 'candle', 'flicker'], [29, 44, 4, 'candle', 'flicker'], [57, 39, 4, 'candle', 'flicker'], [96, 41, 4, 'candle', 'flicker'], [78, 39, 7, 'ghost', 'pulse']],
+    rises: [[5, 43, 4, 'fire', 'ember'], [78, 39, 3, 'ghost', 'mote']],
   },
   'The Armory': {
     glows: [[60.5, 56, 17, 'forge', 'flicker'], [62.3, 66, 7, 'forge', 'flicker'], [56.7, 10, 9, 'fire', 'flicker'], [65.2, 11, 7, 'fire', 'flicker'], [95.5, 12, 9, 'fire', 'flicker'], [26, 33, 6, 'fire', 'flicker'], [52.5, 31, 6, 'fire', 'flicker'], [97.5, 66, 8, 'forge', 'flicker'], [4, 71, 6, 'candle', 'flicker'], [78, 21, 5, 'fire', 'pulse']],
