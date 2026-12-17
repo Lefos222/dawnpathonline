@@ -29,6 +29,10 @@ describe('the monthly daily board', () => {
     expect(boardClaimable(owner, dec)).toBe(false);
     expect(boardClaimable(owner, dec + 24 * 3600 * 1000)).toBe(true);
     expect(boardMonthKey(jan)).toBe('2027-01');
+    // Strict board: a whole missed day sends the hero back to square 1.
+    expect(boardClaimed(owner, dec + 24 * 3600 * 1000)).toBe(5);
+    expect(boardClaimed(owner, dec + 2 * 24 * 3600 * 1000)).toBe(0);
+    expect(boardClaimable(owner, dec + 2 * 24 * 3600 * 1000)).toBe(true);
     expect(boardClaimed(owner, jan)).toBe(0);
     expect(boardClaimable(owner, jan)).toBe(true);
   });

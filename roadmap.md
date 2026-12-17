@@ -119,3 +119,10 @@
 - [x] Four-month seasons with an automatic Titan crowning (first in the Hall of Blood); nothing restarts between seasons.
 - [x] MageKnight class with portraits, emblem, powers, attack sound, projectile and eight gear pieces.
 - [x] Female/Male buttons at character creation show the hero's own pictures.
+
+## Phones, Instagram reward, strict calendar (17 December 2026)
+- [x] Instagram follow reward: 5,000 Gold once per account at the Hooded One.
+- [x] Strict daily calendar: a missed day restarts the board from day 1.
+- [x] Phone pass: chat button no longer covers controls, shops use the full width, hero creation no longer overlaps, Hall of Blood columns fit.
+- [ ] Further quality-of-life additions for long-term play (only the calendar streak count was added; waiting on which ones the user wants).
+- [ ] Battle, Arena duel, world map and Settings were not looked at on a phone in this pass.

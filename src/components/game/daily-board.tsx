@@ -3,7 +3,7 @@ import { X, Sparkles, Droplets, Check, CalendarDays } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { currencyArt } from '@/lib/polished-assets';
 import { castleArt } from '@/lib/castle-assets';
-import { boardGift, boardDays, boardClaimed, boardClaimable, boardKindName, type BoardGift, type BoardKind } from '@/lib/board-rules';
+import { boardGift, boardDays, boardClaimed, boardClaimable, boardBroken, boardKindName, type BoardGift, type BoardKind } from '@/lib/board-rules';
 import type { Character, GameResponse } from '@/lib/game-rules';
 
 function GiftIcon({ kind }: { kind: BoardKind }) {
@@ -34,6 +34,6 @@ export function DailyBoard({ character, now, busy, run, onClose }: { character: 
       <p role="status">{won ? <>You received <strong>{won.amount} {boardKindName[won.kind]}</strong>. Come back tomorrow.</> : ready ? `Gift ${claimed + 1} of ${days} is waiting.` : claimed >= days ? 'This month’s board is complete.' : 'Today’s gift is claimed. Come back tomorrow.'}</p>
       <Button className="gothic-button" disabled={busy || !ready} onClick={() => void claim()}>{ready ? `Claim day ${claimed + 1}` : 'Claimed today'}</Button>
     </div>
-    <small className="board-note">One gift a day · a new board every month · days reset at midnight UTC</small>
+    <small className="board-note">{boardBroken(character, now) && !won ? 'You missed a day, so the board starts again from day 1. ' : claimed > 0 ? `${claimed} ${claimed === 1 ? 'day' : 'days'} in a row. ` : ''}One gift a day · miss a day and the board restarts from day 1 · a new board every month · days reset at midnight UTC</small>
   </section>;
 }

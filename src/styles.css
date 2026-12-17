@@ -4207,3 +4207,37 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
 .season-strip b { color:var(--gold); }
 .titan-mark { display:inline-flex; align-items:center; gap:3px; margin-left:7px; padding:1px 6px; font-style:normal; font-family:var(--font-heading); font-size:calc(10px * var(--ui-text-scale)); letter-spacing:.1em; text-transform:uppercase; color:var(--gold); border:1px solid var(--gold); background:color-mix(in oklab, var(--primary) 45%, transparent); box-shadow:0 0 10px color-mix(in oklab, var(--blood-bright) 55%, transparent); vertical-align:middle; }
 .titan-empty { padding:18px 12px; text-align:center; color:var(--muted-foreground); }
+
+/* Instagram follow reward at the Hooded One */
+.hooded-follow { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:8px; padding:6px 10px; border:1px solid color-mix(in oklab, var(--blood-bright) 55%, transparent); background:color-mix(in oklab, var(--primary) 22%, transparent); }
+.hooded-follow p { margin:0; display:grid; min-width:0; font-family:var(--font-story); font-size:calc(13px * var(--ui-text-scale)); color:var(--muted-foreground); }
+.hooded-follow p strong { font-family:var(--font-heading); font-size:calc(12px * var(--ui-text-scale)); letter-spacing:.05em; color:var(--gold); }
+.hooded-follow-link { display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:0 12px; border:1px solid var(--gold-muted); font-family:var(--font-heading); font-size:calc(12px * var(--ui-text-scale)); letter-spacing:.06em; text-transform:uppercase; color:var(--gold); text-decoration:none; background:var(--item-well); }
+@media (max-width: 900px) { .hooded-follow { grid-template-columns:1fr 1fr; } .hooded-follow p { grid-column:1 / -1; } .hooded-follow-link, .hooded-follow button { min-height:44px; } }
+
+/* Phone pass (17 December 2026): nothing may sit under the chat button, shops use the full width */
+@media (max-width: 900px) {
+  .dawn-app .world-chat .chat-toggle { width: 48px; min-width: 48px; height: 48px; min-height: 48px; padding: 0; justify-content: center; font-size: 0; gap: 0; border-radius: 50%; }
+  .dawn-app .world-chat .chat-toggle svg { width: 22px; height: 22px; }
+  .dawn-app .reference-content { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+  .dawn-app .equipment-shop .merchant-layout { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .dawn-app .equipment-shop .merchant-stock { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: none; gap: 8px; }
+  .dawn-app .equipment-shop .merchant-inspector { bottom: calc(8px + env(safe-area-inset-bottom)); margin-left: 56px; }
+  .dawn-app .ranking-columns, .dawn-app .ranking-row { grid-template-columns: minmax(0, 1fr) 40px 44px 46px; }
+  .dawn-app .ranking-columns span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dawn-app .ranking-columns span:last-child { font-size: 0; }
+  .dawn-app .ranking-columns span:last-child::after { content: 'Quests'; font-size: calc(10px * var(--ui-text-scale)); }
+  .season-strip { font-size: calc(11px * var(--ui-text-scale)); padding: 6px 10px; }
+}
+@media (max-width: 900px) {
+  /* Hero creation: each block takes its full height and the screen scrolls, instead of squeezing into one screen. */
+  .forge { grid-auto-rows: max-content; }
+  .forge-hero, .forge-col { min-height: auto; }
+  .forge-detail { flex: none; }
+}
+@media (max-width: 900px) {
+  .forge-foot { grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
+  .forge-foot .forge-note { display: none; }
+  .forge-foot .forge-error { grid-column: 1 / -1; order: -1; }
+  .forge-foot .forge-back { width: auto; min-height: 50px; }
+}

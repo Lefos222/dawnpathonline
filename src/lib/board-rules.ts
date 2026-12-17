@@ -23,6 +23,8 @@ export function boardGift(milliseconds: number, day: number, level: number): Boa
   return { day, kind, amount };
 }
 type BoardOwner = { board_month?: string | null; board_claims?: number; board_date?: string | null };
-/** Squares already claimed this month; a board from an earlier month counts as empty. */
-export const boardClaimed = (owner: BoardOwner, milliseconds: number) => owner.board_month === boardMonthKey(milliseconds) ? owner.board_claims ?? 0 : 0;
+/** True when a whole day went by without a claim: the strict board then starts again from square 1. */
+export const boardBroken = (owner: BoardOwner, milliseconds: number) => !!owner.board_date && owner.board_date < boardToday(milliseconds - 86400000);
+/** Squares already claimed this month; a board from an earlier month, or one with a missed day, counts as empty. */
+export const boardClaimed = (owner: BoardOwner, milliseconds: number) => owner.board_month === boardMonthKey(milliseconds) && !boardBroken(owner, milliseconds) ? owner.board_claims ?? 0 : 0;
 export const boardClaimable = (owner: BoardOwner, milliseconds: number) => owner.board_date !== boardToday(milliseconds) && boardClaimed(owner, milliseconds) < boardDays(milliseconds);
