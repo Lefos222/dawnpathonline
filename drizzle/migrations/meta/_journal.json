@@ -344,6 +344,13 @@
       "when": 1797467829838,
       "tag": "0048_map_camps_and_lairs",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1797469044913,
+      "tag": "0049_legion_gear_300",
+      "breakpoints": true
     }
   ]
 }
