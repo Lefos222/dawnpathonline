@@ -10,7 +10,7 @@ export const wheelSegments: { prize: WheelPrize; chance: number; amount: (level:
   { prize: 'xp', chance: 18, amount: level => 15 * level },
   { prize: 'petals', chance: 6, amount: () => 5 },
   { prize: 'stone', chance: 16, amount: level => 40 + 10 * level },
-  { prize: 'blood', chance: 10, amount: () => 25 },
+  { prize: 'gold', chance: 10, amount: level => Math.floor(80 * Math.max(1, level) ** 0.6) },
   { prize: 'gold', chance: 8, amount: level => Math.floor(150 * Math.max(1, level) ** 0.6) },
   { prize: 'petals', chance: 2, amount: () => 25 },
 ];

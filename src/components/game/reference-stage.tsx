@@ -67,7 +67,7 @@ export function ReferenceStage({ location, character, characterArt, creation, si
         </Button>
         <div className="nav-heading"><span>Realm navigation</span><span className="nav-heading-line" /></div>
         <nav className="reference-nav" aria-label="Realm destinations">{referenceNavigation.map(n => {
-          const label = n.name === 'The Alchemist' ? 'Magic Shop' : n.name === 'The Armory' ? 'Weapon Shop' : n.name === 'Abyssal Catacombs' ? 'Catacombs' : n.name === 'The Castle' ? 'Castle' : n.name;
+          const label = n.name === 'The Alchemist' ? 'Magic Shop' : n.name === 'The Armory' ? 'Weapon Shop' : n.name === 'Abyssal Catacombs' ? 'Catacombs' : n.name === 'The Castle' ? 'Castle' : n.name === 'The Gemwright' ? 'Gemwright' : n.name;
           return <Button key={n.name} variant="ghost" className={`reference-nav-button clean-nav-item ${location === n.name ? 'selected' : ''} ${(n.name === 'The Hooded One' || alerts.includes(n.name)) && location !== n.name ? 'has-surprise' : ''}`} aria-label={n.name} title={n.name} onClick={() => go(n.name)}><img className="nav-art" src={menuIcons[n.name] ?? menuIcons['Cathedral']} alt="" width={128} height={128} /><span className="link-label">{label}</span><ChevronRight className="nav-arrow" aria-hidden="true" /></Button>;
         })}</nav>
       </>}

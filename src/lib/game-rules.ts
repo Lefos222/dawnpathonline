@@ -89,19 +89,14 @@ export type RosterEntry={id:string;name:string;race:string;class:string;gender:s
 export const shopSecondsRemaining=(milliseconds:number)=>shopRefreshSeconds-Math.floor(milliseconds/1000)%shopRefreshSeconds;
 export const arenaCooldownSeconds=600;
 export const adventureCost=0;
-export const dailyBloodRefills=2;
-export const bloodRefillAmount=50;
-/** Once the day's free refills are spent, one Red Petal still restores this much Blood. */
-export const petalRefillAmount=20;
+/** Blood is sold only by the Innkeeper: one Red Petal a cup, ten cups a day. Mirrors `refill` in `dawn_game`. */
+export const dailyBloodRefills=10;
+export const bloodRefillAmount=25;
 export const petalRefillCost=1;
 export const potionDefinitions=[{stat:'str',name:'Bloodfire Elixir'},{stat:'mag',name:'Soulglass Draught'},{stat:'agi',name:'Nightwind Tonic'},{stat:'vit',name:'Golden Revenant'}] as const;
 export const potionPrice=(level:number)=>Math.max(1,level)*40;
 export const potionBonus=(level:number)=>Math.max(3,level*2);
 export const refillRemaining=(count:number)=>Math.max(0,dailyBloodRefills-count);
-/** Free refills come first; once the day's two are spent, one Red Petal still buys twenty Blood. */
-export const refillIsFree=(count:number)=>count<dailyBloodRefills;
-export const refillEnergy=(count:number)=>refillIsFree(count)?bloodRefillAmount:petalRefillAmount;
-export const refillPrice=(count:number)=>refillIsFree(count)?0:petalRefillCost;
 export const legacyGearCatalog=[
  {name:'Bloodforged Blade',art:'blade',slot:'Main Hand',stat:'str'}, {name:'Soulglass Staff',art:'staff',slot:'Main Hand',stat:'mag'},
  {name:'Pestilent Scythe',art:'scythe',slot:'Main Hand',stat:'wis'}, {name:'Nightfang Daggers',art:'daggers',slot:'Main Hand',stat:'agi'},
@@ -111,7 +106,7 @@ export const legacyGearCatalog=[
  {name:'Wraith Amulet',art:'amulet',slot:'Amulet',stat:'lee'}, {name:'Whispering Grimoire',art:'relic',slot:'Off-Hand / Relic',stat:'mag'},
  {name:'Moonbound Talisman',art:'talisman',slot:'Talisman',stat:'res'},
 ] as const;
-export type CatalogItem={name:string;art:string;slot:string;stat:string;class:string;requiredLevel:number;shop:string;tier:number;secondary?:string};
+export type CatalogItem={name:string;art:string;slot:string;stat:string;class:string;requiredLevel:number;shop:string;tier:number;secondary?:string;/** Further attributes on pieces that carry three or four; each grants half the main bonus, like `secondary`. */extra?:string[]};
 // Roughly every third piece of gear carries a second stat as well as its main one.
 // The database tags the same catalog rows, so the shop preview and the awarded
 // item always agree on which pieces roll twice.
@@ -126,7 +121,7 @@ export const secondaryGearBonus=(level:number,index:number)=>Math.max(1,Math.flo
 export const catalogStatLabel=(level:number,index:number)=>{
  const item=gearCatalog[index];if(!item)return '';
  const stats=[{stat:item.stat,bonus:gearBonus(level,index)}];
- if(item.secondary)stats.push({stat:item.secondary,bonus:secondaryGearBonus(level,index)});
+ for(const more of [item.secondary,...(item.extra??[])])if(more&&!stats.some(s=>s.stat===more))stats.push({stat:more,bonus:secondaryGearBonus(level,index)});
  return groupedLabel(stats);
 };
 const classNames=['Bloodwarrior','Necromancer','Plague Bringer','Shadow Assassin'];
@@ -139,7 +134,7 @@ const earlierGear:CatalogItem[]=Array.from({length:160},(_,index)=>{
  const primary=['str','mag','wis','agi'][classIndex]??'str';
  return {name:`${['Initiate','Adept','Elder','Sovereign'][tier]} ${setNames[classIndex]} ${pieces[piece]}`,art:`class-${classIndex}-${piece}`,slot:setSlots[piece]??'Main Hand',stat:[primary,'arm','vit','pre','spd',primary,'lee','lck','res','res'][piece]??primary,class:classNames[classIndex]??'Bloodwarrior',requiredLevel:tierLevels[tier]??1,shop:piece>=5||piece===0&&(classIndex===1||classIndex===2)?'The Alchemist':'The Armory',tier};
 }).concat(additionalGear,tavernGear,forgeGear,relicGear,novaGear,grimGear,duskGear,eclipseGear,runeGear);
-export const gearCatalog:CatalogItem[]=earlierGear.concat(legionGear()).map((item,index)=>{const secondary=catalogSecondary(index,item.stat,item.slot);return secondary?{...item,secondary}:item;});
+export const gearCatalog:CatalogItem[]=earlierGear.concat(legionGear()).map((item,index)=>{if(item.extra)return item;const secondary=catalogSecondary(index,item.stat,item.slot);return secondary?{...item,secondary}:item;});
 /** Shops always sell at the buyer's own level: price and power follow the level, the tier only adds rarity. */
 export const gearPrice=(level:number,index:number)=>Math.floor(goldScale(level)*(90+(index%10)*15)*(1+(gearCatalog[index]?.tier??0)*0.75));
 export const gearRarity=(index:number)=>['Common','Uncommon','Rare','Epic'][gearCatalog[index]?.tier??0]??'Common';
@@ -157,7 +152,7 @@ export const missionDefinitions = [
   { id: 3, name: 'Raid the Alchemist’s Carriage', description: 'Stolen blood is being carried through the blackwood. Intercept the carriage before sunrise.', tier: 'Difficult', minutes: 15, energy: 15, xp: 32, gold: 85, image: 'vampire' },
 ] as const;
 export type BattleTurn = { actor: string; ability: string; damage: number; playerHp: number; enemyHp: number; round: number };
-export type GameItem = { id:string; name:string; rarity:string; slot:string; stat?:string; art?:string; level:number; bonus:number; equipped:boolean; sell:number; stats?:Record<string,number> };
+export type GameItem = { id:string; name:string; rarity:string; slot:string; stat?:string; art?:string; level:number; bonus:number; equipped:boolean; sell:number; stats?:Record<string,number>; enchant?:number };
 /** Every stat a piece of gear grants. Older pieces carry one; newer ones can carry two. */
 export const itemStats=(item:Pick<GameItem,'stat'|'bonus'|'stats'>):{stat:string;bonus:number}[]=>{
  const stats=item.stats&&Object.keys(item.stats).length?item.stats:(item.stat?{[item.stat]:item.bonus}:{});
@@ -173,7 +168,7 @@ export type Character = {
   equipment:Record<string,GameItem>; honor:number; arena_ready_at:string|null; shop_epoch?:number; shop_reroll?:number; board_month?:string|null; board_claims?:number; board_date?:string|null;
   potion_inventory:Record<string,number>;potion_buffs:Record<string,{bonus:number;remaining:number}>;
   /** Gem pouch (`kind:level` → count), the ten slot sockets, today's digs and the Dark Altar record; written only by `dawn_arcane`. */
-  gems?:Record<string,number>; gem_sockets?:Record<string,{kind:string;level:number}>; gem_day?:string|null; gem_digs?:number; rite_date?:string|null; rite_streak?:number; rite_total?:number;
+  gems?:Record<string,number>; gem_sockets?:Record<string,{kind:string;level:number}>; gem_day?:string|null; gem_digs?:number;
 };
 export type ArenaOpponent={id:string;name:string;race:string;class:string;gender:string;level:number;honor:number;rating:number;challengeable:boolean};
-export type GameResponse = { character: Character | null; serverTime: string; castle?: CastleState; wheel?: { spins: number }; raids?: RaidState; foes?: FoeState; result?: { arcane?: { did: string; kind?: string; level?: number; rite?: string; amount?: number; streak?: number; favor?: boolean }; raid?: RaidOutcome; foe?: FoeOutcome; board?: BoardGift; gain?: CastleGain; gains?: { wood: number; stone: number; gold: number; xp: number }; spin?: WheelSpin; title?: string; victory?: boolean; fee?:number; gold?: number; xp?: number; log?: BattleTurn[]; maxHp?: number; enemyMaxHp?: number; loot?:GameItem; monster?:number;stage?:number;caravanXp?:number;honor?:number;opponent?:{name:string;class:string;gender:string;race:string};gift?:{gold:number;petals:number;hearts:number} } };
+export type GameResponse = { character: Character | null; serverTime: string; castle?: CastleState; wheel?: { spins: number }; raids?: RaidState; foes?: FoeState; result?: { arcane?: { did: string; kind?: string; level?: number }; raid?: RaidOutcome; foe?: FoeOutcome; board?: BoardGift; gain?: CastleGain; gains?: { wood: number; stone: number; gold: number; xp: number }; spin?: WheelSpin; title?: string; victory?: boolean; fee?:number; gold?: number; xp?: number; log?: BattleTurn[]; maxHp?: number; enemyMaxHp?: number; loot?:GameItem; monster?:number;stage?:number;caravanXp?:number;honor?:number;opponent?:{name:string;class:string;gender:string;race:string};gift?:{gold:number;petals:number;hearts:number} } };

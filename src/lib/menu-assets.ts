@@ -1,3 +1,4 @@
+import { gemArt } from './arcane-assets';
 import iconInn from '@/assets/menu-icons/icon-inn.webp.asset.json';
 import iconArena from '@/assets/menu-icons/icon-arena.webp.asset.json';
 import iconArmory from '@/assets/menu-icons/icon-armory.webp.asset.json';
@@ -25,6 +26,7 @@ export const menuIcons: Record<string, string> = {
   'The Castle': iconCastle.url,
   'Wheel of Fate': iconWheel.url,
   'The Hooded One': iconHooded.url,
+  'The Gemwright': gemArt['ruby'] ?? iconHooded.url,
   'The Coven': iconCoven.url,
   'Mail': iconMail.url,
   'Hall of Fame': iconFame.url,

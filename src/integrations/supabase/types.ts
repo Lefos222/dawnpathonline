@@ -1067,6 +1067,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      dawn_apply_item: {
+        Args: { p_attributes: Json; p_item: Json; p_sign: number }
+        Returns: Json
+      }
       dawn_arcane: {
         Args: { p_action: string; p_payload: Json }
         Returns: Json
@@ -1099,6 +1103,7 @@ export type Database = {
         Returns: Json
       }
       dawn_foe: { Args: { p_action: string; p_payload: Json }; Returns: Json }
+      dawn_forge_item: { Args: { p_item: Json }; Returns: Json }
       dawn_game: { Args: { p_action: string; p_payload?: Json }; Returns: Json }
       dawn_gem_stats: { Args: { p_kind: string }; Returns: string[] }
       dawn_gold_scale: { Args: { p_level: number }; Returns: number }
@@ -1107,6 +1112,7 @@ export type Database = {
         Args: { p_action: string; p_payload?: Json }
         Returns: Json
       }
+      dawn_item_stats: { Args: { p_item: Json }; Returns: Json }
       dawn_loadout: {
         Args: { p_action: string; p_payload: Json }
         Returns: Json

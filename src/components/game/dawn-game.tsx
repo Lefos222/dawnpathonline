@@ -22,6 +22,7 @@ import { installCursorEffects } from '@/lib/cursor-effects';
 import { installImageDragGuard } from '@/lib/image-drag-guard';
 import { uiArt } from '@/lib/crafted-assets';
 import {InnContracts} from './inn-contracts';
+import { GemwrightPanel } from './arcane-panel';
 import { TavernScene } from './tavern-scene';
 import { WheelRoom } from './wheel-room';
 import { DailyBoard } from './daily-board';
@@ -52,6 +53,7 @@ const locations = [
   { name: 'The Castle', subtitle: 'Raised brick by brick', icon: Castle },
   { name: 'Wheel of Fate', subtitle: 'Eight fates. One is yours.', icon: Castle },
   { name: 'The Hooded One', subtitle: 'Every heart has a price', icon: Castle },
+  { name: 'The Gemwright', subtitle: 'Every stone remembers blood', icon: Castle },
   { name: 'The Coven', subtitle: 'Bound by blood, stronger together', icon: Users },
   { name: 'Hall of Fame', subtitle: 'Legends of the eternal night', icon: Trophy },
 ] as const;
@@ -213,15 +215,16 @@ export function DawnGame() {
       {error && <div role="alert" className="game-error">{error}<Button variant="ghost" size="icon" aria-label="Dismiss error" onClick={() => setError('')}><X/></Button></div>}
       {state.error && <div className="game-error" role="alert">Your character could not be loaded.<Button variant="ghost" onClick={() => state.refetch()}>Try again</Button></div>}
       {character?.activity && !onJourney && <section className="active-mission"><div className="active-icon"><Clock/></div><div><span className="eyebrow">{remaining ? 'ACTIVITY IN PROGRESS' : 'ACTIVITY COMPLETE'}</span><h2>{character.activity.name}</h2></div><strong className="countdown">{time}</strong>{remaining ? character.activity.type==='mission' ? <Button className="gothic-button" disabled={busy || (heartsReady && (character.hearts ?? 0) < instantCost(remaining))} onClick={() => act('instant')}>Finish now <Currency kind={heartsReady ? 'hearts' : 'petals'} amount={instantCost(remaining)}/></Button> : <Button variant="outline" disabled={busy} onClick={() => act('cancel')}>Abandon shift</Button> : missionPaused ? <div className="mission-paused" role="status"><Backpack/><span>Backpack full — the mission is paused<small>Sell or equip an item and it resumes by itself.</small></span></div> : <Button className="gothic-button" disabled={busy} onClick={() => act(character.activity?.type==='mission' ? 'battle' : 'complete')}>{character.activity.type==='mission' ? 'Enter battle' : 'Collect Gold'}<Swords/></Button>}</section>}
-      {location === 'The Inn' && board && character && <InnContracts character={character} busy={busy} onClose={()=>setBoard(false)} onAccept={(id,contract)=>{void act('mission',{id,name:contract.name,look:contract.look,lean:contract.lean});setBoard(false);}}/>}
+      {location === 'The Inn' && board && character && <InnContracts character={character} busy={busy} onRefill={()=>void act('refill')} onClose={()=>setBoard(false)} onAccept={(id,contract)=>{void act('mission',{id,name:contract.name,look:contract.look,lean:contract.lean});setBoard(false);}}/>}
       {location === 'The Sanctum' && character && <AttributePanel character={character} busy={busy} act={act}/>}
       {['Inventory','The Armory'].includes(location)&&<ProgressionPanel location={location} character={character} busy={busy} act={act}/>}
+      {location==='The Gemwright'&&character&&<GemwrightPanel character={character} busy={busy} now={now+offset} run={run}/>}
       {location==='The Stable'&&<StablePanel character={character} busy={busy} run={run}/>}
 
       <WorldPanel location={location} character={character} busy={busy} act={act} redeem={code=>run('redeem',{code})} userId={user?.id??null} onSignIn={()=>setAuthOpen(true)} now={now+offset} onGo={go} title={wornTitle} onTitle={wearTitle}/>
       {location==='Cathedral'&&character&&<section className="daily-section"><div><CalendarDays/><div><h2>The daily board</h2><p>{giftReady?'Today’s gift is waiting.':'Today’s gift is claimed. Return tomorrow.'}</p></div></div><Button className="gothic-button" onClick={()=>setGifts(true)}>Open the board</Button></section>}
     </div>
-    {!creationOpen&&!['The Coven','Mail','Hall of Fame','The Castle','Wheel of Fate','Inventory'].includes(location)&&<WorldChat userId={user?.id??null} onSignIn={()=>setAuthOpen(true)}/>}
+    {!creationOpen&&!['The Coven','Mail','Hall of Fame','The Castle','Wheel of Fate','Inventory','The Gemwright'].includes(location)&&<WorldChat userId={user?.id??null} onSignIn={()=>setAuthOpen(true)}/>}
     {character&&!creationOpen&&!result&&location==='Abyssal Catacombs'&&!onJourney&&<CatacombMap character={character} busy={busy} rest={catacombRest} onFight={stage=>void act('hunt',{slot:stage})}/>}
     {character&&onJourney&&!result&&<QuestJourney character={character} remaining={remaining} paused={missionPaused} busy={busy} hearts={heartsReady} onSkip={()=>void act('instant')} onBattle={()=>void act('battle')}/>}
     {result&&character&&(result.log?.length?<BattlePanel key={result.title+String(result.maxHp)} result={result} character={character} onClose={()=>setResult(undefined)} onRepeat={undefined}/>:<div className="in-frame-result" role="dialog" aria-label={result.title??'Reward'}><h2>{result.title}</h2><div className="result-rewards">{result.gift?<><Currency kind="gold" amount={result.gift.gold}/><Currency kind="petals" amount={result.gift.petals}/><Currency kind="hearts" amount={result.gift.hearts}/></>:<><Currency amount={result.gold??0}/><span><Sparkles/>{result.xp??0} XP</span></>}</div><Button className="gothic-button" onClick={()=>setResult(undefined)}>Continue<ChevronRight/></Button></div>)}

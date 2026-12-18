@@ -1,6 +1,6 @@
-import { attributeGroups, goldScale, type Character } from './game-rules';
+import { attributeGroups, goldScale, itemPower, type Character, type GameItem } from './game-rules';
 
-/** Gems and the Dark Altar. Every number here mirrors `dawn_arcane` / `dawn_gem_stats` in the database, which decide the real outcome; days are UTC days. */
+/** Gems and weapon enchanting. Every number here mirrors `dawn_arcane` / `dawn_gem_stats` in the database, which decide the real outcome; days are UTC days. */
 export const gemUnlockLevel = 50;
 export const gemKinds = ['ruby', 'topaz', 'sapphire', 'onyx', 'opal'] as const;
 export type GemKind = (typeof gemKinds)[number];
@@ -22,25 +22,21 @@ export const gemPrice = (heroLevel: number) => Math.floor(goldScale(heroLevel) *
 /** Three equal gems fuse into one of the next level; there is no highest gem. */
 export const gemFuseCount = 3;
 export const gemFuseGold = (heroLevel: number, gemLevel: number) => Math.floor(goldScale(heroLevel) * 120 * gemLevel);
+/** Sockets belong to the hero's equipment places: the weapon place has two, every other place one. */
+export const gemSockets = [
+  { slot: 'Main Hand', label: 'Weapon · socket I' }, { slot: 'Main Hand II', label: 'Weapon · socket II' }, { slot: 'Off-Hand / Relic', label: 'Off-Hand / Relic' },
+  { slot: 'Head', label: 'Head' }, { slot: 'Chest', label: 'Chest' }, { slot: 'Gloves', label: 'Gloves' }, { slot: 'Boots', label: 'Boots' },
+  { slot: 'Amulet', label: 'Amulet' }, { slot: 'Ring', label: 'Ring' }, { slot: 'Talisman', label: 'Talisman' }, { slot: 'Cloak', label: 'Cloak' },
+] as const;
+export const weaponSockets = gemSockets.filter(socket => socket.slot.startsWith('Main Hand')).length;
 export const utcDay = (milliseconds: number) => new Date(milliseconds).toISOString().slice(0, 10);
-type Arcane = Pick<Character, 'gems' | 'gem_day' | 'gem_digs' | 'rite_date' | 'rite_streak' | 'rite_total'>;
-export const gemDigsToday = (hero: Arcane, now: number) => hero.gem_day === utcDay(now) ? hero.gem_digs ?? 0 : 0;
+export const gemDigsToday = (hero: Pick<Character, 'gem_day' | 'gem_digs'>, now: number) => hero.gem_day === utcDay(now) ? hero.gem_digs ?? 0 : 0;
 export type HeldGem = { key: string; kind: GemKind; level: number; count: number };
 export const gemPouch = (gems: Record<string, number> | undefined): HeldGem[] => Object.entries(gems ?? {}).flatMap(([key, count]) => {
   const [kind, level] = key.split(':');
   return isGemKind(kind) && count > 0 ? [{ key, kind, level: Number(level) || 1, count }] : [];
 }).sort((a, b) => gemKinds.indexOf(a.kind) - gemKinds.indexOf(b.kind) || b.level - a.level);
 
-/** The Dark Altar: one rite a day. A streak of days raises the gift by 5% a day up to thirty days; every seventh rite grants Dark Favor. */
-export const riteKinds = ['greed', 'lore', 'vigor'] as const;
-export type RiteKind = (typeof riteKinds)[number];
-export const riteDone = (hero: Arcane, now: number) => hero.rite_date === utcDay(now);
-export const riteNextStreak = (hero: Arcane, now: number) => hero.rite_date === utcDay(now - 86400000) ? (hero.rite_streak ?? 0) + 1 : 1;
-export const riteMultiplier = (streak: number) => 1 + 0.05 * (Math.min(streak, 30) - 1);
-export const riteGold = (heroLevel: number, streak: number) => Math.floor(goldScale(heroLevel) * 120 * riteMultiplier(streak));
-export const riteXp = (heroLevel: number, streak: number) => Math.floor(heroLevel * 25 * riteMultiplier(streak));
-export const riteBlood = 25;
-export const favorEvery = 7;
-export const favorPetals = 2;
-export const darkFavor = (ritesTotal: number) => Math.floor(ritesTotal / favorEvery);
-export const ritesToFavor = (ritesTotal: number) => favorEvery - ritesTotal % favorEvery;
+/** Enchanting the worn weapon: Gold grows with the weapon's total power and with every enchantment already on it; each one adds a twentieth (at least 1) to every attribute on the weapon. No highest enchantment. */
+export const enchantGold = (weapon: Pick<GameItem, 'stat' | 'bonus' | 'stats' | 'enchant'>) => itemPower(weapon) * 15 * ((weapon.enchant ?? 0) + 1);
+export const enchantGain = (value: number) => Math.max(1, Math.floor(value / 20));

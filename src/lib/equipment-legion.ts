@@ -51,4 +51,16 @@ const build=(names:string[],table:[string,string[],string[]][],prefix:string,tin
  const shop=s>=5||s===0&&(stat==='mag'||stat==='wis')?'The Alchemist':'The Armory';
  return {name:`${theme} ${nouns[(t+s)%nouns.length]}`,art:`${prefix}-${s}-${(t+s)%nouns.length}${tinted?`-${Math.floor(t/5)}`:''}`,slot,stat,class:classes[t%classes.length]??'Bloodwarrior',requiredLevel:[1,5,12,25][tier]??1,shop,tier};
 }));
-export const legionGear=():CatalogItem[]=>build(themes,slots,'legion').concat(build(themes2,slots2,'horde'),build(themes3,slots3,'arcane',true));
+/** Fourth collection (catalog IDs 1406-2205): eighty sets whose pieces carry two, three or four attributes (`extra`), drawn from all three piece tables and all five mage colours. */
+const mythA=['Elder','Fallen','Royal','Savage','Silent','Blessed','Forsaken','Eternal'];
+const mythB=['Dragon','Lich','Raven','Wolf','Serpent','Spider','Phoenix','Kraken','Wraith','Titan'];
+const mythic=():CatalogItem[]=>mythA.flatMap((a,i)=>mythB.map((b,j)=>({theme:`${a} ${b}`,t:i*10+j}))).flatMap(({theme,t})=>{
+ const table=[slots,slots2,slots3][t%3]??slots,prefix=['legion','horde','arcane'][t%3]??'legion';
+ return table.map(([slot,nouns,stats],s)=>{
+  const n=(t+s)%nouns.length,stat=stats[(t+s)%stats.length]??'vit',tier=t%4;
+  const extra=Array.from({length:1+(t+s)%3},(_,k)=>stats[(t+s+1+k)%stats.length]??'vit').filter((e,k,all)=>e!==stat&&all.indexOf(e)===k);
+  const shop=s>=5||s===0&&(stat==='mag'||stat==='wis')?'The Alchemist':'The Armory';
+  return {name:`${theme} ${nouns[n]}`,art:`${prefix}-${s}-${n}${t%3===2?`-${t%5}`:''}`,slot,stat,class:classes[t%classes.length]??'Bloodwarrior',requiredLevel:[1,5,12,25][tier]??1,shop,tier,extra};
+ });
+});
+export const legionGear=():CatalogItem[]=>build(themes,slots,'legion').concat(build(themes2,slots2,'horde'),build(themes3,slots3,'arcane',true),mythic());

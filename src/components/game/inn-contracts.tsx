@@ -1,3 +1,6 @@
+import { Droplets as BloodDrop } from 'lucide-react';
+import { Currency as PetalPrice } from './currency';
+import { bloodRefillAmount, dailyBloodRefills, petalRefillCost, refillRemaining } from '@/lib/game-rules';
 import { useState } from 'react';
 import { Clock, Flame, Sparkles, ScrollText, X, Gift, Dices } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -8,7 +11,7 @@ import { tavernGear, missionDropChance } from '@/lib/tavern-rules';
 import { missionOffers, missionEpoch, innkeeperLine } from '@/lib/mission-variants';
 import { weekendGold, weekendXp } from '@/lib/weekend-rules';
 
-export function InnContracts({ character, busy, onClose, onAccept }: { character: Character; busy: boolean; onClose: () => void; onAccept: (id: number, contract: { name: string; look: number; lean: 'even' | 'gold' | 'xp' }) => void }) {
+export function InnContracts({ character, busy, onClose, onAccept, onRefill }: { character: Character; busy: boolean; onClose: () => void; onRefill: () => void; onAccept: (id: number, contract: { name: string; look: number; lean: 'even' | 'gold' | 'xp' }) => void }) {
   const [index, setIndex] = useState(0);
   const [openedAt] = useState(() => Date.now());
   const [reroll, setReroll] = useState(0);
@@ -29,6 +32,10 @@ export function InnContracts({ character, busy, onClose, onAccept }: { character
       <Button variant="ghost" size="icon" aria-label="Close mission board" onClick={onClose}><X /></Button>
     </header>
     <p className="contract-innkeeper-line">“{line}”</p>
+    <div className="contract-blood">
+      <span><BloodDrop />Blood {character.blood_energy} / 100<small>{refillRemaining(character.refill_count)} of {dailyBloodRefills} cups left today</small></span>
+      <Button variant="outline" aria-label={`Buy ${bloodRefillAmount} Blood`} disabled={busy || character.blood_energy >= 100 || refillRemaining(character.refill_count) <= 0 || character.bloodstones < petalRefillCost} onClick={onRefill}>+{bloodRefillAmount} Blood <PetalPrice kind="petals" amount={petalRefillCost} /></Button>
+    </div>
     <div className="contract-tabs" role="tablist" aria-label="Contracts on offer">
       {offers.map((o, i) => { const m = missionDefinitions.find(d => d.id === o.id) ?? missionDefinitions[0]; const foe = monsters[o.variant.monster] ?? monsters[0]; return <Button variant="ghost" role="tab" key={`${o.id}-${i}`} aria-selected={i === index} aria-label={`${m.tier} contract`} onClick={() => setIndex(i)}><img src={foe?.image} alt="" /><span>{m.tier}<small>{m.minutes} min</small></span></Button>; })}
       <Button variant="ghost" size="icon" className="contract-shuffle" aria-label="Ask the Innkeeper for different contracts" title="Ask for different contracts" onClick={() => { setReroll(reroll + 1); setIndex(0); }}><Dices /></Button>

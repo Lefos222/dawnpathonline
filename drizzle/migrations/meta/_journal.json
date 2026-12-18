@@ -407,6 +407,27 @@
       "when": 1797556608911,
       "tag": "0057_arcane_gear_250",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1797557322077,
+      "tag": "0058_innkeeper_blood_weapon_enchant_multi_stat_gear",
+      "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1797557470858,
+      "tag": "0059_mythic_gear_800",
+      "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1797557490024,
+      "tag": "0060_wheel_pays_gold_instead_of_blood",
+      "breakpoints": true
     }
   ]
 }
