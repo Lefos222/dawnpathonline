@@ -61,9 +61,9 @@ export function ReferenceStage({ location, character, characterArt, creation, si
             <span className="player-overline">{character?.class ?? 'Wanderer'}</span>
             <strong>{character?.name ?? 'WANDERER'}</strong>
             {character && title && <span className="reference-title">{title}</span>}
-            {character && <span className="player-xp" role="img" aria-label={`Level ${character.level}, ${Math.round(xpShare(character.xp, character.level) * 100)}% of the way to the next`}><i style={{ width: `${xpShare(character.xp, character.level) * 100}%` }} /><small>Level {character.level} · {Math.round(xpShare(character.xp, character.level) * 100)}%</small></span>}
-            <span className="player-currencies"><Currency amount={character?.gold ?? '—'} /><Currency kind="petals" amount={character?.bloodstones ?? '—'} />{character?.hearts !== undefined && <Currency kind="hearts" amount={character.hearts} />}</span>
           </span>
+          {character && <span className="player-xp" role="img" aria-label={`Level ${character.level}, ${Math.round(xpShare(character.xp, character.level) * 100)}% of the way to the next`}><span className="player-xp-label"><b>Level {character.level}</b><small>{Math.round(xpShare(character.xp, character.level) * 100)}%</small></span><span className="player-xp-track"><i style={{ width: `${xpShare(character.xp, character.level) * 100}%` }} /></span></span>}
+          <span className="player-currencies"><Currency amount={character?.gold ?? '—'} /><Currency kind="petals" amount={character?.bloodstones ?? '—'} />{character?.hearts !== undefined && <Currency kind="hearts" amount={character.hearts} />}</span>
         </Button>
         <div className="nav-heading"><span>Realm navigation</span><span className="nav-heading-line" /></div>
         <nav className="reference-nav" aria-label="Realm destinations">{referenceNavigation.map(n => {

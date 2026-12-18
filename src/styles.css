@@ -4401,3 +4401,37 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
   .dawn-app .reference-content .gothic-button, .dawn-app .collection-tabs > button { min-height: 44px; }
   .dawn-app .game-settings { inset: calc(66px + env(safe-area-inset-top)) 8px auto 8px; width: auto; }
 }
+
+/* Player card, redone: the painted frame is sliced so it grows with its contents instead of squeezing them. */
+.dawn-app .reference-player.player-card,
+.dawn-app .reference-stage:not(.reference-creating) .reference-player.player-card { container-type: inline-size; isolation: isolate; display: grid !important; grid-template-columns: 62px minmax(0, 1fr); align-items: center; gap: 8px 10px; aspect-ratio: auto !important; height: auto !important; padding: 16% 14.5% 10.5% !important; background: none !important; white-space: normal; }
+.dawn-app .reference-player.player-card::before { content: ""; position: absolute; z-index: -1; inset: 0; border-style: solid; border-width: 13.9cqw 12.8cqw 8cqw; border-image: var(--menu-card) 125 115 72 fill stretch; pointer-events: none; }
+.dawn-app .reference-player .player-portrait { width: 62px; height: 72px; max-height: none; }
+.dawn-app .reference-player .reference-player-data { gap: 2px; overflow: hidden; }
+.dawn-app .reference-player .reference-player-data strong { font-size: calc(17px * var(--ui-text-scale)); line-height: 1.2; }
+.dawn-app .reference-player .player-overline { font-size: calc(9px * var(--ui-text-scale)); letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dawn-app .reference-player .reference-title { font-size: calc(12px * var(--ui-text-scale)); }
+.dawn-app .reference-player .player-xp { grid-column: 1 / -1; display: grid; gap: 3px; height: auto; margin: 0; overflow: visible; border: 0; background: none; }
+.player-xp-label { display: flex; align-items: baseline; justify-content: space-between; font-family: var(--font-heading); font-size: calc(10px * var(--ui-text-scale)); letter-spacing: .08em; text-transform: uppercase; }
+.player-xp-label b { color: var(--gold); font-weight: 600; }
+.dawn-app .reference-player .player-xp-label small { position: static; font-size: inherit; line-height: inherit; color: var(--muted-foreground); text-shadow: none; }
+.player-xp-track { position: relative; display: block; height: 7px; overflow: hidden; border: 1px solid var(--gold-muted); border-radius: 4px; background: oklch(0.06 0.01 20); }
+.player-xp-track > i { position: absolute; inset: 0 auto 0 0; min-width: 3px; border-radius: 4px; background: linear-gradient(90deg, oklch(0.3 0.13 25), var(--blood-bright)); box-shadow: 0 0 6px var(--blood-bright); transition: width 600ms ease; }
+.dawn-app .reference-player .player-currencies { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; padding-top: 6px; border-top: 1px solid color-mix(in oklab, var(--gold) 22%, transparent); }
+.dawn-app .reference-player .player-currencies .game-currency { font-size: calc(13px * var(--ui-text-scale)); }
+.dawn-app .reference-player .player-currencies .game-currency > img { width: 17px; height: 17px; }
+
+/* Phones: nothing opens under the top bar. The Inn's boards become a sheet between the bar and the Energy bar. */
+@media (max-width: 900px) {
+  .dawn-app .inn-contracts.tavern-board, .dawn-app .gamble-dialog.tavern-dialog, .dawn-app .toilet-dialog.tavern-dialog { position: fixed !important; z-index: 53; top: calc(66px + env(safe-area-inset-top)) !important; left: 8px !important; right: 8px !important; bottom: auto !important; width: auto !important; max-height: calc(100dvh - 142px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important; margin: 0 !important; transform: none !important; animation: none !important; overflow-y: auto; overscroll-behavior: contain; }
+  .dawn-app .reference-stage.menu-open .touch-menu-toggle { left: auto !important; right: 12px !important; min-width: 44px; width: 44px !important; padding: 0 !important; }
+  .dawn-app .reference-stage.menu-open .touch-menu-toggle span { display: none; }
+}
+@media (max-width: 900px) {
+  /* The Count's and the Hooded One's notes: a slim strip pinned above the Energy bar, never over a room's controls or an open board. */
+  .dawn-app .weekend-herald { position: fixed; z-index: 52; left: 8px; right: 8px; top: auto; bottom: calc(74px + env(safe-area-inset-bottom)); width: auto; align-items: center; padding: 8px 46px 8px 8px; }
+  .dawn-app .weekend-herald .herald-words p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+  .dawn-app .weekend-herald .herald-visit { min-height: 36px; margin-top: 2px; }
+  .dawn-app .weekend-herald .herald-close { top: 0; right: 0; width: 44px; height: 44px; }
+  .dawn-app .reference-world:has(.tavern-board, .tavern-dialog) .weekend-herald { display: none; }
+}
