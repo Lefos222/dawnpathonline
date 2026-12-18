@@ -33,7 +33,7 @@ export function GemwrightPanel({ character, busy, now, run }: { character: Chara
   };
   const tabs: [Tab, string][] = [['mine', 'Mine'], ['forge', 'Forge'], ['sockets', 'Sockets'], ['enchant', 'Enchant']];
   return <section className="castle-inspector arcane-panel gem-room" aria-label="The Gemwright">
-    <header><img src={arcaneArt.gemwright} alt="" /><div><h2>The Gemwright</h2><span>{locked ? `His mine opens at level ${gemUnlockLevel}` : `The mine yields level ${mineLevel} gems`}</span></div></header>
+    <header><img src={arcaneArt.gemwrightPortrait} alt="" /><div><h2>The Gemwright</h2><span>{locked ? `His mine opens at level ${gemUnlockLevel}` : `The mine yields level ${mineLevel} gems`}</span></div></header>
     <div className="arcane-tabs" role="tablist" aria-label="Gemwright">
       {tabs.map(([key, label]) => <Button variant="ghost" key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)}>{label}</Button>)}
     </div>

@@ -4513,3 +4513,7 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
 
 /* Castle: the yard fills the screen and nothing sits below it, so the page never scrolls down to a building list. */
 .dawn-app .castle-scroll { overflow: hidden; }
+
+/* Gemwright's room: on wide screens the panel stands to the right so the Gemwright at his bench stays in view. */
+@media (min-width: 901px) { .dawn-app .gem-room.castle-inspector { left: auto; right: 4%; transform: none; width: min(520px, 46%); } }
+.gem-room.castle-inspector header img { object-fit: cover; border: 1px solid var(--blood-bright); border-radius: 8px; }
