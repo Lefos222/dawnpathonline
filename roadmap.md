@@ -1,5 +1,7 @@
 # DAWN PATH
 
+- [ ] Add DAWN PATH companions to the Stable: discover and feed pets, send them on a repeatable adventure path, and keep every reward authoritative. No gameplay tests requested.
+
 - [x] Remake the Inn with new wide and phone paintings, clearer in-room activities and crimson gothic panels; rewards unchanged. Automatic build passed; no game opening or gameplay tests, as requested.
 
 - [x] Character creation rebuilt (bloodline · hero · class with full kit and painted class emblems), a new hero's opening with the Hooded One in the dark forest, one new talent per class in contract and Catacomb fights, and weekends paying double Gold and Experience with reminders. Not opened in the game, as asked. Arena duels and world-map fights do not use the new talents yet.

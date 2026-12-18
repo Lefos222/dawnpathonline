@@ -365,6 +365,20 @@
       "when": 1797469692760,
       "tag": "0051_horde_gear_300",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1797553646138,
+      "tag": "0052_pet_companions_and_endless_trail",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1797553653204,
+      "tag": "0053_pet_companion_policy_efficiency",
+      "breakpoints": true
     }
   ]
 }

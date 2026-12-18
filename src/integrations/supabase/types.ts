@@ -207,6 +207,7 @@ export type Database = {
       }
       characters: {
         Row: {
+          active_pet: string | null
           activity: Json | null
           arena_ready_at: string | null
           attribute_points: number
@@ -236,6 +237,7 @@ export type Database = {
           mount: Json | null
           name: string
           owner_id: string | null
+          pet_stage: number
           potion_buffs: NonNullable<Json>
           potion_inventory: NonNullable<Json>
           race: string
@@ -250,6 +252,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          active_pet?: string | null
           activity?: Json | null
           arena_ready_at?: string | null
           attribute_points?: number
@@ -279,6 +282,7 @@ export type Database = {
           mount?: Json | null
           name: string
           owner_id?: string | null
+          pet_stage?: number
           potion_buffs?: NonNullable<Json>
           potion_inventory?: NonNullable<Json>
           race: string
@@ -292,6 +296,7 @@ export type Database = {
           xp?: number
         }
         Update: {
+          active_pet?: string | null
           activity?: Json | null
           arena_ready_at?: string | null
           attribute_points?: number
@@ -321,6 +326,7 @@ export type Database = {
           mount?: Json | null
           name?: string
           owner_id?: string | null
+          pet_stage?: number
           potion_buffs?: NonNullable<Json>
           potion_inventory?: NonNullable<Json>
           race?: string
@@ -713,6 +719,36 @@ export type Database = {
         }
         Relationships: []
       }
+      pet_companions: {
+        Row: {
+          adopted_at: string
+          character_id: string
+          level: number
+          pet_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          adopted_at?: string
+          character_id: string
+          level?: number
+          pet_key: string
+        }
+        Update: {
+          adopted_at?: string
+          character_id?: string
+          level?: number
+          pet_key?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pet_companions_character_id_fkey"
+            columns: ["character_id"]
+            isOneToOne: false
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       private_letters: {
         Row: {
           body: string
@@ -990,6 +1026,7 @@ export type Database = {
         Returns: Json
       }
       dawn_map_site: { Args: { axis: number; n: number }; Returns: number }
+      dawn_pets: { Args: { p_action: string; p_payload?: Json }; Returns: Json }
       dawn_potion: {
         Args: { p_action: string; p_payload: Json }
         Returns: Json

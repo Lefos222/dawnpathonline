@@ -23,7 +23,7 @@ export function QuestJourney({ character, remaining, paused, busy, hearts: heart
   return <section className="quest-journey" role="dialog" aria-label="Quest underway">
     <img className="journey-art" src={journeyFor(activity.name)} alt="" draggable={false} />
     <div className="journey-card">
-      <span className="eyebrow">{done ? 'You have arrived' : activity.stage !== undefined ? 'Descending into the Catacombs' : 'On a quest'}</span>
+      <span className="eyebrow">{done ? 'You have arrived' : activity.petStage !== undefined ? 'On the Pet Trail' : activity.stage !== undefined ? 'Descending into the Catacombs' : 'On a quest'}</span>
       <h2>{activity.name}</h2>
       <strong className="journey-clock" role="timer" aria-label="Time remaining">{done ? '00:00' : journeyClock(remaining)}</strong>
       <span className="journey-sub">{done ? 'Your enemy stands before you.' : 'remaining until the quest is done'}</span>

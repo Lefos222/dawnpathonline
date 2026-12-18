@@ -14,6 +14,7 @@ import type { RaidState, RaidOutcome } from './raid-rules';
 import type { FoeState, FoeOutcome } from './foe-rules';
 import type { WheelSpin } from './wheel-rules';
 import { raceGoldMod } from './balance-rules';
+import type { PetCompanion } from './pet-rules';
 /** Letters and numbers, with single spaces between words: 3–16 characters, no leading or trailing space. */
 export const validName = (name: string) => /^[A-Za-z0-9]+(?: [A-Za-z0-9]+)*$/.test(name) && name.length >= 3 && name.length <= 16;
 /** What the name field sends on: trim the ends and collapse repeated spaces to one. */
