@@ -100,6 +100,8 @@ export function CastlePanel({ character, castle, busy, now, run }: { character: 
   const progress = construction ? Math.max(0, Math.min(1, (now - Date.parse(construction.started)) / Math.max(1, Date.parse(construction.ends) - Date.parse(construction.started)))) : 0;
 
   return <>
+    <div className="castle-scroll" role="region" aria-label="Castle grounds and buildings">
+    <div className="castle-scene">
     <div className="castle-stock" aria-label="Castle stock">
       {(['wood', 'stone'] as const).map(kind => <div className="castle-resource" key={kind}>
         <img src={castleArt[kind]} alt="" />
@@ -110,7 +112,6 @@ export function CastlePanel({ character, castle, busy, now, run }: { character: 
       {haul && <b className="castle-float castle-haul" key={haul.id}>{haul.text}</b>}
     </div>
     <Button variant="ghost" data-game-object className="castle-mapgate" aria-label="Open the world map" onClick={() => { setSelected(null); setCaravan(false); setMapOpen(true); }}><img src={mapEmblem} alt="" /><span>World Map</span><small>Explore the realm</small></Button>
-    {mapOpen && <RaidMap character={character} castle={castle} busy={busy} now={now} run={run} onClose={() => setMapOpen(false)} />}
     <div className="castle-aerial" ref={centreYard} onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerLeave={dragEnd} onClickCapture={swallowDrag}>
       <div className="castle-yard">
         <img className="castle-yard-art" src={yuleActive(now) ? castleArt.yardSnow : castleArt.yard} alt="" draggable={false} />
@@ -144,9 +145,12 @@ export function CastlePanel({ character, castle, busy, now, run }: { character: 
         </Button>
       </div>
     </div>
+    </div>
     <nav className="castle-quickbar" aria-label="Castle buildings">
       {castleBuildings.map(name => { const built = castleLevel(castle, name); return <Button variant="ghost" key={name} className={selected === name ? 'is-selected' : ''} aria-label={`Go to ${castleDefinitions[name].name}`} aria-pressed={selected === name} onClick={() => goTo(name)}><img src={castleBuildingArt[name]} alt="" /><span>{castleDefinitions[name].name}</span><small>{built ? `Lv ${built}` : 'Build'}</small></Button>; })}
     </nav>
+    </div>
+    {mapOpen && <RaidMap character={character} castle={castle} busy={busy} now={now} run={run} onClose={() => setMapOpen(false)} />}
     {caravan && !pick && <section className="castle-inspector" role="dialog" aria-label="The Caravan">
       <header><img src={castleArt.caravan} alt="" /><div><h2>The Caravan</h2><span>Trade away your surplus</span></div><Button variant="ghost" size="icon" aria-label="Close caravan" onClick={() => setCaravan(false)}><X /></Button></header>
       <p>When your walls need no more timber, the skeletal caravan hauls it to the valley markets. Each load is {caravanLoad} Wood and {caravanLoad} Stone, and pays more as you grow.</p>

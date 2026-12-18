@@ -4435,3 +4435,24 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
   .dawn-app .weekend-herald .herald-close { top: 0; right: 0; width: 44px; height: 44px; }
   .dawn-app .reference-world:has(.tavern-board, .tavern-dialog) .weekend-herald { display: none; }
 }
+
+/* Castle: a full-height yard first, with the building directory below, never over the map gate. */
+.castle-scroll { position: absolute; inset: 0; z-index: 2; overflow-y: auto; overscroll-behavior-y: contain; background: var(--background); pointer-events: auto; }
+.castle-scene { position: relative; height: 100%; min-height: 420px; isolation: isolate; }
+.castle-scroll .castle-aerial { overscroll-behavior-y: auto; }
+.dawn-app .castle-scroll .castle-quickbar { position: relative; inset: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; overflow: visible; padding: 18px 18px 72px; background: var(--background); border-top: 1px solid var(--blood-bright); }
+.dawn-app .castle-scroll .castle-quickbar > button { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 3px 10px; align-items: center; min-width: 0; height: auto; min-height: 76px; padding: 10px; text-align: left; white-space: normal; border: 1px solid var(--blood-bright); background: color-mix(in oklab, var(--primary) 15%, var(--background)); color: var(--foreground); }
+.castle-scroll .castle-quickbar img { grid-row: span 2; width: 48px; height: 48px; object-fit: contain; }
+.castle-scroll .castle-quickbar span { font-family: var(--font-heading); font-size: calc(13px * var(--ui-text-scale)); line-height: 1.25; }
+.castle-scroll .castle-quickbar small { color: var(--gold); }
+.dawn-app .castle-scroll .castle-mapgate { right: 16px; bottom: 18px; min-height: 56px; }
+.dawn-app .staged-castle .weekend-herald { display: none; }
+@media (max-width: 900px) {
+  .dawn-app .castle-scroll { position: fixed; top: calc(58px + env(safe-area-inset-top)); bottom: 0; left: 0; right: 0; }
+  .dawn-app .castle-scene { min-height: 0; }
+  .dawn-app .castle-scroll .castle-stock { top: 68px; left: 8px; right: 8px; grid-template-columns: 1fr 1fr; }
+  .dawn-app .castle-scroll .castle-quickbar { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 14px 10px calc(76px + env(safe-area-inset-bottom)); }
+  .dawn-app .castle-scroll .castle-quickbar > button { min-height: 80px; }
+  .dawn-app .staged-castle .scene-stage > .castle-inspector { position: fixed; z-index: 30; top: calc(66px + env(safe-area-inset-top)); bottom: auto; left: 8px; right: 8px; width: auto; max-height: calc(100dvh - 90px - env(safe-area-inset-top)); overflow-y: auto; }
+  .dawn-app .staged-castle .scene-stage > .raid-map { position: fixed; top: calc(58px + env(safe-area-inset-top)); bottom: 0; left: 0; right: 0; }
+}
