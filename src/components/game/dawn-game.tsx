@@ -37,7 +37,8 @@ import { StablePanel } from './stable-panel';
 import { LoginGate, GateNotice, CharacterGate } from './gate-screens';
 import { rosterAction } from '@/lib/game.functions';
 import type { RosterEntry } from '@/lib/game-rules';
-import { GameSettings, defaultPreferences, type GamePreferences } from './game-settings';
+import { GameSettings, defaultPreferences, readPreferences, type GamePreferences } from './game-settings';
+import { GravePanel } from './grave-panel';
 import { readWornTitle, writeWornTitle } from '@/lib/achievements';
 
 const locations = [
@@ -52,6 +53,7 @@ const locations = [
   { name: 'The Castle', subtitle: 'Raised brick by brick', icon: Castle },
   { name: 'Wheel of Fate', subtitle: 'Eight fates. One is yours.', icon: Castle },
   { name: 'The Hooded One', subtitle: 'Every heart has a price', icon: Castle },
+  { name: 'The Grave Digger', subtitle: 'The dead pay what they owe', icon: Skull },
   { name: 'The Coven', subtitle: 'Bound by blood, stronger together', icon: Users },
   { name: 'Hall of Fame', subtitle: 'Legends of the eternal night', icon: Trophy },
 ] as const;
@@ -97,7 +99,7 @@ export function DawnGame() {
   const heartsReady = character?.hearts !== undefined;
   const catacombRest = now ? catacombSecondsLeft(now + offset) : 0;
   // A quest in progress takes over the Inn (and the Catacombs) with its travel screen.
-  const onJourney = !!character && character.activity?.type === 'mission' && !creationOpen && ['The Inn','Abyssal Catacombs','The Stable'].includes(location);
+  const onJourney = !!character && character.activity?.type === 'mission' && !creationOpen && ['The Inn','Abyssal Catacombs'].includes(location);
   const [gifts, setGifts] = useState(false);
   const greeted = useRef(false);
   const giftReady = !!character && now > 0 && boardClaimable(character, now + offset);
@@ -134,7 +136,7 @@ export function DawnGame() {
   useEffect(()=>installCursorEffects(),[]);
   useEffect(()=>installImageDragGuard(),[]);
   useEffect(()=>{ setWornTitle(readWornTitle()); },[]);
-  useEffect(()=>{try{const raw=localStorage.getItem('dawn-preferences');if(raw){const saved=JSON.parse(raw);setPreferences({audio:saved.audio!==false,voices:saved.voices!==false,music:typeof saved.music==='number'?Math.max(0,Math.min(100,saved.music)):35,effects:typeof saved.effects==='number'?Math.max(0,Math.min(100,saved.effects)):60,track:saved.track==='original'?'original':'legend'});}}catch{/* Unreadable preferences fall back to the defaults. */}setPreferencesReady(true);},[]);
+  useEffect(()=>{let raw:string|null=null;try{raw=localStorage.getItem('dawn-preferences');}catch{/* Storage may be blocked; the defaults apply. */}setPreferences(readPreferences(raw));setPreferencesReady(true);},[]);
   useEffect(()=>{if(!preferencesReady)return;setAmbientTrack(preferences.track);setAudioLevels({audio:preferences.audio,voices:preferences.voices,master:60,music:preferences.music,effects:preferences.effects});try{localStorage.setItem('dawn-preferences',JSON.stringify(preferences));}catch{/* Storage may be blocked; the settings then last for this visit. */}},[preferences,preferencesReady]);
   useEffect(() => { if (state.data) { setOffset(Date.parse(state.data.serverTime)-Date.now()); if (!state.data.character && user) setCreationOpen(true); } }, [state.data,user]);
 
@@ -163,7 +165,7 @@ export function DawnGame() {
     if (!user) { setAuthOpen(true); return undefined; }
     if (!character && action !== 'create') { setCreationOpen(true); return undefined; }
     // A resolved Catacomb battle starts the thirty-minute rest; missions are unaffected.
-    const catacombFight = action === 'battle' && state.data?.character?.activity?.stage !== undefined && state.data?.character?.activity?.petStage === undefined;
+    const catacombFight = action === 'battle' && state.data?.character?.activity?.stage !== undefined;
     setBusy(true); setError('');
     try {
       const response = await call({ data: { action, payload } });
@@ -178,7 +180,7 @@ export function DawnGame() {
       const afterLevel = response.character?.level ?? beforeLevel;
       if (afterLevel > beforeLevel) playGameSound('levelup',location);
       else if (action==='potionbuy') playGameSound('potion');
-      else if (['gearbuy','mount','castlebuild','castlefinish','castlerecruit'].includes(action)) playGameSound('purchase');
+      else if (['gearbuy','mount','castlebuild','castlefinish','castlerecruit','gravebuild','gravefinish','gravehunts'].includes(action)) playGameSound('purchase');
       else if (response.result?.foe) playGameSound(response.result.foe.loot ? 'loot' : response.result.foe.won ? 'victory' : 'defeat', location);
       else if (response.result?.raid) playGameSound(response.result.raid.won ? 'victory' : 'defeat', location);
       else if (response.result?.gain) playGameSound(response.result.gain.kind === 'wood' ? 'gatherWood' : response.result.gain.kind === 'stone' ? 'gatherStone' : response.result.gain.kind === 'gold' ? 'gatherGold' : 'reward');
@@ -206,9 +208,9 @@ export function DawnGame() {
   if(state.isPending||roster.isPending)return <GateNotice title="Finding your bloodline…"><LoaderCircle className="animate-spin gate-spinner"/></GateNotice>;
   if(state.isError&&!character)return <GateNotice title="The realm did not answer"><p role="alert">Your character could not be loaded. The night may be restless.</p><Button className="gothic-button" disabled={state.isFetching} onClick={()=>void state.refetch()}>{state.isFetching?<LoaderCircle className="animate-spin"/>:<ChevronRight/>}Try again</Button><Button variant="ghost" onClick={()=>void supabase.auth.signOut()}><LogOut/>Sign out</Button></GateNotice>;
   if(enteredUser!==user.id&&heroes.length>0&&!newHero)return <CharacterGate roster={heroes} picked={pickedHero} title={wornTitle} busy={gateBusy} error={gateError} onPick={id=>{setGateError('');setPickedHero(id);}} onEnter={hero=>void enterAs(hero)} onNew={()=>{void (async()=>{if(await rosterDo('release')){setNewHero(true);setCreationOpen(true);}})();}} onDelete={(hero,typed)=>{void (async()=>{if(await rosterDo('delete',hero,typed))setPickedHero('');})();}} onSwitch={()=>void supabase.auth.signOut()}/>;
-  return <div className="dawn-app">
+  return <div className={`dawn-app${preferences.largeText?' text-large':''}${preferences.motion?'':' calm-effects'}`}>
     {opening&&<HeroOpening name={opening} onDone={()=>setOpening('')}/>}
-    <ReferenceStage location={location} character={character} characterArt={characterArt} creation={creationOpen} signedIn={!!user} onGo={name=>{if(character){setCreationOpen(false);go(name);}}} onCreation={()=>setCreationOpen(true)} onSignIn={()=>setAuthOpen(true)} onSettings={()=>setSettingsOpen(true)} onCloseCreation={()=>{if(character)setCreationOpen(false);}} onRefill={()=>act('refill')} busy={busy} title={wornTitle} worldLayer={creationOpen||!character||result?undefined:<>{herald&&<WeekendHerald now={now+offset} onClose={closeHerald}/>}{whisper&&!herald&&character&&location!=='The Hooded One'&&<HoodedHerald name={character.name} onVisit={()=>{setWhisper(false);go('The Hooded One');}} onClose={closeWhisper}/>}{gifts&&<DailyBoard character={character} now={now+offset} busy={busy} run={action=>run(action)} onClose={()=>setGifts(false)}/>}{location==='The Inn'?<TavernScene character={character} busy={busy} act={act} boardOpen={board} onBoard={()=>setBoard(open=>!open)} giftReady={giftReady} onGifts={()=>setGifts(true)} onRefill={()=>act('refill')}/>:location==='The Castle'?<CastlePanel character={character} castle={lands.data?.castle} busy={busy} now={now+offset} run={run}/>:location==='Wheel of Fate'?<WheelRoom character={character} spins={lands.data?.wheel?.spins} run={run} onLeave={()=>go('The Inn')}/>:undefined}</>} creationChildren={<CharacterCreation busy={busy} error={error} onCreate={payload=>act('create',payload)} onBack={heroes.length>0?()=>{setError('');setNewHero(false);setEnteredUser(null);}:undefined}/>}>
+    <ReferenceStage location={location} character={character} characterArt={characterArt} creation={creationOpen} signedIn={!!user} onGo={name=>{if(character){setCreationOpen(false);go(name);}}} onCreation={()=>setCreationOpen(true)} onSignIn={()=>setAuthOpen(true)} onSettings={()=>setSettingsOpen(true)} onCloseCreation={()=>{if(character)setCreationOpen(false);}} onRefill={()=>act('refill')} busy={busy} title={wornTitle} effects={preferences.motion} alerts={character?.activity&&remaining===0&&!missionPaused?['The Inn']:[]} worldLayer={creationOpen||!character||result?undefined:<>{herald&&<WeekendHerald now={now+offset} onClose={closeHerald}/>}{whisper&&!herald&&character&&location!=='The Hooded One'&&<HoodedHerald name={character.name} onVisit={()=>{setWhisper(false);go('The Hooded One');}} onClose={closeWhisper}/>}{gifts&&<DailyBoard character={character} now={now+offset} busy={busy} run={action=>run(action)} onClose={()=>setGifts(false)}/>}{location==='The Inn'?<TavernScene character={character} busy={busy} act={act} boardOpen={board} onBoard={()=>setBoard(open=>!open)} giftReady={giftReady} onGifts={()=>setGifts(true)} onRefill={()=>act('refill')}/>:location==='The Castle'?<CastlePanel character={character} castle={lands.data?.castle} busy={busy} now={now+offset} run={run}/>:location==='Wheel of Fate'?<WheelRoom character={character} spins={lands.data?.wheel?.spins} run={run} onLeave={()=>go('The Inn')}/>:undefined}</>} creationChildren={<CharacterCreation busy={busy} error={error} onCreate={payload=>act('create',payload)} onBack={heroes.length>0?()=>{setError('');setNewHero(false);setEnteredUser(null);}:undefined}/>}>
     <div key={location} className={`reference-content ${creationOpen?'hidden':''} ${['The Inn','The Castle','Wheel of Fate','Cathedral'].includes(location)?'scene-clear':''}`}>
       {error && <div role="alert" className="game-error">{error}<Button variant="ghost" size="icon" aria-label="Dismiss error" onClick={() => setError('')}><X/></Button></div>}
       {state.error && <div className="game-error" role="alert">Your character could not be loaded.<Button variant="ghost" onClick={() => state.refetch()}>Try again</Button></div>}
@@ -216,7 +218,8 @@ export function DawnGame() {
       {location === 'The Inn' && board && character && <InnContracts character={character} busy={busy} onClose={()=>setBoard(false)} onAccept={(id,contract)=>{void act('mission',{id,name:contract.name,look:contract.look,lean:contract.lean});setBoard(false);}}/>}
       {location === 'The Sanctum' && character && <AttributePanel character={character} busy={busy} act={act}/>}
       {['Inventory','The Armory'].includes(location)&&<ProgressionPanel location={location} character={character} busy={busy} act={act}/>}
-      {location==='The Stable'&&<StablePanel character={character} busy={busy} now={now+offset} run={run}/>}
+      {location==='The Grave Digger'&&<GravePanel character={character} busy={busy} now={now+offset} run={run}/>}
+      {location==='The Stable'&&<StablePanel character={character} busy={busy} run={run}/>}
 
       <WorldPanel location={location} character={character} busy={busy} act={act} redeem={code=>run('redeem',{code})} userId={user?.id??null} onSignIn={()=>setAuthOpen(true)} now={now+offset} onGo={go} title={wornTitle} onTitle={wearTitle}/>
       {location==='Cathedral'&&character&&<section className="daily-section"><div><CalendarDays/><div><h2>The daily board</h2><p>{giftReady?'Today’s gift is waiting.':'Today’s gift is claimed. Return tomorrow.'}</p></div></div><Button className="gothic-button" onClick={()=>setGifts(true)}>Open the board</Button></section>}
@@ -227,7 +230,7 @@ export function DawnGame() {
     {result&&character&&(result.log?.length?<BattlePanel key={result.title+String(result.maxHp)} result={result} character={character} onClose={()=>setResult(undefined)} onRepeat={undefined}/>:<div className="in-frame-result" role="dialog" aria-label={result.title??'Reward'}><h2>{result.title}</h2><div className="result-rewards">{result.gift?<><Currency kind="gold" amount={result.gift.gold}/><Currency kind="petals" amount={result.gift.petals}/><Currency kind="hearts" amount={result.gift.hearts}/></>:<><Currency amount={result.gold??0}/><span><Sparkles/>{result.xp??0} XP</span></>}</div><Button className="gothic-button" onClick={()=>setResult(undefined)}>Continue<ChevronRight/></Button></div>)}
     {authOpen&&<div className="in-frame-result auth-modal" role="dialog" aria-label="Sign in"><Button variant="ghost" size="icon" className="result-close" aria-label="Close sign in" onClick={()=>setAuthOpen(false)}><X/></Button><h2>Answer the night’s call</h2><p>Your bloodline. Your character. Your destiny.</p><img src={art.logo} alt="DAWN PATH"/><p className="modal-copy">The cathedral gates await. Enter the eternal night with your Google account.</p><Button className="google-button" disabled={busy} onClick={signIn}>{busy ? <LoaderCircle className="animate-spin"/> : <GoogleMark/>}Continue with Google</Button>{error && <p role="alert" className="text-destructive">{error}</p>}<span className="auth-footnote"><Shield size={13}/> One account. Three characters. One shared world.</span></div>}
 
-    {settingsOpen&&<GameSettings preferences={preferences} onChange={setPreferences} onClose={()=>setSettingsOpen(false)} onCharacters={()=>{setSettingsOpen(false);setResult(undefined);setGateError('');setPickedHero('');setEnteredUser(null);void roster.refetch();}} onSignOut={()=>{void (async()=>{await qc.cancelQueries();qc.clear();await supabase.auth.signOut();setSettingsOpen(false);setCreationOpen(false);setResult(undefined);setLocation('Cathedral');})();}}/>}
+    {settingsOpen&&<GameSettings hero={character?`${character.name}, level ${character.level}`:undefined} preferences={preferences} onChange={setPreferences} onClose={()=>setSettingsOpen(false)} onCharacters={()=>{setSettingsOpen(false);setResult(undefined);setGateError('');setPickedHero('');setEnteredUser(null);void roster.refetch();}} onSignOut={()=>{void (async()=>{await qc.cancelQueries();qc.clear();await supabase.auth.signOut();setSettingsOpen(false);setCreationOpen(false);setResult(undefined);setLocation('Cathedral');})();}}/>}
     </ReferenceStage>
 
   </div>;

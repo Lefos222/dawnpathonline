@@ -3,7 +3,9 @@ import wingsLogo from '@/assets/menu-gothic/dawnpath-wings.webp.asset.json';
 import { useEffect, useState } from 'react';
 import { gateArt } from '@/lib/gate-art';
 import type { ReactNode } from 'react';
-import { Settings, Menu, X, Wine, Castle, Shield, Swords, Crosshair, FlaskConical, Rabbit, Skull, Users, Trophy, Mail, Backpack, ChevronRight, Sparkles, Moon, Dices, Heart } from 'lucide-react';
+import { Menu, X, Shield, Users, ChevronRight } from 'lucide-react';
+import { menuIcons } from '@/lib/grave-assets';
+import { xpShare } from '@/lib/grave-rules';
 import { Button } from '@/components/ui/button';
 import { referenceArt, referenceNavigation, art, locationArt } from '@/lib/game-assets';
 import type { Character } from '@/lib/game-rules';
@@ -16,30 +18,14 @@ import { innHall, wheelRoom, repaintedRooms, paintedKeepers } from '@/lib/room-a
 /** Rooms painted as an empty stage, with their figures and buildings layered on top. */
 const stagedRooms: Record<string, string> = { 'The Inn': innHall.wide, 'The Castle': castleArt.grounds, 'Wheel of Fate': wheelRoom };
 
-const navIcons: Record<string, typeof Wine> = {
-  'The Inn': Wine,
-  'Inventory': Backpack,
-  'The Armory': Crosshair,
-  'The Alchemist': FlaskConical,
-  'The Stable': Rabbit,
-  'Blood Arena': Swords,
-  'Abyssal Catacombs': Skull,
-  'The Castle': Castle,
-  'Wheel of Fate': Dices,
-  'The Hooded One': Heart,
-  'The Coven': Users,
-  'Hall of Fame': Trophy,
-  'Mail': Mail,
-  'The Sanctum': Shield,
-};
 
 const embers = ['one', 'two', 'three', 'four', 'five', 'six'];
 
-type Props = { location: string; character: Character | null; characterArt: string; creation: boolean; signedIn: boolean; children?: ReactNode; creationChildren?: ReactNode; worldLayer?: ReactNode; onGo: (name: string) => void; onCreation: () => void; onSignIn: () => void; onSettings: () => void; onCloseCreation: () => void; onRefill: () => void; busy: boolean; title?: string };
+type Props = { location: string; character: Character | null; characterArt: string; creation: boolean; signedIn: boolean; children?: ReactNode; creationChildren?: ReactNode; worldLayer?: ReactNode; onGo: (name: string) => void; onCreation: () => void; onSignIn: () => void; onSettings: () => void; onCloseCreation: () => void; onRefill: () => void; busy: boolean; title?: string; effects?: boolean; alerts?: string[] };
 
-export function ReferenceStage({ location, character, characterArt, creation, signedIn, children, creationChildren, worldLayer, onGo, onCreation, onSignIn, onSettings, onCloseCreation, onRefill, busy, title }: Props) {
+export function ReferenceStage({ location, character, characterArt, creation, signedIn, children, creationChildren, worldLayer, onGo, onCreation, onSignIn, onSettings, onCloseCreation, onRefill, busy, title, effects = true, alerts = [] }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [effectsOn, setEffectsOn] = useState(true);
+  const effectsOn = effects;
   const go = (name: string) => { setMenuOpen(false); onGo(name); };
 
   useEffect(() => {
@@ -51,6 +37,10 @@ export function ReferenceStage({ location, character, characterArt, creation, si
 
   return <div className={`reference-stage ${creation ? 'reference-creating' : ''} ${menuOpen ? 'menu-open' : ''} ${effectsOn ? '' : 'menu-effects-off'}`}>
     {!creation && <Button variant="ghost" className="touch-menu-toggle" aria-label={menuOpen ? 'Close game menu' : 'Open game menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}<span>{menuOpen ? 'Close' : 'Menu'}</span></Button>}
+    {!creation && character && <div className="phone-bar">
+      <span className="phone-bar-purse"><Currency amount={character.gold} /><Currency kind="petals" amount={character.bloodstones} />{character.hearts !== undefined && <Currency kind="hearts" amount={character.hearts} />}</span>
+      <Button variant="ghost" className="phone-bar-hero" aria-label={`Open ${character.name}'s inventory`} onClick={() => go('Inventory')}><img src={characterArt} alt="" /><b>{character.level}</b></Button>
+    </div>}
     {menuOpen && <button type="button" className="menu-scrim" aria-label="Close game menu" onClick={() => setMenuOpen(false)} />}
     <aside className={`reference-sidebar ${menuOpen ? 'is-open' : ''}`} aria-label="Game navigation">
       <div className="menu-ambient" aria-hidden="true">{embers.map(ember => <span className={`menu-ember ember-${ember}`} key={ember} />)}</div>
@@ -71,19 +61,18 @@ export function ReferenceStage({ location, character, characterArt, creation, si
             <span className="player-overline">{character?.class ?? 'Wanderer'}</span>
             <strong>{character?.name ?? 'WANDERER'}</strong>
             {character && title && <span className="reference-title">{title}</span>}
+            {character && <span className="player-xp" role="img" aria-label={`Level ${character.level}, ${Math.round(xpShare(character.xp, character.level) * 100)}% of the way to the next`}><i style={{ width: `${xpShare(character.xp, character.level) * 100}%` }} /><small>Level {character.level} · {Math.round(xpShare(character.xp, character.level) * 100)}%</small></span>}
             <span className="player-currencies"><Currency amount={character?.gold ?? '—'} /><Currency kind="petals" amount={character?.bloodstones ?? '—'} />{character?.hearts !== undefined && <Currency kind="hearts" amount={character.hearts} />}</span>
           </span>
         </Button>
         <div className="nav-heading"><span>Realm navigation</span><span className="nav-heading-line" /></div>
         <nav className="reference-nav" aria-label="Realm destinations">{referenceNavigation.map(n => {
-          const Icon = navIcons[n.name] ?? Shield;
-          const label = n.name === 'The Alchemist' ? 'Magic Shop' : n.name === 'The Armory' ? 'Weapon Shop' : n.name === 'Abyssal Catacombs' ? 'Catacombs' : n.name === 'The Castle' ? 'Castle' : n.name;
-          return <Button key={n.name} variant="ghost" className={`reference-nav-button clean-nav-item ${location === n.name ? 'selected' : ''} ${n.name === 'The Hooded One' && location !== n.name ? 'has-surprise' : ''}`} aria-label={n.name} title={n.name} onClick={() => go(n.name)}><Icon className="nav-icon" /><span className="link-label">{label}</span><ChevronRight className="nav-arrow" aria-hidden="true" /></Button>;
+          const label = n.name === 'The Alchemist' ? 'Magic Shop' : n.name === 'The Armory' ? 'Weapon Shop' : n.name === 'Abyssal Catacombs' ? 'Catacombs' : n.name === 'The Castle' ? 'Castle' : n.name === 'The Grave Digger' ? 'Grave Digger' : n.name;
+          return <Button key={n.name} variant="ghost" className={`reference-nav-button clean-nav-item ${location === n.name ? 'selected' : ''} ${(n.name === 'The Hooded One' || alerts.includes(n.name)) && location !== n.name ? 'has-surprise' : ''}`} aria-label={n.name} title={n.name} onClick={() => go(n.name)}><img className="nav-art" src={menuIcons[n.name] ?? menuIcons['Cathedral']} alt="" width={128} height={128} /><span className="link-label">{label}</span><ChevronRight className="nav-arrow" aria-hidden="true" /></Button>;
         })}</nav>
       </>}
       <footer className="menu-footer">
-        <Button variant="ghost" className="effects-toggle" aria-label={effectsOn ? 'Disable menu effects' : 'Enable menu effects'} aria-pressed={effectsOn} title={effectsOn ? 'Disable menu effects' : 'Enable menu effects'} onClick={() => setEffectsOn(!effectsOn)}>{effectsOn ? <Sparkles /> : <Moon />}</Button>
-        <Button variant="ghost" className="effects-toggle" aria-label="Settings" title="Settings" onClick={() => { setMenuOpen(false); onSettings(); }}><Settings /></Button>
+        <Button variant="ghost" className="settings-entry" aria-label="Settings" onClick={() => { setMenuOpen(false); onSettings(); }}><img src={menuIcons['Settings']} alt="" width={128} height={128} /><span>Settings</span></Button>
       </footer>
     </aside>
     <main className={`reference-world ${!creation && stagedRooms[location] ? `reference-staged staged-${location === 'The Inn' ? 'tavern' : location === 'The Castle' ? 'castle' : 'wheel'}` : ''}`}>

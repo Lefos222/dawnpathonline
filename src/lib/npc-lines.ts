@@ -26,6 +26,14 @@ export const npcVoices: Record<string, NpcVoice> = {
       'I do not sell tonight. I only let you dream.',
     ],
   },
+  'The Grave Digger': {
+    name: 'Old Morrow the Grave Digger',
+    lines: [
+      'Every grave pays, traveller. The dead have no use for their Souls.',
+      'Dig deep. The Crypt Heart beats louder the further down you go.',
+      'Bring me Souls, and I will make you stronger than death allows.',
+    ],
+  },
   'The Castle': {
     name: 'Steward Mordecai',
     lines: [

@@ -4338,110 +4338,134 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
   .inn-contracts .contract-tabs > button[role=tab] small { font-size: 9px; }
 }
 
-/* The Midnight Stable: steeds, permanent companions and their endless trail. */
-.reference-content:has(.companion-stable) { inset:13% 4% 12%; overflow-y:auto; overflow-x:hidden; }
-.companion-stable { min-height:100%; }
-.companion-stable .section-header>div { display:flex; align-items:center; gap:8px; }
-.companion-stable .section-header>div>svg { color:var(--blood-bright); }
-.stable-tabs { margin-bottom:12px; }
-.dawn-app .stable-tabs>button { min-height:38px; flex-direction:row; justify-content:center; gap:6px; }
-.stable-steeds .shop-grid { align-content:start; }
-.companion-intro { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:12px; margin-bottom:12px; padding:10px 12px; border:1px solid color-mix(in oklab,var(--blood-bright) 40%,transparent); background:color-mix(in oklab,var(--card) 76%,transparent); }
-.companion-intro>svg { width:26px; height:26px; color:var(--blood-bright); }
-.companion-intro p { margin:0; color:var(--muted-foreground); font-family:var(--font-story); font-size:calc(15px * var(--ui-text-scale)); line-height:1.25; }
-.companion-intro button { white-space:normal; }
-.companion-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-.companion-card { display:grid; grid-template-columns:minmax(82px,30%) minmax(0,1fr); gap:10px; min-width:0; padding:10px; border:1px solid color-mix(in oklab,var(--blood-bright) 42%,transparent); background:linear-gradient(120deg,color-mix(in oklab,var(--primary) 13%,var(--card)),color-mix(in oklab,var(--background) 90%,transparent)); }
-.companion-card.is-active { border-color:var(--blood-bright); box-shadow:inset 0 0 18px color-mix(in oklab,var(--primary) 25%,transparent); }
-.companion-portrait { position:relative; align-self:start; aspect-ratio:1; overflow:hidden; border:1px solid var(--gold-muted); background:var(--item-well); }
-.companion-portrait>img { width:100%; height:100%; object-fit:cover; }
-.companion-portrait>span { position:absolute; left:3px; right:3px; bottom:3px; display:flex; align-items:center; justify-content:center; gap:3px; padding:3px; background:color-mix(in oklab,var(--background) 88%,transparent); color:var(--gold); font-size:calc(9px * var(--ui-text-scale)); }
-.companion-portrait>span svg { width:11px; height:11px; }
-.companion-card.is-locked .companion-portrait>img { filter:grayscale(1) brightness(.45); }
-.companion-copy { min-width:0; }
-.companion-copy .eyebrow { font-size:calc(8px * var(--ui-text-scale)); }
-.companion-copy h3 { margin:3px 0; color:var(--gold); font-family:var(--font-heading); font-size:calc(14px * var(--ui-text-scale)); overflow-wrap:anywhere; }
-.companion-copy p { margin:0 0 5px; color:var(--muted-foreground); font-family:var(--font-story); font-size:calc(13px * var(--ui-text-scale)); line-height:1.2; }
-.companion-copy small { display:block; color:var(--gold); font-size:calc(10px * var(--ui-text-scale)); line-height:1.25; }
-.companion-card>.gothic-button,.companion-actions { grid-column:1/-1; }
-.companion-card>.gothic-button { min-height:34px; height:auto; padding:5px; white-space:normal; font-size:calc(10px * var(--ui-text-scale)); }
-.companion-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
-.companion-actions>strong { grid-column:1/-1; color:var(--gold); font-size:calc(11px * var(--ui-text-scale)); }
-.companion-actions button { min-width:0; min-height:34px; height:auto; padding:4px; white-space:normal; font-size:calc(9px * var(--ui-text-scale)); }
-.companion-actions .currency { font-size:calc(10px * var(--ui-text-scale)); }
-.active-companion-strip { display:grid; grid-template-columns:44px minmax(0,1fr) auto; align-items:center; gap:10px; margin-top:12px; padding:8px 10px; border-top:1px solid var(--gold-muted); background:color-mix(in oklab,var(--card) 72%,transparent); }
-.active-companion-strip>img { width:44px; height:44px; object-fit:cover; border:1px solid var(--blood-bright); }
-.active-companion-strip>span { min-width:0; font-size:calc(11px * var(--ui-text-scale)); }
-.active-companion-strip button { white-space:normal; }
-.pet-trail { display:grid; gap:12px; }
-.pet-trail-companion { display:grid; grid-template-columns:64px minmax(0,1fr) auto; align-items:center; gap:12px; padding:9px 12px; border:1px solid color-mix(in oklab,var(--blood-bright) 40%,transparent); background:color-mix(in oklab,var(--card) 78%,transparent); }
-.pet-trail-companion>img { width:64px; height:64px; object-fit:cover; border:1px solid var(--blood-bright); }
-.pet-trail-companion h3 { margin:2px 0; color:var(--gold); font-size:calc(15px * var(--ui-text-scale)); }
-.pet-trail-companion p { margin:0; color:var(--muted-foreground); font-size:calc(11px * var(--ui-text-scale)); }
-.pet-trail-nodes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:0; padding:0; list-style:none; }
-.pet-trail-nodes>li { display:grid; grid-template-columns:30px minmax(0,1fr); align-items:center; gap:2px 8px; min-width:0; padding:8px; border:1px solid var(--merchant-line); background:color-mix(in oklab,var(--card) 72%,transparent); }
-.pet-trail-nodes>li>span { grid-row:1/3; display:grid; place-items:center; width:30px; height:30px; color:var(--muted-foreground); }
-.pet-trail-nodes>li>strong,.pet-trail-nodes>li>small { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.pet-trail-nodes>li>strong { color:var(--gold); font-size:calc(11px * var(--ui-text-scale)); }
-.pet-trail-nodes>li>small { color:var(--muted-foreground); font-size:calc(10px * var(--ui-text-scale)); }
-.pet-trail-nodes>li.is-current { border-color:var(--blood-bright); }
-.pet-trail-nodes>li.is-current>span { color:var(--blood-bright); }
-.pet-trail-nodes>li.is-cleared>span { color:var(--gold); }
-.pet-trail-encounter { display:grid; grid-template-columns:minmax(110px,170px) minmax(0,1fr); gap:16px; align-items:center; padding:12px; border:1px solid var(--blood-bright); background:radial-gradient(ellipse at 15% 50%,color-mix(in oklab,var(--primary) 22%,transparent),transparent 55%),color-mix(in oklab,var(--background) 88%,transparent); }
-.pet-trail-encounter>img { width:100%; aspect-ratio:1; object-fit:contain; filter:drop-shadow(0 8px 14px var(--background)); }
-.pet-trail-encounter h3 { margin:3px 0; color:var(--gold); font-size:calc(19px * var(--ui-text-scale)); }
-.pet-trail-encounter p { margin:0 0 8px; color:var(--muted-foreground); font-family:var(--font-story); font-size:calc(15px * var(--ui-text-scale)); }
-.pet-trail-rewards { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; margin-bottom:10px; color:var(--gold); font-size:calc(12px * var(--ui-text-scale)); }
-.pet-trail-rewards>span { display:flex; align-items:center; gap:4px; }
-.pet-trail-rewards svg { width:14px; height:14px; }
-.pet-next-discovery { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:4px 9px; color:var(--muted-foreground); font-size:calc(11px * var(--ui-text-scale)); }
-.pet-next-discovery>svg { color:var(--blood-bright); }
-.pet-next-discovery>progress { grid-column:2; width:100%; height:7px; accent-color:var(--blood-bright); }
-.pet-next-discovery strong { color:var(--gold); }
-.pet-trail-empty { display:grid; justify-items:center; gap:8px; padding:28px 14px; text-align:center; border:1px solid var(--blood-bright); background:color-mix(in oklab,var(--card) 78%,transparent); }
-.pet-trail-empty>svg { width:38px; height:38px; color:var(--blood-bright); }
-.pet-trail-empty h3,.pet-trail-empty p { margin:0; }
-.pet-trail-empty h3 { color:var(--gold); }
-.pet-trail-empty p { color:var(--muted-foreground); font-family:var(--font-story); font-size:calc(16px * var(--ui-text-scale)); }
-@media (min-width:901px) and (max-height:780px) {
-  .companion-intro { padding:6px 9px; margin-bottom:8px; }
-  .companion-card { padding:7px; gap:7px; }
-  .companion-copy p { font-size:calc(11px * var(--ui-text-scale)); }
-  .pet-trail { gap:7px; }
-  .pet-trail-encounter { grid-template-columns:110px minmax(0,1fr); padding:8px; }
-}
-@media (max-width:900px) {
-  .reference-content:has(.companion-stable) { inset:10% 3% 12%; }
-}
-@media (max-width:700px) {
-  .companion-stable .section-count { display:none; }
-  .companion-stable .section-header { margin-bottom:6px; }
-  .dawn-app .stable-tabs>button { min-height:34px; padding:4px 2px; font-size:calc(9px * var(--ui-text-scale)); }
-  .stable-tabs { margin-bottom:8px; }
-  .companion-intro { grid-template-columns:auto minmax(0,1fr); gap:7px; padding:7px; margin-bottom:8px; }
-  .companion-intro p { font-size:calc(12px * var(--ui-text-scale)); }
-  .companion-intro>button { grid-column:1/-1; min-height:32px; }
-  .companion-grid { grid-template-columns:1fr; gap:7px; }
-  .companion-card { grid-template-columns:82px minmax(0,1fr); padding:7px; gap:7px; }
-  .companion-copy p { display:none; }
-  .companion-copy h3 { font-size:calc(12px * var(--ui-text-scale)); }
-  .active-companion-strip { grid-template-columns:36px minmax(0,1fr); gap:7px; }
-  .active-companion-strip>img { width:36px; height:36px; }
-  .active-companion-strip>button { grid-column:1/-1; min-height:32px; }
-  .pet-trail-companion { grid-template-columns:48px minmax(0,1fr) auto; gap:7px; padding:7px; }
-  .pet-trail-companion>img { width:48px; height:48px; }
-  .pet-trail-companion h3 { font-size:calc(12px * var(--ui-text-scale)); }
-  .pet-trail-companion p { display:none; }
-  .pet-trail-companion button { min-height:32px; padding:3px 6px; }
-  .pet-trail-nodes { gap:4px; }
-  .pet-trail-nodes>li { grid-template-columns:20px minmax(0,1fr); gap:2px 4px; padding:5px 3px; }
-  .pet-trail-nodes>li>span { width:20px; height:24px; }
-  .pet-trail-nodes>li>span svg { width:15px; height:15px; }
-  .pet-trail-nodes>li>small { display:none; }
-  .pet-trail-nodes>li>strong { font-size:calc(9px * var(--ui-text-scale)); }
-  .pet-trail-encounter { grid-template-columns:84px minmax(0,1fr); gap:8px; padding:8px; }
-  .pet-trail-encounter h3 { font-size:calc(14px * var(--ui-text-scale)); }
-  .pet-trail-encounter p { font-size:calc(12px * var(--ui-text-scale)); }
-  .pet-trail-rewards { gap:4px 8px; font-size:calc(10px * var(--ui-text-scale)); }
-  .pet-trail-encounter .gothic-button { min-height:34px; height:auto; padding:4px; white-space:normal; }
+/* Menu: painted icons, a larger player card with its level bar, and a labelled Settings entry. */
+.dawn-app .reference-player.player-card,
+.dawn-app .reference-stage:not(.reference-creating) .reference-player.player-card { grid-template-columns: 76px minmax(0, 1fr); gap: 10px; aspect-ratio: 900 / 570; padding: 15% 12% 10% 13% !important; }
+.dawn-app .reference-player .player-portrait { width: 76px; max-height: 98px; }
+.dawn-app .reference-player .reference-player-data { gap: 3px; }
+.dawn-app .reference-player .reference-player-data strong { font-size: calc(16px * var(--ui-text-scale)); }
+.dawn-app .reference-player .player-overline { font-size: calc(10px * var(--ui-text-scale)); }
+.dawn-app .reference-player .player-level { width: 26px; height: 26px; font-size: calc(11px * var(--ui-text-scale)); }
+.dawn-app .reference-player .player-currencies { flex-wrap: wrap; gap: 2px 9px; }
+.dawn-app .reference-player .player-currencies .game-currency { font-size: calc(13px * var(--ui-text-scale)); }
+.dawn-app .reference-player .player-currencies .game-currency > img { width: 18px; height: 18px; }
+.player-xp { position: relative; display: block; height: 14px; margin-top: 2px; overflow: hidden; border: 1px solid var(--gold-muted); border-radius: 2px; background: oklch(0.06 0.01 20); }
+.player-xp > i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, oklch(0.3 0.13 25), var(--blood-bright)); transition: width 600ms ease; }
+.player-xp > small { position: relative; display: block; text-align: center; font-family: var(--font-heading); font-size: 9px; line-height: 12px; letter-spacing: .04em; color: var(--foreground); text-shadow: 0 1px 1px oklch(0 0 0); white-space: nowrap; }
+.dawn-app .reference-nav-button.clean-nav-item { grid-template-columns: 30px minmax(0, 1fr) 12px; gap: 8px; padding: 0 11% !important; }
+.dawn-app .reference-nav-button img.nav-art { position: relative; width: 30px; height: 30px; object-fit: contain; filter: drop-shadow(0 1px 2px oklch(0 0 0)); transition: transform 180ms ease, filter 180ms ease; }
+.dawn-app .reference-nav-button:hover img.nav-art, .dawn-app .reference-nav-button.selected img.nav-art { transform: scale(1.12); filter: drop-shadow(0 0 6px color-mix(in oklab, var(--blood-bright) 75%, transparent)); }
+.dawn-app .reference-nav-button .link-label { font-size: calc(12px * var(--ui-text-scale)); }
+@media (min-width: 901px) and (max-height: 900px) { .dawn-app .reference-nav-button img.nav-art { width: 25px; height: 25px; } .dawn-app .reference-player.player-card { aspect-ratio: 900 / 500; } }
+@media (min-width: 901px) and (max-height: 720px) { .dawn-app .reference-nav-button img.nav-art { width: 21px; height: 21px; } }
+.dawn-app .menu-footer { justify-content: stretch; }
+.dawn-app .settings-entry { display: flex; flex: 1; align-items: center; justify-content: center; gap: 8px; height: auto; min-height: 42px; padding: 4px 10px; border: 1px solid color-mix(in oklab, var(--blood-bright) 40%, transparent); border-radius: 2px; background: color-mix(in oklab, var(--background) 70%, transparent); color: var(--gold); font-family: var(--font-heading); font-size: calc(11px * var(--ui-text-scale)); letter-spacing: .08em; text-transform: uppercase; }
+.dawn-app .settings-entry img { width: 26px; height: 26px; object-fit: contain; }
+.dawn-app .settings-entry:hover { color: var(--gold); background: color-mix(in oklab, var(--primary) 30%, transparent); }
+
+/* Settings: three clear tabs. */
+.game-settings { width: min(480px, 92%); text-align: left; }
+.game-settings h2 { text-align: center; }
+.settings-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; width: 100%; border-bottom: 1px solid var(--gold-muted); }
+.settings-tabs > button { height: auto; min-height: 46px; gap: 6px; border-radius: 0; border-bottom: 2px solid transparent; color: var(--muted-foreground); font-family: var(--font-heading); font-size: calc(12px * var(--ui-text-scale)); }
+.settings-tabs > button[aria-selected=true] { color: var(--gold); border-bottom-color: var(--blood-bright); background: color-mix(in oklab, var(--primary) 22%, transparent); }
+.settings-tabs svg { width: 17px; height: 17px; }
+.settings-group { display: grid; gap: 14px; width: 100%; }
+.settings-group > button { width: 100%; min-height: 44px; height: auto; }
+.game-settings .setting-toggle > span { display: grid; gap: 1px; text-align: left; color: var(--foreground); }
+.game-settings .setting-toggle small, .settings-footnote { font-family: var(--font-story); font-size: calc(12px * var(--ui-text-scale)); color: var(--muted-foreground); }
+.settings-hero { margin: 0; font-family: var(--font-story); font-size: calc(16px * var(--ui-text-scale)); color: var(--foreground); }
+.settings-hero strong { color: var(--gold); }
+.dawn-app.text-large { --ui-text-scale: 1.34; --ui-icon-scale: 1.28; }
+.calm-effects .room-plane, .calm-effects .menu-ambient, .calm-effects .castle-life, body:has(.calm-effects) .yule-layer { display: none !important; }
+
+/* The Grave Digger: graves, the crypt's six buildings and the Rites. */
+.reference-content:has(.grave-screen) { inset: 14% 27% 6% 3%; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 0; background: color-mix(in oklab, var(--background) 88%, transparent); border: 1px solid color-mix(in oklab, var(--blood-bright) 55%, transparent); box-shadow: inset 0 0 0 4px color-mix(in oklab, var(--background) 80%, transparent), inset 0 0 0 5px color-mix(in oklab, var(--gold) 22%, transparent); }
+.reference-world:has(.grave-screen) .npc-dialogue { left: auto; right: 2%; bottom: 4%; width: 23%; }
+.grave-screen { display: grid; gap: 10px; align-content: start; }
+.grave-wait { margin: 0; font-family: var(--font-story); color: var(--muted-foreground); }
+.grave-head { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; }
+.grave-head > div { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.grave-head svg { width: 20px; height: 20px; color: var(--blood-bright); flex: none; }
+.grave-head h2 { margin: 0; color: var(--gold); font-size: calc(17px * var(--ui-text-scale)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.grave-souls { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border: 1px solid color-mix(in oklab, var(--gold) 40%, transparent); border-radius: 999px; color: oklch(0.86 0.06 220); font-family: var(--font-heading); font-size: calc(13px * var(--ui-text-scale)); white-space: nowrap; }
+.grave-souls svg { color: oklch(0.86 0.06 220); width: 16px; height: 16px; }
+.grave-screen .gothic-button { height: auto; min-height: 40px; white-space: normal; font-size: calc(11px * var(--ui-text-scale)); }
+.grave-works { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto auto; align-items: center; gap: 6px 10px; padding: 8px 10px; border: 1px solid var(--blood-bright); background: color-mix(in oklab, var(--primary) 20%, transparent); font-size: calc(12px * var(--ui-text-scale)); }
+.grave-works > svg { width: 18px; height: 18px; color: var(--gold); }
+.grave-works strong { color: var(--gold); }
+.grave-works > b { display: inline-flex; align-items: center; gap: 4px; color: var(--gold); font-family: var(--font-heading); white-space: nowrap; }
+.grave-works > b svg { width: 14px; height: 14px; }
+.grave-works > progress { grid-column: 1 / -1; grid-row: 2; width: 100%; height: 6px; accent-color: var(--blood-bright); }
+.grave-tabs { margin-bottom: 0; }
+.grave-tabs > button { flex-direction: row; gap: 6px; min-height: 40px; }
+.grave-tabs svg { width: 16px; height: 16px; }
+.grave-note { margin: 0; padding: 7px 10px; border-left: 3px solid var(--gold); background: color-mix(in oklab, var(--gold) 10%, transparent); font-family: var(--font-story); font-size: calc(15px * var(--ui-text-scale)); color: var(--foreground); animation: dp-fade-up .35s ease-out both; }
+.grave-dig { display: grid; justify-items: center; gap: 12px; padding: 8px 4px; text-align: center; }
+.grave-dig p { margin: 0; max-width: 46ch; font-family: var(--font-story); font-size: calc(16px * var(--ui-text-scale)); color: var(--foreground); }
+.grave-dig small { color: var(--muted-foreground); font-size: calc(11px * var(--ui-text-scale)); }
+.grave-plots { display: flex; gap: 10px; }
+.grave-plots > i { display: grid; place-items: center; width: 44px; height: 52px; border: 1px solid var(--gold-muted); border-radius: 22px 22px 3px 3px; background: linear-gradient(180deg, oklch(0.24 0.01 260), oklch(0.12 0.01 260)); color: var(--gold); }
+.grave-plots > i.is-dug { opacity: .35; color: var(--muted-foreground); border-style: dashed; }
+.grave-plots svg { width: 20px; height: 20px; }
+.grave-yield { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; color: var(--gold); font-family: var(--font-heading); font-size: calc(13px * var(--ui-text-scale)); }
+.grave-yield > span { display: inline-flex; align-items: center; gap: 5px; color: oklch(0.86 0.06 220); }
+.grave-yield svg { width: 16px; height: 16px; }
+.grave-screen .gothic-button.grave-main { min-width: min(100%, 280px); min-height: 50px; font-size: calc(13px * var(--ui-text-scale)); }
+.grave-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.grave-card { display: grid; grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: auto auto auto; gap: 6px 8px; align-content: start; padding: 8px; border: 1px solid color-mix(in oklab, var(--blood-bright) 45%, transparent); background: linear-gradient(180deg, color-mix(in oklab, var(--card) 86%, transparent), color-mix(in oklab, var(--background) 90%, transparent)); }
+.grave-card.is-digging { border-color: var(--gold); box-shadow: 0 0 12px color-mix(in oklab, var(--gold) 30%, transparent); }
+.grave-card > img { width: 64px; height: 64px; object-fit: cover; border: 1px solid var(--blood-bright); }
+.grave-card-copy { min-width: 0; }
+.grave-card h3 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 6px; margin: 0 0 2px; color: var(--gold); font-size: calc(13px * var(--ui-text-scale)); }
+.grave-card h3 span { color: var(--blood-bright); font-size: calc(10px * var(--ui-text-scale)); letter-spacing: .06em; text-transform: uppercase; }
+.grave-card p { margin: 0; font-family: var(--font-story); font-size: calc(13px * var(--ui-text-scale)); line-height: 1.25; color: var(--muted-foreground); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.grave-card small { display: block; margin-top: 3px; color: var(--foreground); font-size: calc(10px * var(--ui-text-scale)); }
+.grave-cost, .grave-card > .gothic-button { grid-column: 1 / -1; }
+.grave-cost { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--gold); font-family: var(--font-heading); font-size: calc(11px * var(--ui-text-scale)); }
+.grave-cost > span { display: inline-flex; align-items: center; gap: 3px; }
+.grave-cost svg { width: 13px; height: 13px; }
+.grave-cost .lacking, .grave-cost .lacking .game-currency { color: var(--destructive); }
+.grave-rite { display: grid; grid-template-columns: minmax(110px, 190px) minmax(0, 1fr); gap: 16px; align-items: center; padding: 6px; }
+.grave-rite > img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border: 1px solid var(--blood-bright); }
+.grave-rite h3 { margin: 0 0 6px; color: var(--gold); font-size: calc(18px * var(--ui-text-scale)); }
+.grave-rite p { margin: 0 0 10px; font-family: var(--font-story); font-size: calc(16px * var(--ui-text-scale)); color: var(--foreground); }
+.grave-rite-count { margin-bottom: 12px; color: var(--muted-foreground); font-size: calc(12px * var(--ui-text-scale)); }
+.grave-rite-count strong { color: var(--gold); font-size: calc(20px * var(--ui-text-scale)); }
+.grave-rite .gothic-button svg { width: 15px; height: 15px; }
+@media (min-width: 901px) and (max-width: 1400px) { .grave-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.raid-more-hunts { height: auto; min-height: 30px; padding: 2px 9px; gap: 5px; border-color: var(--blood-bright); color: var(--gold); font-size: calc(11px * var(--ui-text-scale)); white-space: nowrap; }
+
+/* Phones: an app bar with the purse and hero, comfortable touch targets, and no accidental selection or bounce. */
+.phone-bar { display: none; }
+@media (max-width: 900px) {
+  html:has(.dawn-app) { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(64px + env(safe-area-inset-top)); }
+  body:has(.dawn-app) { overscroll-behavior-x: none; -webkit-tap-highlight-color: transparent; }
+  .dawn-app { -webkit-touch-callout: none; user-select: none; }
+  .dawn-app input, .dawn-app textarea, .dawn-app .chat-messages { user-select: text; }
+  .phone-bar { display: flex; position: fixed; z-index: 54; top: 0; left: 0; right: 0; height: calc(58px + env(safe-area-inset-top)); padding: calc(7px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 7px 108px; align-items: center; justify-content: flex-end; gap: 10px; background: linear-gradient(180deg, oklch(0.07 0.012 263 / 97%), oklch(0.07 0.012 263 / 84%)); border-bottom: 1px solid color-mix(in oklab, var(--gold) 28%, transparent); box-shadow: 0 4px 14px oklch(0 0 0 / 55%); }
+  .phone-bar-purse { display: flex; align-items: center; justify-content: flex-end; flex-wrap: nowrap; gap: 9px; min-width: 0; overflow: hidden; }
+  .phone-bar-purse .game-currency { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; font-weight: 700; color: var(--gold); white-space: nowrap; }
+  .phone-bar-purse .game-currency > img { width: 17px; height: 17px; }
+  .phone-bar-hero { position: relative; flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--gold); border-radius: 50%; background: oklch(0.05 0.01 20); box-shadow: 0 0 10px color-mix(in oklab, var(--blood-bright) 55%, transparent); }
+  .phone-bar-hero img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: center 18%; }
+  .phone-bar-hero b { position: absolute; right: -5px; bottom: -4px; min-width: 20px; height: 20px; padding: 0 4px; display: grid; place-items: center; border: 1px solid var(--gold); border-radius: 10px; background: oklch(0.3 0.13 25); color: var(--gold); font-family: var(--font-heading); font-size: 10px; }
+  .dawn-app .touch-menu-toggle { top: calc(8px + env(safe-area-inset-top)) !important; }
+  .dawn-app .reference-stage:not(.reference-creating) .reference-nav { gap: 4px !important; }
+  .dawn-app .reference-nav-button.clean-nav-item { min-height: 52px; }
+  .dawn-app .reference-nav-button img.nav-art { width: 34px; height: 34px; }
+  .dawn-app .reference-nav-button .link-label { font-size: 14px; }
+  .dawn-app .reference-content .gothic-button, .dawn-app .collection-tabs > button { min-height: 44px; }
+  .dawn-app .game-settings { inset: calc(66px + env(safe-area-inset-top)) 8px auto 8px; width: auto; }
+  .reference-content:has(.grave-screen) { padding: 0; border-left: 0; border-right: 0; }
+  .reference-world:has(.grave-screen) .npc-dialogue { right: 8px; bottom: 10px; width: min(208px, 54%); }
+  .grave-head { grid-template-columns: minmax(0, 1fr) auto; }
+  .grave-head > .gothic-button { grid-column: 1 / -1; }
+  .grave-grid { grid-template-columns: minmax(0, 1fr); }
+  .grave-card p { -webkit-line-clamp: 3; }
+  .grave-works { grid-template-columns: 20px minmax(0, 1fr) auto; }
+  .grave-works > .gothic-button { grid-column: 1 / -1; grid-row: 3; }
+  .grave-rite { grid-template-columns: 96px minmax(0, 1fr); gap: 10px; align-items: start; }
+  .grave-rite p { font-size: 14px; }
+  .grave-plots > i { width: 40px; height: 48px; }
 }

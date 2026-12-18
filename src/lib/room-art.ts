@@ -9,11 +9,12 @@ import stable from '@/assets/rooms-v3/stable.webp.asset.json';
 import coven from '@/assets/rooms-v3/coven.webp.asset.json';
 import mail from '@/assets/rooms-v3/mail.webp.asset.json';
 import hooded from '@/assets/hooded/room.webp.asset.json';
+import { graveRoom } from './grave-assets';
 import fame from '@/assets/rooms-v3/fame.webp.asset.json';
 /** The Inn is painted twice: a wide hall for desktop and an upright one for phones. The Bone Dealer sits at a far table in both. */
 export const innHall = { wide: innWide.url, tall: innTall.url };
 export const wheelRoom = wheel.url;
 /** Repainted rooms; these replace the older scenery wherever a room is listed. */
-export const repaintedRooms: Record<string, string> = { 'The Armory': armory.url, 'The Alchemist': magic.url, 'Abyssal Catacombs': catacombs.url, 'Blood Arena': arena.url, 'The Stable': stable.url, 'The Coven': coven.url, 'Mail': mail.url, 'Hall of Fame': fame.url, 'The Hooded One': hooded.url };
+export const repaintedRooms: Record<string, string> = { 'The Armory': armory.url, 'The Alchemist': magic.url, 'Abyssal Catacombs': catacombs.url, 'Blood Arena': arena.url, 'The Stable': stable.url, 'The Coven': coven.url, 'Mail': mail.url, 'Hall of Fame': fame.url, 'The Hooded One': hooded.url, 'The Grave Digger': graveRoom };
 /** Rooms whose keeper is painted into the right of the scene and answers when pressed. */
 export const paintedKeepers = ['The Armory', 'The Alchemist', 'Abyssal Catacombs', 'The Stable'];

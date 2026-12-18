@@ -1,6 +1,6 @@
 # DAWN PATH
 
-- [x] Add DAWN PATH companions to the Stable: discover and feed four pets, send them on the endless Pet Trail, and keep every reward authoritative. Stable journeys and companion selection are connected; automatic build passed. No gameplay tests, as requested.
+- [x] (removed again on 18 December 2026 at the user's request) Add DAWN PATH companions to the Stable: discover and feed four pets, send them on the endless Pet Trail, and keep every reward authoritative. Stable journeys and companion selection are connected; automatic build passed. No gameplay tests, as requested.
 
 - [x] Remake the Inn with new wide and phone paintings, clearer in-room activities and crimson gothic panels; rewards unchanged. Automatic build passed; no game opening or gameplay tests, as requested.
 
@@ -130,3 +130,12 @@
 - [x] Phone pass: chat button no longer covers controls, shops use the full width, hero creation no longer overlaps, Hall of Blood columns fit.
 - [ ] Further quality-of-life additions for long-term play (only the calendar streak count was added; waiting on which ones the user wants).
 - [ ] Battle, Arena duel, world map and Settings were not looked at on a phone in this pass.
+
+## Grave Digger, menu and phones (18 December 2026)
+- [x] Companions and the Pet Trail removed completely.
+- [x] Painted menu icons, larger player card with level bar, Settings in three tabs (Sound, Display, Account) with larger text and calm effects.
+- [x] The Grave Digger below the Hooded One: graves, six buildings, Petal finish, Rites.
+- [x] Petals buy five extra world-map hunts, twice a day.
+- [x] Phone top bar with purse and hero, bigger touch targets.
+- [ ] None of this was opened in the running game (the user asked for no testing); phone screens especially need a look.
+

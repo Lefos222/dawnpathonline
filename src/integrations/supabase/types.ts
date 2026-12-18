@@ -139,6 +139,8 @@ export type Database = {
           created_at: string
           foe_day: string | null
           foe_fights: number
+          foe_haste: number
+          foe_haste_day: string | null
           foe_last: Json | null
           foe_slain: NonNullable<Json>
           gold_at: string
@@ -161,6 +163,8 @@ export type Database = {
           created_at?: string
           foe_day?: string | null
           foe_fights?: number
+          foe_haste?: number
+          foe_haste_day?: string | null
           foe_last?: Json | null
           foe_slain?: NonNullable<Json>
           gold_at?: string
@@ -182,6 +186,8 @@ export type Database = {
           created_at?: string
           foe_day?: string | null
           foe_fights?: number
+          foe_haste?: number
+          foe_haste_day?: string | null
           foe_last?: Json | null
           foe_slain?: NonNullable<Json>
           gold_at?: string
@@ -694,6 +700,60 @@ export type Database = {
           },
         ]
       }
+      graveyards: {
+        Row: {
+          buildings: NonNullable<Json>
+          character_id: string
+          construction: Json | null
+          created_at: string
+          dig_day: string | null
+          digs: number
+          gold_at: string
+          paid_digs: number
+          rites: number
+          souls: number
+          souls_at: string
+          xp_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          buildings?: NonNullable<Json>
+          character_id: string
+          construction?: Json | null
+          created_at?: string
+          dig_day?: string | null
+          digs?: number
+          gold_at?: string
+          paid_digs?: number
+          rites?: number
+          souls?: number
+          souls_at?: string
+          xp_at?: string
+        }
+        Update: {
+          buildings?: NonNullable<Json>
+          character_id?: string
+          construction?: Json | null
+          created_at?: string
+          dig_day?: string | null
+          digs?: number
+          gold_at?: string
+          paid_digs?: number
+          rites?: number
+          souls?: number
+          souls_at?: string
+          xp_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "graveyards_character_id_fkey"
+            columns: ["character_id"]
+            isOneToOne: true
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       instagram_claims: {
         Row: {
           account_id: string
@@ -1016,6 +1076,10 @@ export type Database = {
       dawn_foe: { Args: { p_action: string; p_payload: Json }; Returns: Json }
       dawn_game: { Args: { p_action: string; p_payload?: Json }; Returns: Json }
       dawn_gold_scale: { Args: { p_level: number }; Returns: number }
+      dawn_grave: {
+        Args: { p_action: string; p_payload?: Json }
+        Returns: Json
+      }
       dawn_guess: { Args: { p_payload: Json }; Returns: Json }
       dawn_instagram: {
         Args: { p_action: string; p_payload?: Json }
@@ -1026,7 +1090,6 @@ export type Database = {
         Returns: Json
       }
       dawn_map_site: { Args: { axis: number; n: number }; Returns: number }
-      dawn_pets: { Args: { p_action: string; p_payload?: Json }; Returns: Json }
       dawn_potion: {
         Args: { p_action: string; p_payload: Json }
         Returns: Json
