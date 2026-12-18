@@ -4510,3 +4510,6 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
 @media (max-width: 900px) {
   .dawn-app .gem-room.castle-inspector { position: fixed; z-index: 30; top: calc(66px + env(safe-area-inset-top)); left: 8px; right: 8px; transform: none; width: auto; max-height: calc(100dvh - 82px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
 }
+
+/* Castle: the yard fills the screen and nothing sits below it, so the page never scrolls down to a building list. */
+.dawn-app .castle-scroll { overflow: hidden; }

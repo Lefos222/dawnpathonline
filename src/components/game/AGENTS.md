@@ -10,4 +10,4 @@
 - The Castle yard's life (`.castle-life`: bats, torches, smoke, mist, lantern-bearers) is a non-interactive layer placed in percent of the painting (`yardFires`, `yardBats`… in `castle-panel.tsx`); move those places whenever the painting changes.
 - Room life (`room-life.tsx`: lights, embers, smoke, motes) is placed in percent of each painting and rides a plane that tracks the picture (`.tavern-plane`, `.room-plane`); fire lights stay small, local and gentle, never a glow that flashes the whole room.
 - The world chat is one scrolling list with the newest message at the bottom (`world-chat.tsx`); never page it.
-- On phones the Castle shows a building bar (`.castle-quickbar`) that scrolls the yard to a building and opens its card, and shops keep the selected item and its Purchase button in a sticky bar; keep both when changing those screens.
+- The Castle has no building list or bar: buildings are opened by pressing them on the yard, which is dragged like a map. In shops, keep the selected item and its Purchase button in a sticky bar on phones.

@@ -58,8 +58,6 @@ export function CastlePanel({ character, castle, busy, now, run }: { character: 
   const dragMove = (event: ReactPointerEvent<HTMLDivElement>) => { const d = drag.current; if (!d || !yard.current) return; const dx = event.clientX - d.x, dy = event.clientY - d.y; if (!d.moved && Math.hypot(dx, dy) < 6) return; d.moved = true; yard.current.scrollLeft = d.left - dx; yard.current.scrollTop = d.top - dy; };
   const dragEnd = () => { const d = drag.current; if (d) setTimeout(() => { if (drag.current === d) drag.current = null; }, 0); };
   const swallowDrag = (event: ReactMouseEvent<HTMLDivElement>) => { if (drag.current?.moved) { event.preventDefault(); event.stopPropagation(); } drag.current = null; };
-  // Phones: the building bar brings a building into view and opens its card, so small buildings need no precise tap.
-  const goTo = (name: CastleBuilding) => { const el = yard.current; const plot = yardPlots[name]; if (el) el.scrollTo({ left: plot.x / 100 * el.scrollWidth - el.clientWidth / 2, top: plot.y / 100 * el.scrollHeight - el.clientHeight / 2, behavior: 'smooth' }); setCaravan(false); setSelected(name); };
   const construction = castle?.construction ?? null;
   const buildLeft = construction ? (Date.parse(construction.ends) - now) / 1000 : 0;
   useEffect(() => {
@@ -148,9 +146,6 @@ export function CastlePanel({ character, castle, busy, now, run }: { character: 
       </div>
     </div>
     </div>
-    <nav className="castle-quickbar" aria-label="Castle buildings">
-      {castleBuildings.map(name => { const built = castleLevel(castle, name); return <Button variant="ghost" key={name} className={selected === name ? 'is-selected' : ''} aria-label={`Go to ${castleDefinitions[name].name}`} aria-pressed={selected === name} onClick={() => goTo(name)}><img src={castleBuildingArt[name]} alt="" /><span>{castleDefinitions[name].name}</span><small>{built ? `Lv ${built}` : 'Build'}</small></Button>; })}
-    </nav>
     </div>
     {mapOpen && <RaidMap character={character} castle={castle} busy={busy} now={now} run={run} onClose={() => setMapOpen(false)} />}
     {caravan && !pick && <section className="castle-inspector" role="dialog" aria-label="The Caravan">
