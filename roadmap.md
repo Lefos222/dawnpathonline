@@ -1,6 +1,6 @@
 # DAWN PATH
 
-- [ ] Add DAWN PATH companions to the Stable: discover and feed pets, send them on a repeatable adventure path, and keep every reward authoritative. No gameplay tests requested.
+- [x] Add DAWN PATH companions to the Stable: discover and feed four pets, send them on the endless Pet Trail, and keep every reward authoritative. Stable journeys and companion selection are connected; automatic build passed. No gameplay tests, as requested.
 
 - [x] Remake the Inn with new wide and phone paintings, clearer in-room activities and crimson gothic panels; rewards unchanged. Automatic build passed; no game opening or gameplay tests, as requested.
 

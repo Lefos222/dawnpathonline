@@ -33,6 +33,7 @@ import { boardClaimable } from '@/lib/board-rules';
 import { CastlePanel } from './castle-panel';
 import { CatacombMap } from './catacomb-map';
 import { QuestJourney } from './quest-journey';
+import { StablePanel } from './stable-panel';
 import { LoginGate, GateNotice, CharacterGate } from './gate-screens';
 import { rosterAction } from '@/lib/game.functions';
 import type { RosterEntry } from '@/lib/game-rules';
@@ -96,7 +97,7 @@ export function DawnGame() {
   const heartsReady = character?.hearts !== undefined;
   const catacombRest = now ? catacombSecondsLeft(now + offset) : 0;
   // A quest in progress takes over the Inn (and the Catacombs) with its travel screen.
-  const onJourney = !!character && character.activity?.type === 'mission' && !creationOpen && ['The Inn','Abyssal Catacombs'].includes(location);
+  const onJourney = !!character && character.activity?.type === 'mission' && !creationOpen && ['The Inn','Abyssal Catacombs','The Stable'].includes(location);
   const [gifts, setGifts] = useState(false);
   const greeted = useRef(false);
   const giftReady = !!character && now > 0 && boardClaimable(character, now + offset);
@@ -162,7 +163,7 @@ export function DawnGame() {
     if (!user) { setAuthOpen(true); return undefined; }
     if (!character && action !== 'create') { setCreationOpen(true); return undefined; }
     // A resolved Catacomb battle starts the thirty-minute rest; missions are unaffected.
-    const catacombFight = action === 'battle' && state.data?.character?.activity?.stage !== undefined;
+    const catacombFight = action === 'battle' && state.data?.character?.activity?.stage !== undefined && state.data?.character?.activity?.petStage === undefined;
     setBusy(true); setError('');
     try {
       const response = await call({ data: { action, payload } });
@@ -214,7 +215,8 @@ export function DawnGame() {
       {character?.activity && !onJourney && <section className="active-mission"><div className="active-icon"><Clock/></div><div><span className="eyebrow">{remaining ? 'ACTIVITY IN PROGRESS' : 'ACTIVITY COMPLETE'}</span><h2>{character.activity.name}</h2></div><strong className="countdown">{time}</strong>{remaining ? character.activity.type==='mission' ? <Button className="gothic-button" disabled={busy || (heartsReady && (character.hearts ?? 0) < instantCost(remaining))} onClick={() => act('instant')}>Finish now <Currency kind={heartsReady ? 'hearts' : 'petals'} amount={instantCost(remaining)}/></Button> : <Button variant="outline" disabled={busy} onClick={() => act('cancel')}>Abandon shift</Button> : missionPaused ? <div className="mission-paused" role="status"><Backpack/><span>Backpack full — the mission is paused<small>Sell or equip an item and it resumes by itself.</small></span></div> : <Button className="gothic-button" disabled={busy} onClick={() => act(character.activity?.type==='mission' ? 'battle' : 'complete')}>{character.activity.type==='mission' ? 'Enter battle' : 'Collect Gold'}<Swords/></Button>}</section>}
       {location === 'The Inn' && board && character && <InnContracts character={character} busy={busy} onClose={()=>setBoard(false)} onAccept={(id,contract)=>{void act('mission',{id,name:contract.name,look:contract.look,lean:contract.lean});setBoard(false);}}/>}
       {location === 'The Sanctum' && character && <AttributePanel character={character} busy={busy} act={act}/>}
-      {['Inventory','The Armory','The Stable'].includes(location)&&<ProgressionPanel location={location} character={character} busy={busy} act={act}/>}
+      {['Inventory','The Armory'].includes(location)&&<ProgressionPanel location={location} character={character} busy={busy} act={act}/>}
+      {location==='The Stable'&&<StablePanel character={character} busy={busy} now={now+offset} run={run}/>}
 
       <WorldPanel location={location} character={character} busy={busy} act={act} redeem={code=>run('redeem',{code})} userId={user?.id??null} onSignIn={()=>setAuthOpen(true)} now={now+offset} onGo={go} title={wornTitle} onTitle={wearTitle}/>
       {location==='Cathedral'&&character&&<section className="daily-section"><div><CalendarDays/><div><h2>The daily board</h2><p>{giftReady?'Today’s gift is waiting.':'Today’s gift is claimed. Return tomorrow.'}</p></div></div><Button className="gothic-button" onClick={()=>setGifts(true)}>Open the board</Button></section>}

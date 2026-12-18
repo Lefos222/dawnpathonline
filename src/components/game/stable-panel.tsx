@@ -24,7 +24,7 @@ export function StablePanel({ character, busy, now, run }: { character: Characte
       <Button variant="ghost" role="tab" aria-selected={tab === 'companions'} onClick={() => setTab('companions')}><PawPrint />Companions</Button>
       <Button variant="ghost" role="tab" aria-selected={tab === 'trail'} onClick={() => setTab('trail')}><Footprints />Pet Trail</Button>
     </div>
-    {tab === 'steeds' ? <Steeds character={character} busy={busy} run={run} /> : <Companions character={character} busy={busy} now={now} run={run} trail={tab === 'trail'} onTrail={() => setTab('trail')} />}
+    {tab === 'steeds' ? <Steeds character={character} busy={busy} run={run} /> : <Companions character={character} busy={busy} now={now} run={run} trail={tab === 'trail'} onTrail={() => setTab('trail')} onChoose={() => setTab('companions')} />}
   </section>;
 }
 
@@ -40,7 +40,7 @@ function Steeds({ character, busy, run }: { character: Character; busy: boolean;
   </div>;
 }
 
-function Companions({ character, busy, now, run, trail, onTrail }: { character: Character; busy: boolean; now: number; run: StableRun; trail: boolean; onTrail: () => void }) {
+function Companions({ character, busy, now, run, trail, onTrail, onChoose }: { character: Character; busy: boolean; now: number; run: StableRun; trail: boolean; onTrail: () => void; onChoose: () => void }) {
   const read = useServerFn(gameAction);
   const qc = useQueryClient();
   const query = useQuery({ queryKey: ['dawn-pets', character.id], queryFn: () => read({ data: { action: 'petstate', payload: {} } }), refetchOnWindowFocus: false });
@@ -52,7 +52,7 @@ function Companions({ character, busy, now, run, trail, onTrail }: { character: 
     const response = await run(action, pet ? { pet } : {});
     if (response) qc.setQueryData(['dawn-pets', character.id], response);
   }
-  if (trail) return <PetTrail character={character} busy={busy} now={now} stage={stage} active={active} activeLevel={activeLevel} onChoose={onTrail} onStart={() => void act('petadventure')} />;
+  if (trail) return <PetTrail character={character} busy={busy} now={now} stage={stage} active={active} activeLevel={activeLevel} onChoose={onChoose} onStart={() => void act('petadventure')} />;
   return <div className="companion-collection">
     <div className="companion-intro"><PawPrint /><p>Clear Pet Trail battles to discover companions. Feed them Gold to strengthen their bond and their trail perk.</p><Button variant="outline" onClick={onTrail}><Footprints />Open Pet Trail</Button></div>
     {query.isPending ? <p>Listening for wings in the dark…</p> : query.error ? <div className="game-error" role="alert">The companions could not be found.<Button variant="outline" onClick={() => void query.refetch()}>Try again</Button></div> : <div className="companion-grid">{petDefinitions.map(pet => {
@@ -61,13 +61,13 @@ function Companions({ character, busy, now, run, trail, onTrail }: { character: 
       const selected = character.active_pet === pet.key;
       const cost = petFeedCost(character.level, owned?.level ?? 1);
       return <article className={`companion-card ${selected ? 'is-active' : ''} ${locked ? 'is-locked' : ''}`} key={pet.key}>
-        <div className="companion-portrait"><img loading="lazy" src={petPortrait(pet.key)} alt={locked ? 'Undiscovered companion' : pet.name} />{selected && <span><Check />Active</span>}</div>
+        <div className="companion-portrait"><img loading="lazy" width={512} height={512} src={petPortrait(pet.key)} alt={locked ? 'Undiscovered companion' : pet.name} />{selected && <span><Check />Active</span>}</div>
         <div className="companion-copy"><span className="eyebrow">{pet.epithet}</span><h3>{locked ? 'Unknown companion' : pet.name}</h3><p>{locked ? `Reach Pet Trail stage ${pet.unlock + 1} to discover this companion.` : pet.lore}</p><small>{pet.perk}</small></div>
         {owned ? <div className="companion-actions"><strong>Bond {owned.level} / {petMaxLevel}</strong><Button variant="outline" disabled={busy || selected} onClick={() => void act('petselect', pet.key)}>{selected ? <><Check />Following you</> : 'Choose companion'}</Button><Button className="gothic-button" disabled={busy || owned.level >= petMaxLevel || character.gold < cost} onClick={() => void act('petfeed', pet.key)}><Utensils />{owned.level >= petMaxLevel ? 'Bond complete' : 'Feed & train'}<Currency amount={cost} /></Button></div>
           : <Button className="gothic-button" disabled={busy || locked} onClick={() => void act('petadopt', pet.key)}>{locked ? <><Lock />Stage {pet.unlock + 1} required</> : <><PawPrint />Discover {pet.name}</>}</Button>}
       </article>;
     })}</div>}
-    {active && <div className="active-companion-strip"><img src={petPortrait(active.key)} alt="" /><span>Your companion: <strong>{active.name}</strong> · Bond {activeLevel}</span><Button variant="ghost" onClick={onTrail}>Continue the trail<ChevronRight /></Button></div>}
+    {active && <div className="active-companion-strip"><img loading="lazy" width={512} height={512} src={petPortrait(active.key)} alt="" /><span>Your companion: <strong>{active.name}</strong> · Bond {activeLevel}</span><Button variant="ghost" onClick={onTrail}>Continue the trail<ChevronRight /></Button></div>}
   </div>;
 }
 
@@ -80,7 +80,7 @@ function PetTrail({ character, busy, now, stage, active, activeLevel, onChoose, 
   const xp = petAdventureXp(character.level, stage, active.key, activeLevel, now);
   const seconds = petAdventureSeconds(stage, active.key, activeLevel);
   return <div className="pet-trail">
-    <div className="pet-trail-companion"><img src={petPortrait(active.key)} alt={active.name} /><div><span className="eyebrow">Your trail companion</span><h3>{active.name} · Bond {activeLevel}</h3><p>{active.perk}</p></div><Button variant="outline" onClick={onChoose}>Change</Button></div>
+    <div className="pet-trail-companion"><img width={512} height={512} src={petPortrait(active.key)} alt={active.name} /><div><span className="eyebrow">Your trail companion</span><h3>{active.name} · Bond {activeLevel}</h3><p>{active.perk}</p></div><Button variant="outline" onClick={onChoose}>Change</Button></div>
     <ol className="pet-trail-nodes" aria-label="Pet Trail stages">{nodes.map(node => <li className={node < stage ? 'is-cleared' : node === stage ? 'is-current' : 'is-locked'} key={node}><span>{node < stage ? <Check /> : node === stage ? <Swords /> : <Lock />}</span><strong>Stage {node + 1}</strong><small>{petTrailName(node)}</small></li>)}</ol>
     <div className="pet-trail-encounter">
       {foe && <img src={foe.image} alt={foe.name} />}

@@ -21,3 +21,4 @@
 - Petal prices on shop gear come from `gearPetals(seed, index)` in `game-rules.ts` and `dawn_shop_petals` in the database (same hash, same shipment seed); `gearbuy` charges both Gold and Petals, so change the two together.
 - The wolf howl is one timer (`scheduleWolfHowls` in `game-audio.ts`, every fifteen minutes) started once by `dawn-game.tsx`; never start another.
 - `legionGear` (`equipment-legion.ts`, catalog IDs 356-1155) is generated from two theme lists, the second appended after the first; regenerate its `gear_catalog` rows from `gearCatalog` whenever the generator changes, and append further sets after it.
+- Companion unlocks, feeding costs and trail perks live in `pet-rules.ts` and `dawn_pets`; only a victorious `dawn_battle` carrying `petStage` advances `pet_stage`, and that activity must never trigger the Catacomb rest or advance `catacomb_stage`.
