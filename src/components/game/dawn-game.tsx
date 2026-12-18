@@ -38,7 +38,6 @@ import { LoginGate, GateNotice, CharacterGate } from './gate-screens';
 import { rosterAction } from '@/lib/game.functions';
 import type { RosterEntry } from '@/lib/game-rules';
 import { GameSettings, defaultPreferences, readPreferences, type GamePreferences } from './game-settings';
-import { GravePanel } from './grave-panel';
 import { readWornTitle, writeWornTitle } from '@/lib/achievements';
 
 const locations = [
@@ -53,7 +52,6 @@ const locations = [
   { name: 'The Castle', subtitle: 'Raised brick by brick', icon: Castle },
   { name: 'Wheel of Fate', subtitle: 'Eight fates. One is yours.', icon: Castle },
   { name: 'The Hooded One', subtitle: 'Every heart has a price', icon: Castle },
-  { name: 'The Grave Digger', subtitle: 'The dead pay what they owe', icon: Skull },
   { name: 'The Coven', subtitle: 'Bound by blood, stronger together', icon: Users },
   { name: 'Hall of Fame', subtitle: 'Legends of the eternal night', icon: Trophy },
 ] as const;
@@ -180,7 +178,7 @@ export function DawnGame() {
       const afterLevel = response.character?.level ?? beforeLevel;
       if (afterLevel > beforeLevel) playGameSound('levelup',location);
       else if (action==='potionbuy') playGameSound('potion');
-      else if (['gearbuy','mount','castlebuild','castlefinish','castlerecruit','gravebuild','gravefinish','gravehunts'].includes(action)) playGameSound('purchase');
+      else if (['gearbuy','mount','castlebuild','castlefinish','castlerecruit'].includes(action)) playGameSound('purchase');
       else if (response.result?.foe) playGameSound(response.result.foe.loot ? 'loot' : response.result.foe.won ? 'victory' : 'defeat', location);
       else if (response.result?.raid) playGameSound(response.result.raid.won ? 'victory' : 'defeat', location);
       else if (response.result?.gain) playGameSound(response.result.gain.kind === 'wood' ? 'gatherWood' : response.result.gain.kind === 'stone' ? 'gatherStone' : response.result.gain.kind === 'gold' ? 'gatherGold' : 'reward');
@@ -218,7 +216,6 @@ export function DawnGame() {
       {location === 'The Inn' && board && character && <InnContracts character={character} busy={busy} onClose={()=>setBoard(false)} onAccept={(id,contract)=>{void act('mission',{id,name:contract.name,look:contract.look,lean:contract.lean});setBoard(false);}}/>}
       {location === 'The Sanctum' && character && <AttributePanel character={character} busy={busy} act={act}/>}
       {['Inventory','The Armory'].includes(location)&&<ProgressionPanel location={location} character={character} busy={busy} act={act}/>}
-      {location==='The Grave Digger'&&<GravePanel character={character} busy={busy} now={now+offset} run={run}/>}
       {location==='The Stable'&&<StablePanel character={character} busy={busy} run={run}/>}
 
       <WorldPanel location={location} character={character} busy={busy} act={act} redeem={code=>run('redeem',{code})} userId={user?.id??null} onSignIn={()=>setAuthOpen(true)} now={now+offset} onGo={go} title={wornTitle} onTitle={wearTitle}/>

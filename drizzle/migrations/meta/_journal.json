@@ -386,6 +386,13 @@
       "when": 1797554493501,
       "tag": "0054_grave_digger_and_remove_companions",
       "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1797555044675,
+      "tag": "0055_retire_grave_digger_entirely",
+      "breakpoints": true
     }
   ]
 }

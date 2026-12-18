@@ -10,7 +10,6 @@ import type { Character } from '@/lib/game-rules';
 import { castleLevel, armyOf, armyLosses, armyTotal, armyAttackPercent, soldierKinds, soldierDefinitions, type Army, type CastleState } from '@/lib/castle-rules';
 import { raidsPerDay, raidOdds, raidChance, raidWarband, raidCanMarch, raidClock, raidShieldHours, raidSite, raidBounds, raidWithin, raidCentreOn, raidZoomAt, raidWheelZoom, raidFarZoom, raidWindowLimit, raidRegionsIn, raidRegionOf, raidCell, type RaidBounds, type RaidCell, type RaidState, type RaidOutcome, type RaidEntry, type RaidTarget, type RaidView } from '@/lib/raid-rules';
 import type { CastleRun } from './castle-panel';
-import { graveHuntPetals, graveHuntsBought } from '@/lib/grave-rules';
 import { monsters } from '@/lib/game-assets';
 import { nightMonsters } from '@/lib/monsters-v3';
 import { foesPerDay, foesIn, foeDropChance, foeRankNames, chestGold, chestDropChance, chestPetalChance, siteStrength, siteSpoils, campDropChance, lairDropChance, type FoeState, type FoeOutcome, type MapFoe } from '@/lib/foe-rules';
@@ -237,12 +236,6 @@ export function RaidMap({ character, castle, busy, now, run, onClose }: { charac
     if (answer.result?.foe) setFoeOutcome(answer.result.foe);
   }
   const hunts = foes?.left ?? 0;
-  /** Twice a day, three Petals bring five spent hunts back; the game checks both limits. */
-  async function moreHunts() {
-    if (!(await run('gravehunts'))) return;
-    const answer = await run('foestate');
-    if (answer?.foes) setFoes(answer.foes);
-  }
   const foeMight = foe ? siteStrength(foe.kind, character.level, foe.rank) : 0;
   const foeSpoils = foe ? siteSpoils(foe.kind, character.level, foe.rank) : null;
   const army = armyOf(castle);
@@ -289,7 +282,6 @@ export function RaidMap({ character, castle, busy, now, run, onClose }: { charac
       <div><h2>{here && raids ? here.name : 'World Map'}</h2><span>{raids ? `${raids.total.toLocaleString()} ${raids.total === 1 ? 'castle' : 'castles'} in the realm · ` : ''}{raidsPerDay} raids each day</span></div>
       <div className="raid-pips" role="img" aria-label={`${left} of ${raidsPerDay} raids left today`}>{Array.from({ length: raidsPerDay }, (_, i) => <i key={i} className={i < left ? '' : 'is-spent'}><Swords /></i>)}</div>
       <span className="raid-hunts" role="img" aria-label={`${hunts} of ${foesPerDay} hunts left today`}><Skull />{hunts}/{foesPerDay}</span>
-      {hunts <= foesPerDay - graveHuntsBought && <Button variant="outline" className="raid-more-hunts" disabled={busy || character.bloodstones < graveHuntPetals} onClick={() => void moreHunts()}>+{graveHuntsBought} hunts <Currency kind="petals" amount={graveHuntPetals} /></Button>}
       <Button variant="ghost" size="icon" aria-label="Back to the castle" onClick={onClose}><X /></Button>
     </header>
     <div className="raid-zoom" role="group" aria-label="Map controls">

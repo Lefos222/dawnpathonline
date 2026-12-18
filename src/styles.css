@@ -4379,63 +4379,6 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
 .dawn-app.text-large { --ui-text-scale: 1.34; --ui-icon-scale: 1.28; }
 .calm-effects .room-plane, .calm-effects .menu-ambient, .calm-effects .castle-life, body:has(.calm-effects) .yule-layer { display: none !important; }
 
-/* The Grave Digger: graves, the crypt's six buildings and the Rites. */
-.reference-content:has(.grave-screen) { inset: 14% 27% 6% 3%; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 0; background: color-mix(in oklab, var(--background) 88%, transparent); border: 1px solid color-mix(in oklab, var(--blood-bright) 55%, transparent); box-shadow: inset 0 0 0 4px color-mix(in oklab, var(--background) 80%, transparent), inset 0 0 0 5px color-mix(in oklab, var(--gold) 22%, transparent); }
-.reference-world:has(.grave-screen) .npc-dialogue { left: auto; right: 2%; bottom: 4%; width: 23%; }
-.grave-screen { display: grid; gap: 10px; align-content: start; }
-.grave-wait { margin: 0; font-family: var(--font-story); color: var(--muted-foreground); }
-.grave-head { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; }
-.grave-head > div { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.grave-head svg { width: 20px; height: 20px; color: var(--blood-bright); flex: none; }
-.grave-head h2 { margin: 0; color: var(--gold); font-size: calc(17px * var(--ui-text-scale)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.grave-souls { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border: 1px solid color-mix(in oklab, var(--gold) 40%, transparent); border-radius: 999px; color: oklch(0.86 0.06 220); font-family: var(--font-heading); font-size: calc(13px * var(--ui-text-scale)); white-space: nowrap; }
-.grave-souls svg { color: oklch(0.86 0.06 220); width: 16px; height: 16px; }
-.grave-screen .gothic-button { height: auto; min-height: 40px; white-space: normal; font-size: calc(11px * var(--ui-text-scale)); }
-.grave-works { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto auto; align-items: center; gap: 6px 10px; padding: 8px 10px; border: 1px solid var(--blood-bright); background: color-mix(in oklab, var(--primary) 20%, transparent); font-size: calc(12px * var(--ui-text-scale)); }
-.grave-works > svg { width: 18px; height: 18px; color: var(--gold); }
-.grave-works strong { color: var(--gold); }
-.grave-works > b { display: inline-flex; align-items: center; gap: 4px; color: var(--gold); font-family: var(--font-heading); white-space: nowrap; }
-.grave-works > b svg { width: 14px; height: 14px; }
-.grave-works > progress { grid-column: 1 / -1; grid-row: 2; width: 100%; height: 6px; accent-color: var(--blood-bright); }
-.grave-tabs { margin-bottom: 0; }
-.grave-tabs > button { flex-direction: row; gap: 6px; min-height: 40px; }
-.grave-tabs svg { width: 16px; height: 16px; }
-.grave-note { margin: 0; padding: 7px 10px; border-left: 3px solid var(--gold); background: color-mix(in oklab, var(--gold) 10%, transparent); font-family: var(--font-story); font-size: calc(15px * var(--ui-text-scale)); color: var(--foreground); animation: dp-fade-up .35s ease-out both; }
-.grave-dig { display: grid; justify-items: center; gap: 12px; padding: 8px 4px; text-align: center; }
-.grave-dig p { margin: 0; max-width: 46ch; font-family: var(--font-story); font-size: calc(16px * var(--ui-text-scale)); color: var(--foreground); }
-.grave-dig small { color: var(--muted-foreground); font-size: calc(11px * var(--ui-text-scale)); }
-.grave-plots { display: flex; gap: 10px; }
-.grave-plots > i { display: grid; place-items: center; width: 44px; height: 52px; border: 1px solid var(--gold-muted); border-radius: 22px 22px 3px 3px; background: linear-gradient(180deg, oklch(0.24 0.01 260), oklch(0.12 0.01 260)); color: var(--gold); }
-.grave-plots > i.is-dug { opacity: .35; color: var(--muted-foreground); border-style: dashed; }
-.grave-plots svg { width: 20px; height: 20px; }
-.grave-yield { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; color: var(--gold); font-family: var(--font-heading); font-size: calc(13px * var(--ui-text-scale)); }
-.grave-yield > span { display: inline-flex; align-items: center; gap: 5px; color: oklch(0.86 0.06 220); }
-.grave-yield svg { width: 16px; height: 16px; }
-.grave-screen .gothic-button.grave-main { min-width: min(100%, 280px); min-height: 50px; font-size: calc(13px * var(--ui-text-scale)); }
-.grave-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.grave-card { display: grid; grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: auto auto auto; gap: 6px 8px; align-content: start; padding: 8px; border: 1px solid color-mix(in oklab, var(--blood-bright) 45%, transparent); background: linear-gradient(180deg, color-mix(in oklab, var(--card) 86%, transparent), color-mix(in oklab, var(--background) 90%, transparent)); }
-.grave-card.is-digging { border-color: var(--gold); box-shadow: 0 0 12px color-mix(in oklab, var(--gold) 30%, transparent); }
-.grave-card > img { width: 64px; height: 64px; object-fit: cover; border: 1px solid var(--blood-bright); }
-.grave-card-copy { min-width: 0; }
-.grave-card h3 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 6px; margin: 0 0 2px; color: var(--gold); font-size: calc(13px * var(--ui-text-scale)); }
-.grave-card h3 span { color: var(--blood-bright); font-size: calc(10px * var(--ui-text-scale)); letter-spacing: .06em; text-transform: uppercase; }
-.grave-card p { margin: 0; font-family: var(--font-story); font-size: calc(13px * var(--ui-text-scale)); line-height: 1.25; color: var(--muted-foreground); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.grave-card small { display: block; margin-top: 3px; color: var(--foreground); font-size: calc(10px * var(--ui-text-scale)); }
-.grave-cost, .grave-card > .gothic-button { grid-column: 1 / -1; }
-.grave-cost { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--gold); font-family: var(--font-heading); font-size: calc(11px * var(--ui-text-scale)); }
-.grave-cost > span { display: inline-flex; align-items: center; gap: 3px; }
-.grave-cost svg { width: 13px; height: 13px; }
-.grave-cost .lacking, .grave-cost .lacking .game-currency { color: var(--destructive); }
-.grave-rite { display: grid; grid-template-columns: minmax(110px, 190px) minmax(0, 1fr); gap: 16px; align-items: center; padding: 6px; }
-.grave-rite > img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border: 1px solid var(--blood-bright); }
-.grave-rite h3 { margin: 0 0 6px; color: var(--gold); font-size: calc(18px * var(--ui-text-scale)); }
-.grave-rite p { margin: 0 0 10px; font-family: var(--font-story); font-size: calc(16px * var(--ui-text-scale)); color: var(--foreground); }
-.grave-rite-count { margin-bottom: 12px; color: var(--muted-foreground); font-size: calc(12px * var(--ui-text-scale)); }
-.grave-rite-count strong { color: var(--gold); font-size: calc(20px * var(--ui-text-scale)); }
-.grave-rite .gothic-button svg { width: 15px; height: 15px; }
-@media (min-width: 901px) and (max-width: 1400px) { .grave-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.raid-more-hunts { height: auto; min-height: 30px; padding: 2px 9px; gap: 5px; border-color: var(--blood-bright); color: var(--gold); font-size: calc(11px * var(--ui-text-scale)); white-space: nowrap; }
-
 /* Phones: an app bar with the purse and hero, comfortable touch targets, and no accidental selection or bounce. */
 .phone-bar { display: none; }
 @media (max-width: 900px) {
@@ -4457,15 +4400,4 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
   .dawn-app .reference-nav-button .link-label { font-size: 14px; }
   .dawn-app .reference-content .gothic-button, .dawn-app .collection-tabs > button { min-height: 44px; }
   .dawn-app .game-settings { inset: calc(66px + env(safe-area-inset-top)) 8px auto 8px; width: auto; }
-  .reference-content:has(.grave-screen) { padding: 0; border-left: 0; border-right: 0; }
-  .reference-world:has(.grave-screen) .npc-dialogue { right: 8px; bottom: 10px; width: min(208px, 54%); }
-  .grave-head { grid-template-columns: minmax(0, 1fr) auto; }
-  .grave-head > .gothic-button { grid-column: 1 / -1; }
-  .grave-grid { grid-template-columns: minmax(0, 1fr); }
-  .grave-card p { -webkit-line-clamp: 3; }
-  .grave-works { grid-template-columns: 20px minmax(0, 1fr) auto; }
-  .grave-works > .gothic-button { grid-column: 1 / -1; grid-row: 3; }
-  .grave-rite { grid-template-columns: 96px minmax(0, 1fr); gap: 10px; align-items: start; }
-  .grave-rite p { font-size: 14px; }
-  .grave-plots > i { width: 40px; height: 48px; }
 }

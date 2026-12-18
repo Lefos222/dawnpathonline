@@ -14,7 +14,6 @@ import type { RaidState, RaidOutcome } from './raid-rules';
 import type { FoeState, FoeOutcome } from './foe-rules';
 import type { WheelSpin } from './wheel-rules';
 import { raceGoldMod } from './balance-rules';
-import type { GraveState, GraveGain } from './grave-rules';
 /** Letters and numbers, with single spaces between words: 3–16 characters, no leading or trailing space. */
 export const validName = (name: string) => /^[A-Za-z0-9]+(?: [A-Za-z0-9]+)*$/.test(name) && name.length >= 3 && name.length <= 16;
 /** What the name field sends on: trim the ends and collapse repeated spaces to one. */
@@ -29,6 +28,8 @@ export const leanXp = (lean: MissionLean) => lean === 'gold' ? 0.6 : lean === 'x
 export const missionGold = (tierGold: number, level: number, race: string, lean: MissionLean = 'even') => Math.floor((20 + Math.floor(goldScale(level) * tierGold * leanGold(lean))) * raceGoldMod(race));
 export const missionXp = (tierXp: number, level: number, lean: MissionLean = 'even') => Math.floor(level * tierXp * leanXp(lean));
 export const xpRequired = (level: number) => Math.floor(40 * level ** 1.4);
+/** Share of the level already earned, for the player card's bar. */
+export const xpShare = (xp: number, level: number) => Math.max(0, Math.min(1, xp / Math.max(1, xpRequired(level))));
 export const attributeCost = (purchased: number) => Math.min(100000000, Math.floor(5 * 1.12 ** Math.min(purchased,130)) + purchased * 2);
 export const statDefinitions = [
   {key:'str',name:'Strength',effect:'Physical attack'}, {key:'agi',name:'Agility',effect:'Finesse attack & evasion'},
@@ -173,4 +174,4 @@ export type Character = {
   potion_inventory:Record<string,number>;potion_buffs:Record<string,{bonus:number;remaining:number}>;
 };
 export type ArenaOpponent={id:string;name:string;race:string;class:string;gender:string;level:number;honor:number;rating:number;challengeable:boolean};
-export type GameResponse = { character: Character | null; serverTime: string; castle?: CastleState; wheel?: { spins: number }; raids?: RaidState; foes?: FoeState; grave?: GraveState; result?: { grave?: GraveGain; raid?: RaidOutcome; foe?: FoeOutcome; board?: BoardGift; gain?: CastleGain; gains?: { wood: number; stone: number; gold: number; xp: number }; spin?: WheelSpin; title?: string; victory?: boolean; fee?:number; gold?: number; xp?: number; log?: BattleTurn[]; maxHp?: number; enemyMaxHp?: number; loot?:GameItem; monster?:number;stage?:number;caravanXp?:number;honor?:number;opponent?:{name:string;class:string;gender:string;race:string};gift?:{gold:number;petals:number;hearts:number} } };
+export type GameResponse = { character: Character | null; serverTime: string; castle?: CastleState; wheel?: { spins: number }; raids?: RaidState; foes?: FoeState; result?: { raid?: RaidOutcome; foe?: FoeOutcome; board?: BoardGift; gain?: CastleGain; gains?: { wood: number; stone: number; gold: number; xp: number }; spin?: WheelSpin; title?: string; victory?: boolean; fee?:number; gold?: number; xp?: number; log?: BattleTurn[]; maxHp?: number; enemyMaxHp?: number; loot?:GameItem; monster?:number;stage?:number;caravanXp?:number;honor?:number;opponent?:{name:string;class:string;gender:string;race:string};gift?:{gold:number;petals:number;hearts:number} } };

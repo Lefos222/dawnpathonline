@@ -1076,10 +1076,6 @@ export type Database = {
       dawn_foe: { Args: { p_action: string; p_payload: Json }; Returns: Json }
       dawn_game: { Args: { p_action: string; p_payload?: Json }; Returns: Json }
       dawn_gold_scale: { Args: { p_level: number }; Returns: number }
-      dawn_grave: {
-        Args: { p_action: string; p_payload?: Json }
-        Returns: Json
-      }
       dawn_guess: { Args: { p_payload: Json }; Returns: Json }
       dawn_instagram: {
         Args: { p_action: string; p_payload?: Json }

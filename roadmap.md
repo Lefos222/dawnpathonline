@@ -131,11 +131,10 @@
 - [ ] Further quality-of-life additions for long-term play (only the calendar streak count was added; waiting on which ones the user wants).
 - [ ] Battle, Arena duel, world map and Settings were not looked at on a phone in this pass.
 
-## Grave Digger, menu and phones (18 December 2026)
+## Menu and phones (18 December 2026)
 - [x] Companions and the Pet Trail removed completely.
 - [x] Painted menu icons, larger player card with level bar, Settings in three tabs (Sound, Display, Account) with larger text and calm effects.
-- [x] The Grave Digger below the Hooded One: graves, six buildings, Petal finish, Rites.
-- [x] Petals buy five extra world-map hunts, twice a day.
 - [x] Phone top bar with purse and hero, bigger touch targets.
+- [x] Grave Digger and its paid extra world-map hunts removed completely at the user's request.
 - [ ] None of this was opened in the running game (the user asked for no testing); phone screens especially need a look.
 
