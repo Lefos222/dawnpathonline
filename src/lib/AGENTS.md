@@ -20,5 +20,7 @@
 - Soldier kinds, prices and percentages live in `dawn_soldiers()` (database) and `soldierDefinitions` (`castle-rules.ts`); `dawn_castle` recruiting and `dawn_raid` attack, plunder and losses read that one list, so add or retune a soldier in both places together.
 - Petal prices on shop gear come from `gearPetals(seed, index)` in `game-rules.ts` and `dawn_shop_petals` in the database (same hash, same shipment seed); `gearbuy` charges both Gold and Petals, so change the two together.
 - The wolf howl is one timer (`scheduleWolfHowls` in `game-audio.ts`, every fifteen minutes) started once by `dawn-game.tsx`; never start another.
-- `legionGear` (`equipment-legion.ts`, catalog IDs 356-1155) is generated from two theme lists, the second appended after the first; regenerate its `gear_catalog` rows from `gearCatalog` whenever the generator changes, and append further sets after it.
+- `legionGear` (`equipment-legion.ts`, catalog IDs 356-1405) is generated from three theme lists, each appended after the last (the third paints every piece kind in five colours, art key `arcane-<slot>-<piece>-<colour>`); regenerate its `gear_catalog` rows from `gearCatalog` whenever the generator changes, and append further sets after it.
 - Painted menu icons live in `menu-assets.ts` (`menuIcons` keyed by destination name), with pointers under `src/assets/menu-icons`; a new menu destination needs an icon there.
+
+- Gems and the Dark Altar run in `dawn_arcane` (actions prefixed `gem`, plus `rite`) and are mirrored by `gem-rules.ts`; gems sit in the ten slot sockets on the hero (`characters.gem_sockets`), not inside items, so equipping, selling and drops never touch them, and socketing moves `characters.attributes` directly.

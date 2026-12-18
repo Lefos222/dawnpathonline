@@ -85,7 +85,7 @@ describe('winter update rules', () => {
     expect(gearCatalog[291]?.name).toBe('Frostbitten Fur Cape');
   });
   it('holds thirty-two more pieces of equipment', () => {
-    expect(gearCatalog).toHaveLength(1156);
+    expect(gearCatalog).toHaveLength(1406);
     expect(gearCatalog[228]?.name).toBe('Butcher’s Greataxe');
     expect(gearCatalog[259]?.name).toBe('Yule Wolf Mantle');
   });

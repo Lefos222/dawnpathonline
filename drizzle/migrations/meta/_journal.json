@@ -393,6 +393,20 @@
       "when": 1797555044675,
       "tag": "0055_retire_grave_digger_entirely",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1797556513646,
+      "tag": "0056_gemwright_gems_and_dark_altar",
+      "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1797556608911,
+      "tag": "0057_arcane_gear_250",
+      "breakpoints": true
     }
   ]
 }

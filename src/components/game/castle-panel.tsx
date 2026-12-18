@@ -8,11 +8,14 @@ import { castleArt, castleBuildingArt, soldierArt } from '@/lib/castle-assets';
 import { currencyArt } from '@/lib/polished-assets';
 import type { Character, GameResponse } from '@/lib/game-rules';
 import { RaidMap } from './raid-map';
+import { AltarPanel, GemwrightPanel } from './arcane-panel';
+import { arcaneArt, gemArt } from '@/lib/arcane-assets';
+import { gemDigsToday, gemFreeDigs, gemUnlockLevel, riteDone } from '@/lib/gem-rules';
 import { mapEmblem } from '@/lib/map-exploration';
 import batFlight from '@/assets/castle/life/bat-flight.webp.asset.json';
 import { castleBuildings, castleDefinitions, castleLevel, castleCost, castleBuildSeconds, castleStorageCap, castleFinishPetals, castlePending, castleBlocker, castleEffect, castleMaxLevel, castleRate, caravanGold, caravanLoad, caravanLoadsReady, caravanXp, isProducer, producerYield, armyOf, armyTotal, armyCapacity, armyAttackPercent, armyPlunderPercent, soldierKinds, soldierDefinitions, soldierGold, soldierResourceCost, traderLoad, traderRate, traderGoldPrice, type CastleBuilding, type CastleState, type CastleGain } from '@/lib/castle-rules';
 
-export type CastleAction = 'raidmap' | 'raidattack' | 'foestate' | 'foefight' | 'castle' | 'castlecollectall' | 'castlecollect' | 'castlebuild' | 'castlefinish' | 'castletribute' | 'castlerecruit' | 'castletrade';
+export type CastleAction = 'raidmap' | 'raidattack' | 'foestate' | 'foefight' | 'castle' | 'castlecollectall' | 'castlecollect' | 'castlebuild' | 'castlefinish' | 'castletribute' | 'castlerecruit' | 'castletrade' | 'gemdig' | 'gembuy' | 'gemfuse' | 'gemsocket' | 'gemunsocket' | 'rite';
 export type CastleRun = (action: CastleAction, payload?: Record<string, string | number>) => Promise<GameResponse | undefined>;
 const BRICKS = 14;
 /** Where each building stands on the yard painted from above: centre and size in percent of the picture. Change picture and places together. */
@@ -46,6 +49,7 @@ export function CastlePanel({ character, castle, busy, now, run }: { character: 
   const [caravan, setCaravan] = useState(false);
   const [loads, setLoads] = useState(1);
   const [mapOpen, setMapOpen] = useState(false);
+  const [arcane, setArcane] = useState<'gems' | 'altar' | null>(null);
   const [haul, setHaul] = useState<{ id: number; text: string } | null>(null);
   const settled = useRef('');
   const [raised, setRaised] = useState<{ id: number; at: CastleBuilding; level: number } | null>(null);
@@ -111,7 +115,11 @@ export function CastlePanel({ character, castle, busy, now, run }: { character: 
       <Button variant="ghost" className="castle-gatherall" disabled={busy || !waiting} onClick={() => void gatherAll()}><Wheat />Gather all</Button>
       {haul && <b className="castle-float castle-haul" key={haul.id}>{haul.text}</b>}
     </div>
-    <Button variant="ghost" data-game-object className="castle-mapgate" aria-label="Open the world map" onClick={() => { setSelected(null); setCaravan(false); setMapOpen(true); }}><img src={mapEmblem} alt="" /><span>World Map</span><small>Explore the realm</small></Button>
+    <div className="castle-gates">
+      <Button variant="ghost" data-game-object className={`castle-mapgate castle-arcgate ${now > 0 && !riteDone(character, now) ? 'is-ready' : ''}`} aria-label="Open the Dark Altar" onClick={() => { setSelected(null); setCaravan(false); setArcane('altar'); }}><img src={arcaneArt.altar} alt="" /><span>Dark Altar</span><small>{now > 0 && riteDone(character, now) ? 'Sated until tomorrow' : 'Today’s rite awaits'}</small></Button>
+      <Button variant="ghost" data-game-object className={`castle-mapgate castle-arcgate ${character.level < gemUnlockLevel ? 'is-locked' : now > 0 && gemDigsToday(character, now) < gemFreeDigs ? 'is-ready' : ''}`} aria-label="Open the Gemwright" onClick={() => { setSelected(null); setCaravan(false); setArcane('gems'); }}><img src={gemArt['ruby']} alt="" /><span>Gemwright</span><small>{character.level < gemUnlockLevel ? `Opens at level ${gemUnlockLevel}` : 'Gems and sockets'}</small></Button>
+      <Button variant="ghost" data-game-object className="castle-mapgate" aria-label="Open the world map" onClick={() => { setSelected(null); setCaravan(false); setArcane(null); setMapOpen(true); }}><img src={mapEmblem} alt="" /><span>World Map</span><small>Explore the realm</small></Button>
+    </div>
     <div className="castle-aerial" ref={centreYard} onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerLeave={dragEnd} onClickCapture={swallowDrag}>
       <div className="castle-yard">
         <img className="castle-yard-art" src={yuleActive(now) ? castleArt.yardSnow : castleArt.yard} alt="" draggable={false} />
@@ -151,6 +159,8 @@ export function CastlePanel({ character, castle, busy, now, run }: { character: 
     </nav>
     </div>
     {mapOpen && <RaidMap character={character} castle={castle} busy={busy} now={now} run={run} onClose={() => setMapOpen(false)} />}
+    {arcane === 'gems' && !pick && !caravan && <GemwrightPanel character={character} busy={busy} now={now} run={run} onClose={() => setArcane(null)} />}
+    {arcane === 'altar' && !pick && !caravan && <AltarPanel character={character} busy={busy} now={now} run={run} onClose={() => setArcane(null)} />}
     {caravan && !pick && <section className="castle-inspector" role="dialog" aria-label="The Caravan">
       <header><img src={castleArt.caravan} alt="" /><div><h2>The Caravan</h2><span>Trade away your surplus</span></div><Button variant="ghost" size="icon" aria-label="Close caravan" onClick={() => setCaravan(false)}><X /></Button></header>
       <p>When your walls need no more timber, the skeletal caravan hauls it to the valley markets. Each load is {caravanLoad} Wood and {caravanLoad} Stone, and pays more as you grow.</p>

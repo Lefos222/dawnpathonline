@@ -233,6 +233,10 @@ export type Database = {
           energy_date: string | null
           energy_updated_at: string
           equipment: NonNullable<Json>
+          gem_day: string | null
+          gem_digs: number
+          gem_sockets: NonNullable<Json>
+          gems: NonNullable<Json>
           gender: string
           gold: number
           hearts: number
@@ -249,6 +253,9 @@ export type Database = {
           race: string
           refill_count: number
           refill_date: string | null
+          rite_date: string | null
+          rite_streak: number
+          rite_total: number
           shop_date: string | null
           shop_epoch: number
           shop_reroll: number
@@ -278,6 +285,10 @@ export type Database = {
           energy_date?: string | null
           energy_updated_at?: string
           equipment?: NonNullable<Json>
+          gem_day?: string | null
+          gem_digs?: number
+          gem_sockets?: NonNullable<Json>
+          gems?: NonNullable<Json>
           gender: string
           gold?: number
           hearts?: number
@@ -294,6 +305,9 @@ export type Database = {
           race: string
           refill_count?: number
           refill_date?: string | null
+          rite_date?: string | null
+          rite_streak?: number
+          rite_total?: number
           shop_date?: string | null
           shop_epoch?: number
           shop_reroll?: number
@@ -322,6 +336,10 @@ export type Database = {
           energy_date?: string | null
           energy_updated_at?: string
           equipment?: NonNullable<Json>
+          gem_day?: string | null
+          gem_digs?: number
+          gem_sockets?: NonNullable<Json>
+          gems?: NonNullable<Json>
           gender?: string
           gold?: number
           hearts?: number
@@ -338,6 +356,9 @@ export type Database = {
           race?: string
           refill_count?: number
           refill_date?: string | null
+          rite_date?: string | null
+          rite_streak?: number
+          rite_total?: number
           shop_date?: string | null
           shop_epoch?: number
           shop_reroll?: number
@@ -1046,6 +1067,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      dawn_arcane: {
+        Args: { p_action: string; p_payload: Json }
+        Returns: Json
+      }
       dawn_arena: {
         Args: { p_bypass?: boolean; p_opponent: string; p_request: string }
         Returns: Json
@@ -1075,6 +1100,7 @@ export type Database = {
       }
       dawn_foe: { Args: { p_action: string; p_payload: Json }; Returns: Json }
       dawn_game: { Args: { p_action: string; p_payload?: Json }; Returns: Json }
+      dawn_gem_stats: { Args: { p_kind: string }; Returns: string[] }
       dawn_gold_scale: { Args: { p_level: number }; Returns: number }
       dawn_guess: { Args: { p_payload: Json }; Returns: Json }
       dawn_instagram: {
