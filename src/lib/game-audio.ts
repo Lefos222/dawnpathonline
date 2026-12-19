@@ -26,11 +26,47 @@ import sfxWolfHowl from '@/assets/sfx/wolf-howl.mp3.asset.json';
 import sfxPotion from '@/assets/sfx/potion.mp3.asset.json';
 import ambientTrack from '@/assets/crafted/ambient.mp3.asset.json';
 import legendTrack from '@/assets/crafted/legend-online-ambient.mp3.asset.json';
+import innRoom from '@/assets/room-sounds/inn.mp3.asset.json';
+import castleRoom from '@/assets/room-sounds/castle.mp3.asset.json';
+import arcaneRoom from '@/assets/room-sounds/arcane.mp3.asset.json';
+import cryptRoom from '@/assets/room-sounds/crypt.mp3.asset.json';
 export const ambientTracks = [{id:'legend',name:'Legend Online — Background Music',url:legendTrack.url},{id:'original',name:'Dawn Path — Original Ambient',url:ambientTrack.url}] as const;
 let selectedTrack: string = 'legend';
 type AudioLevels = { audio: boolean; voices?: boolean; master: number; music: number; effects: number };
 let context: AudioContext | undefined;
 let music: HTMLAudioElement | undefined;
+let roomAudio: HTMLAudioElement | undefined;
+let roomUrl: string | undefined;
+const roomSounds: Record<string, string> = {
+  'The Inn': innRoom.url, 'The Stable': innRoom.url,
+  'The Castle': castleRoom.url, 'Blood Arena': castleRoom.url,
+  'Hall of Fame': castleRoom.url, 'Mail': castleRoom.url,
+  'The Armory': castleRoom.url, 'Inventory': castleRoom.url,
+  'The Alchemist': arcaneRoom.url, 'The Gemwright': arcaneRoom.url,
+  'The Sanctum': arcaneRoom.url, 'Wheel of Fate': arcaneRoom.url,
+  'Cathedral': cryptRoom.url, 'Abyssal Catacombs': cryptRoom.url,
+  'The Hooded One': cryptRoom.url, 'The Coven': cryptRoom.url,
+};
+function syncRoomSound() {
+  if (!roomAudio) return;
+  roomAudio.volume = Math.max(0, Math.min(1, levels.master * levels.effects / 10000 * 0.3));
+  if (!levels.audio || levels.effects <= 0 || document.visibilityState === 'hidden') roomAudio.pause();
+  else if (unlocked) void roomAudio.play().catch(() => { /* Retry on interaction. */ });
+}
+/** One quiet room loop underneath the chosen music, never stacked on navigation. */
+export function setRoomAmbience(location: string | undefined) {
+  const url = location ? roomSounds[location] : undefined;
+  if (url === roomUrl) return;
+  roomUrl = url;
+  roomAudio?.pause();
+  if (!url) { roomAudio = undefined; return; }
+  roomAudio ??= new Audio();
+  roomAudio.src = url;
+  roomAudio.loop = true;
+  roomAudio.preload = 'auto';
+  roomAudio.load();
+  syncRoomSound();
+}
 let unlocked = false;
 let npcAudio: HTMLAudioElement | undefined;
 let levels: AudioLevels = { audio: true, master: 60, music: 35, effects: 60 };
@@ -48,12 +84,15 @@ export function startAmbientMusic() {
   music.dataset['dawnAmbient'] = 'true';
   document.addEventListener('pointerdown', unlockAudio);
   document.addEventListener('keydown', unlockAudio);
+  document.addEventListener('visibilitychange', syncRoomSound);
   syncMusic();
 }
-function unlockAudio() { unlocked = true; syncMusic(); preloadSounds(); }
+function unlockAudio() { unlocked = true; syncMusic(); syncRoomSound(); preloadSounds(); }
 export function stopAmbientMusic() {
   document.removeEventListener('pointerdown', unlockAudio);
   document.removeEventListener('keydown', unlockAudio);
+  document.removeEventListener('visibilitychange', syncRoomSound);
+  setRoomAmbience(undefined);
   stopNpcVoice();
   music?.pause();
   music = undefined;
@@ -66,6 +105,7 @@ export function setAudioLevels(next: AudioLevels) {
     if (!levels.audio || levels.voices === false || levels.effects <= 0) stopNpcVoice();
   }
   syncMusic();
+  syncRoomSound();
 }
 
 export function setAmbientTrack(id:string) {
