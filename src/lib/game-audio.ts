@@ -26,10 +26,9 @@ import sfxWolfHowl from '@/assets/sfx/wolf-howl.mp3.asset.json';
 import sfxPotion from '@/assets/sfx/potion.mp3.asset.json';
 import ambientTrack from '@/assets/crafted/ambient.mp3.asset.json';
 import legendTrack from '@/assets/crafted/legend-online-ambient.mp3.asset.json';
-import innRoom from '@/assets/room-sounds/inn.mp3.asset.json';
-import castleRoom from '@/assets/room-sounds/castle.mp3.asset.json';
-import arcaneRoom from '@/assets/room-sounds/arcane.mp3.asset.json';
-import cryptRoom from '@/assets/room-sounds/crypt.mp3.asset.json';
+import innRoom from '@/assets/room-sounds/hearth.mp3.asset.json';
+import castleRoom from '@/assets/room-sounds/courtyard.mp3.asset.json';
+import cryptRoom from '@/assets/room-sounds/dripping-cave.mp3.asset.json';
 export const ambientTracks = [{id:'legend',name:'Legend Online — Background Music',url:legendTrack.url},{id:'original',name:'Dawn Path — Original Ambient',url:ambientTrack.url}] as const;
 let selectedTrack: string = 'legend';
 type AudioLevels = { audio: boolean; voices?: boolean; master: number; music: number; effects: number };
@@ -38,12 +37,12 @@ let music: HTMLAudioElement | undefined;
 let roomAudio: HTMLAudioElement | undefined;
 let roomUrl: string | undefined;
 const roomSounds: Record<string, string> = {
-  'The Inn': innRoom.url, 'The Stable': innRoom.url,
+  'The Inn': innRoom.url, 'The Stable': castleRoom.url,
   'The Castle': castleRoom.url, 'Blood Arena': castleRoom.url,
   'Hall of Fame': castleRoom.url, 'Mail': castleRoom.url,
   'The Armory': castleRoom.url, 'Inventory': castleRoom.url,
-  'The Alchemist': arcaneRoom.url, 'The Gemwright': arcaneRoom.url,
-  'The Sanctum': arcaneRoom.url, 'Wheel of Fate': arcaneRoom.url,
+  'The Alchemist': innRoom.url, 'The Gemwright': cryptRoom.url,
+  'The Sanctum': cryptRoom.url, 'Wheel of Fate': castleRoom.url,
   'Cathedral': cryptRoom.url, 'Abyssal Catacombs': cryptRoom.url,
   'The Hooded One': cryptRoom.url, 'The Coven': cryptRoom.url,
 };
