@@ -138,7 +138,7 @@ export function DawnGame() {
   useEffect(()=>installImageDragGuard(),[]);
   useEffect(()=>{ setWornTitle(readWornTitle()); },[]);
   useEffect(()=>{let raw:string|null=null;try{raw=localStorage.getItem('dawn-preferences');}catch{/* Storage may be blocked; the defaults apply. */}setPreferences(readPreferences(raw));setPreferencesReady(true);},[]);
-  useEffect(()=>{if(!preferencesReady)return;setAmbientTrack(preferences.track);setAudioLevels({audio:preferences.audio,voices:preferences.voices,master:60,music:preferences.music,effects:preferences.effects});try{localStorage.setItem('dawn-preferences',JSON.stringify(preferences));}catch{/* Storage may be blocked; the settings then last for this visit. */}},[preferences,preferencesReady]);
+  useEffect(()=>{if(!preferencesReady)return;setAmbientTrack(preferences.track);setAudioLevels({audio:preferences.audio,voices:preferences.voices,master:60,music:preferences.music,effects:preferences.effects,fire:preferences.fire??100,wind:preferences.wind??100,cave:preferences.cave??100,rain:preferences.rain??70});try{localStorage.setItem('dawn-preferences',JSON.stringify(preferences));}catch{/* Storage may be blocked; the settings then last for this visit. */}},[preferences,preferencesReady]);
   useEffect(() => { if (state.data) { setOffset(Date.parse(state.data.serverTime)-Date.now()); if (!state.data.character && user) setCreationOpen(true); } }, [state.data,user]);
 
 

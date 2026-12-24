@@ -5,15 +5,15 @@ import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ambientTracks } from '@/lib/game-audio';
 
-export type GamePreferences={audio:boolean;voices:boolean;music:number;effects:number;track:string;largeText:boolean;motion:boolean};
-export const defaultPreferences:GamePreferences={audio:true,voices:true,music:35,effects:60,track:'legend',largeText:false,motion:true};
+export type GamePreferences={audio:boolean;voices:boolean;music:number;effects:number;fire?:number;wind?:number;cave?:number;rain?:number;track:string;largeText:boolean;motion:boolean};
+export const defaultPreferences:GamePreferences={audio:true,voices:true,music:35,effects:60,fire:100,wind:100,cave:100,rain:70,track:'legend',largeText:false,motion:true};
 /** Reads saved preferences, falling back to the defaults for anything missing or unreadable. */
 export function readPreferences(raw:string|null):GamePreferences{
  try{
   if(!raw)return defaultPreferences;
   const saved=JSON.parse(raw) as Record<string,unknown>;
-  const level=(value:unknown,fallback:number)=>typeof value==='number'?Math.max(0,Math.min(100,value)):fallback;
-  return {audio:saved['audio']!==false,voices:saved['voices']!==false,music:level(saved['music'],35),effects:level(saved['effects'],60),track:saved['track']==='original'?'original':'legend',largeText:saved['largeText']===true,motion:saved['motion']!==false};
+  const level=(value:unknown,fallback:number)=>typeof value==='number'&&Number.isFinite(value)?Math.max(0,Math.min(100,value)):fallback;
+  return {audio:saved['audio']!==false,voices:saved['voices']!==false,music:level(saved['music'],35),effects:level(saved['effects'],60),fire:level(saved['fire'],100),wind:level(saved['wind'],100),cave:level(saved['cave'],100),rain:level(saved['rain'],70),track:saved['track']==='original'?'original':'legend',largeText:saved['largeText']===true,motion:saved['motion']!==false};
  }catch{return defaultPreferences;}
 }
 type Tab='sound'|'display'|'account';
@@ -33,7 +33,10 @@ export function GameSettings({preferences,onChange,onClose,onSignOut,onCharacter
    <label className="setting-toggle"><span>Character voice lines<small>Speech bubbles stay either way</small></span><Switch aria-label="Character voice lines" checked={preferences.voices} onCheckedChange={voices=>onChange({...preferences,voices})}/></label>
    <div className="settings-track"><label id="music-track-label"><Music/>Music track</label><Select value={preferences.track} onValueChange={track=>onChange({...preferences,track})}><SelectTrigger aria-labelledby="music-track-label"><SelectValue/></SelectTrigger><SelectContent>{ambientTracks.map(t=><SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}</SelectContent></Select></div>
    <label className="music-volume">Music volume <output>{preferences.music}%</output><input aria-label="Music volume" type="range" min="0" max="100" value={preferences.music} onChange={e=>onChange({...preferences,music:Number(e.target.value)})}/></label>
-   <label className="music-volume">Sound effects <output>{preferences.effects}%</output><input aria-label="Sound effects volume" type="range" min="0" max="100" value={preferences.effects} onChange={e=>onChange({...preferences,effects:Number(e.target.value)})}/><small>Includes quiet location ambience.</small></label>
+   <label className="music-volume">Sound effects <output>{preferences.effects}%</output><input aria-label="Sound effects volume" type="range" min="0" max="100" value={preferences.effects} onChange={e=>onChange({...preferences,effects:Number(e.target.value)})}/><small>Overall effects level, including environmental sounds.</small></label>
+   <fieldset className="settings-environment"><legend>Environmental sounds</legend><small>Balance each effect against your music. Set an effect to 0 to mute it.</small>
+    {([{key:'fire',label:'Fire',fallback:100},{key:'wind',label:'Wind',fallback:100},{key:'cave',label:'Cave drips',fallback:100},{key:'rain',label:'Rain',fallback:70}] as const).map(({key,label,fallback})=><label className="music-volume" key={key}>{label}<output>{preferences[key]??fallback}%</output><input aria-label={`${label} volume`} type="range" min="0" max="100" value={preferences[key]??fallback} onChange={e=>onChange({...preferences,[key]:Number(e.target.value)})}/></label>)}
+   </fieldset>
   </div>}
   {tab==='display'&&<div className="settings-group" role="tabpanel">
    <label className="setting-toggle"><span>Larger text<small>Bigger words and icons everywhere</small></span><Switch aria-label="Larger text" checked={preferences.largeText} onCheckedChange={largeText=>onChange({...preferences,largeText})}/></label>

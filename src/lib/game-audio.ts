@@ -29,41 +29,49 @@ import legendTrack from '@/assets/crafted/legend-online-ambient.mp3.asset.json';
 import innRoom from '@/assets/room-sounds/hearth.mp3.asset.json';
 import castleRoom from '@/assets/room-sounds/courtyard.mp3.asset.json';
 import cryptRoom from '@/assets/room-sounds/dripping-cave.mp3.asset.json';
+import rainRoom from '@/assets/room-sounds/rain.mp3.asset.json';
 export const ambientTracks = [{id:'legend',name:'Legend Online — Background Music',url:legendTrack.url},{id:'original',name:'Dawn Path — Original Ambient',url:ambientTrack.url}] as const;
 let selectedTrack: string = 'legend';
-type AudioLevels = { audio: boolean; voices?: boolean; master: number; music: number; effects: number };
+type EnvironmentSound = 'fire' | 'wind' | 'cave' | 'rain';
+type AudioLevels = { audio: boolean; voices?: boolean; master: number; music: number; effects: number; fire?: number; wind?: number; cave?: number; rain?: number };
 let context: AudioContext | undefined;
 let music: HTMLAudioElement | undefined;
-let roomAudio: HTMLAudioElement | undefined;
-let roomUrl: string | undefined;
-const roomSounds: Record<string, string> = {
-  'The Inn': innRoom.url, 'The Stable': castleRoom.url,
-  'The Castle': castleRoom.url, 'Blood Arena': castleRoom.url,
-  'Hall of Fame': castleRoom.url, 'Mail': castleRoom.url,
-  'The Armory': castleRoom.url, 'Inventory': castleRoom.url,
-  'The Alchemist': innRoom.url, 'The Gemwright': cryptRoom.url,
-  'The Sanctum': cryptRoom.url, 'Wheel of Fate': castleRoom.url,
-  'Cathedral': cryptRoom.url, 'Abyssal Catacombs': cryptRoom.url,
-  'The Hooded One': cryptRoom.url, 'The Coven': cryptRoom.url,
+const roomPlayers = new Map<EnvironmentSound, HTMLAudioElement>();
+let currentRoom: string | undefined;
+const environmentUrls: Record<EnvironmentSound, string> = { fire: innRoom.url, wind: castleRoom.url, cave: cryptRoom.url, rain: rainRoom.url };
+const roomSounds: Record<string, Partial<Record<EnvironmentSound, number>>> = {
+  'The Inn': { fire: 1 }, 'The Stable': { wind: 1 },
+  'The Castle': { wind: 1, rain: 0.5 }, 'Blood Arena': { wind: 1 },
+  'Hall of Fame': { wind: 1 }, 'Mail': { wind: 0.6, rain: 0.5 },
+  'The Armory': { fire: 1, wind: 0.4 }, 'Inventory': { wind: 1 },
+  'The Alchemist': { fire: 1 }, 'The Gemwright': { cave: 1 },
+  'The Sanctum': { cave: 1, fire: 0.4 }, 'Wheel of Fate': { wind: 1 },
+  'Cathedral': { cave: 0.6, rain: 0.6 }, 'Abyssal Catacombs': { cave: 1 },
+  'The Hooded One': { cave: 1 }, 'The Coven': { cave: 0.6, fire: 0.5 },
 };
 function syncRoomSound() {
-  if (!roomAudio) return;
-  roomAudio.volume = Math.max(0, Math.min(1, levels.master * levels.effects / 10000 * 0.3));
-  if (!levels.audio || levels.effects <= 0 || document.visibilityState === 'hidden') roomAudio.pause();
-  else if (unlocked) void roomAudio.play().catch(() => { /* Retry on interaction. */ });
+  const mix = currentRoom ? roomSounds[currentRoom] : undefined;
+  roomPlayers.forEach((audio, kind) => {
+    audio.volume = Math.max(0, Math.min(1, levels.master * levels.effects / 10000 * ((levels[kind] ?? 100) / 100) * (mix?.[kind] ?? 0) * 0.3));
+    if (!levels.audio || audio.volume <= 0 || document.visibilityState === 'hidden') audio.pause();
+    else if (unlocked) void audio.play().catch(() => { /* Retry on interaction. */ });
+  });
 }
-/** One quiet room loop underneath the chosen music, never stacked on navigation. */
+/** One player per environmental effect; room changes discard every obsolete layer. */
 export function setRoomAmbience(location: string | undefined) {
-  const url = location ? roomSounds[location] : undefined;
-  if (url === roomUrl) return;
-  roomUrl = url;
-  roomAudio?.pause();
-  if (!url) { roomAudio = undefined; return; }
-  roomAudio ??= new Audio();
-  roomAudio.src = url;
-  roomAudio.loop = true;
-  roomAudio.preload = 'auto';
-  roomAudio.load();
+  if (location === currentRoom) return;
+  currentRoom = location;
+  const mix = location ? roomSounds[location] : undefined;
+  roomPlayers.forEach((audio, kind) => {
+    if (!mix?.[kind]) { audio.pause(); audio.removeAttribute('src'); audio.load(); roomPlayers.delete(kind); }
+  });
+  (Object.keys(environmentUrls) as EnvironmentSound[]).forEach(kind => {
+    if (!mix?.[kind] || roomPlayers.has(kind)) return;
+    const audio = new Audio(environmentUrls[kind]);
+    audio.loop = true;
+    audio.preload = 'auto';
+    roomPlayers.set(kind, audio);
+  });
   syncRoomSound();
 }
 let unlocked = false;
