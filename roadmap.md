@@ -1,5 +1,7 @@
 # DAWN PATH
 
+- [x] Polish Settings with a gothic header, clearer section introductions, framed controls, a scrollable content area and a persistent Done button. No tests or browser checks, as requested.
+
 - [x] Small settings conveniences: one-tap mute, environmental mute/restore, sound and display resets, and Escape to close Settings. No tests or browser checks requested.
 
 - [x] Separate Fire, Wind, Cave drips and Rain controls in Settings; add courtyard and cathedral rain and layered room effects. Automatic compilation checked; no tests or playback checks, as requested.

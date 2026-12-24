@@ -4364,8 +4364,24 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
 .dawn-app .settings-entry:hover { color: var(--gold); background: color-mix(in oklab, var(--primary) 30%, transparent); }
 
 /* Settings: three clear tabs. */
-.game-settings { width: min(480px, 92%); text-align: left; }
-.game-settings h2 { text-align: center; }
+.game-settings { width: min(560px, 92%); text-align: left; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--blood-bright); outline: 3px solid color-mix(in oklab, var(--gold-muted) 45%, transparent); outline-offset: 3px; background: linear-gradient(145deg, color-mix(in oklab, var(--primary) 12%, var(--popover)), var(--popover) 55%); }
+.game-settings h2 { text-align: left; margin: 3px 0; }
+.settings-heading { display: flex; align-items: center; gap: 14px; padding-right: 32px; flex-shrink: 0; }
+.settings-heading small { color: var(--gold-muted); font-size: 9px; letter-spacing: .14em; }
+.settings-heading p { margin: 0; font-family: var(--font-story); color: var(--muted-foreground); font-size: 14px; }
+.settings-seal { width: 48px; height: 48px; flex-shrink: 0; display: grid; place-items: center; border: 1px solid var(--gold-muted); transform: rotate(45deg); background: color-mix(in oklab, var(--primary) 20%, var(--background)); }
+.settings-seal svg { transform: rotate(-45deg); color: var(--gold); width: 24px; height: 24px; }
+.settings-section-heading h3 { margin: 0 0 4px; color: var(--gold); font-family: var(--font-heading); font-size: 16px; }
+.settings-section-heading p { margin: 0; font-family: var(--font-story); color: var(--muted-foreground); font-size: 14px; }
+.game-settings > .settings-group { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 4px 6px 8px 0; }
+.game-settings .setting-toggle { padding: 12px; border: 1px solid color-mix(in oklab, var(--gold-muted) 35%, transparent); background: color-mix(in oklab, var(--background) 55%, transparent); border-radius: 3px; }
+.game-settings > .settings-tabs { flex-shrink: 0; }
+.game-settings .music-volume { margin: 6px 0; padding: 10px 12px; background: color-mix(in oklab, var(--background) 45%, transparent); border-radius: 3px; gap: 6px; }
+.game-settings .music-volume output { min-width: 42px; text-align: center; padding: 2px 6px; border: 1px solid var(--gold-muted); font-size: 12px; border-radius: 3px; color: var(--gold); }
+.game-settings .music-volume input { cursor: pointer; min-height: 28px; }
+.settings-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; border-top: 1px solid var(--gold-muted); padding-top: 8px; }
+.settings-status span { font-family: var(--font-story); color: var(--muted-foreground); font-size: 12px; }
+.settings-status button { min-height: 44px; color: var(--gold); }
 .settings-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; width: 100%; border-bottom: 1px solid var(--gold-muted); }
 .settings-tabs > button { height: auto; min-height: 46px; gap: 6px; border-radius: 0; border-bottom: 2px solid transparent; color: var(--muted-foreground); font-family: var(--font-heading); font-size: calc(12px * var(--ui-text-scale)); }
 .settings-tabs > button[aria-selected=true] { color: var(--gold); border-bottom-color: var(--blood-bright); background: color-mix(in oklab, var(--primary) 22%, transparent); }
@@ -4406,7 +4422,10 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
   .dawn-app .reference-nav-button img.nav-art { width: 34px; height: 34px; }
   .dawn-app .reference-nav-button .link-label { font-size: 14px; }
   .dawn-app .reference-content .gothic-button, .dawn-app .collection-tabs > button { min-height: 44px; }
-  .dawn-app .game-settings { inset: calc(66px + env(safe-area-inset-top)) 8px auto 8px; width: auto; }
+  .dawn-app .game-settings { inset: calc(66px + env(safe-area-inset-top)) 8px auto 8px; width: auto; overflow: hidden; max-height: calc(100dvh - 82px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  .settings-heading { gap: 10px; }
+  .settings-seal { width: 36px; height: 36px; }
+  .settings-heading small { font-size: 8px; letter-spacing: .08em; }
 }
 
 /* Player card, redone: the painted frame is sliced so it grows with its contents instead of squeezing them. */

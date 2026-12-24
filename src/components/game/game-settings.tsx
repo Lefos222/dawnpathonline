@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Maximize, Minimize, LogOut, X, Music, Users, Volume2, Eye, UserRound } from 'lucide-react';
+import { Maximize, Minimize, LogOut, X, Music, Users, Volume2, Eye, UserRound, Settings2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -23,13 +23,15 @@ export function GameSettings({preferences,onChange,onClose,onSignOut,onCharacter
  useEffect(()=>{const sync=()=>setFullscreen(Boolean(document.fullscreenElement));sync();document.addEventListener('fullscreenchange',sync);return()=>document.removeEventListener('fullscreenchange',sync);},[]);
  useEffect(()=>{const close=(event:KeyboardEvent)=>{if(event.key!=='Escape'||event.defaultPrevented)return;event.preventDefault();onClose();};document.addEventListener('keydown',close);return()=>document.removeEventListener('keydown',close);},[onClose]);
  return <div className="in-frame-result game-settings" role="dialog" aria-label="Settings">
-  <Button variant="ghost" size="icon" className="result-close" aria-label="Close settings" onClick={onClose}><X/></Button><h2>Settings</h2>
+  <Button variant="ghost" size="icon" className="result-close" aria-label="Close settings" onClick={onClose}><X/></Button>
+  <header className="settings-heading"><span className="settings-seal"><Settings2 aria-hidden="true"/></span><div><small>DAWN PATH · YOUR PREFERENCES</small><h2>Settings</h2><p>Make the realm feel your own.</p></div></header>
   <div className="settings-tabs" role="tablist" aria-label="Settings sections">
    <Button variant="ghost" role="tab" aria-selected={tab==='sound'} onClick={()=>setTab('sound')}><Volume2/>Sound</Button>
    <Button variant="ghost" role="tab" aria-selected={tab==='display'} onClick={()=>setTab('display')}><Eye/>Display</Button>
    <Button variant="ghost" role="tab" aria-selected={tab==='account'} onClick={()=>setTab('account')}><UserRound/>Account</Button>
   </div>
   {tab==='sound'&&<div className="settings-group" role="tabpanel">
+   <div className="settings-section-heading"><h3>Sound & atmosphere</h3><p>Music, voices and the sounds of the realm.</p></div>
    <div className="settings-quick-actions" aria-label="Quick sound controls">
     <Button variant="outline" onClick={()=>onChange({...preferences,audio:!preferences.audio})}>{preferences.audio?'Mute all sound':'Unmute all sound'}</Button>
     <Button variant="outline" onClick={()=>onChange({...preferences,audio:defaultPreferences.audio,voices:defaultPreferences.voices,music:defaultPreferences.music,effects:defaultPreferences.effects,fire:100,wind:100,cave:100,rain:70,track:defaultPreferences.track})}>Restore sound defaults</Button>
@@ -48,6 +50,7 @@ export function GameSettings({preferences,onChange,onClose,onSignOut,onCharacter
    </fieldset>
   </div>}
   {tab==='display'&&<div className="settings-group" role="tabpanel">
+   <div className="settings-section-heading"><h3>Your view of the realm</h3><p>Choose comfortable text and a calmer scene.</p></div>
    <label className="setting-toggle"><span>Larger text<small>Bigger words and icons everywhere</small></span><Switch aria-label="Larger text" checked={preferences.largeText} onCheckedChange={largeText=>onChange({...preferences,largeText})}/></label>
    <label className="setting-toggle"><span>Living rooms<small>Embers, mist, snow and other moving effects</small></span><Switch aria-label="Living rooms" checked={preferences.motion} onCheckedChange={motion=>onChange({...preferences,motion})}/></label>
    <Button variant="outline" onClick={async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();setError('');}catch{setError('Fullscreen is not available in this browser.');}}}>{fullscreen?<Minimize/>:<Maximize/>}{fullscreen?'Exit fullscreen':'Enter fullscreen'}</Button>
@@ -55,10 +58,12 @@ export function GameSettings({preferences,onChange,onClose,onSignOut,onCharacter
    {error&&<p role="alert">{error}</p>}
   </div>}
   {tab==='account'&&<div className="settings-group" role="tabpanel">
+   <div className="settings-section-heading"><h3>Your heroes</h3><p>Change character or leave the realm.</p></div>
    {hero&&<p className="settings-hero">Playing as <strong>{hero}</strong></p>}
    <Button variant="outline" onClick={onCharacters}><Users/>Change character</Button>
    <Button variant="outline" onClick={onSignOut}><LogOut/>Sign out</Button>
    <small className="settings-footnote">Sound and display choices are saved on this device.</small>
   </div>}
+  <footer className="settings-status"><span>Saved automatically on this device</span><Button variant="ghost" onClick={onClose}>Done</Button></footer>
  </div>;
 }
