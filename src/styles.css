@@ -4371,6 +4371,8 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
 .settings-tabs > button[aria-selected=true] { color: var(--gold); border-bottom-color: var(--blood-bright); background: color-mix(in oklab, var(--primary) 22%, transparent); }
 .settings-tabs svg { width: 17px; height: 17px; }
 .settings-group { display: grid; gap: 14px; width: 100%; }
+.settings-quick-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 8px; width: 100%; margin: 8px 0; }
+.settings-quick-actions > button { min-height: 44px; height: auto; white-space: normal; }
 .settings-environment { min-width: 0; margin: 0; padding: 12px; border: 1px solid var(--gold-muted); }
 .settings-environment legend { padding: 0 6px; font-family: var(--font-heading); color: var(--gold); }
 .settings-environment > small { display: block; color: var(--muted-foreground); font-family: var(--font-story); }

@@ -1,5 +1,7 @@
 # DAWN PATH
 
+- [x] Small settings conveniences: one-tap mute, environmental mute/restore, sound and display resets, and Escape to close Settings. No tests or browser checks requested.
+
 - [x] Separate Fire, Wind, Cave drips and Rain controls in Settings; add courtyard and cathedral rain and layered room effects. Automatic compilation checked; no tests or playback checks, as requested.
 
 - [x] (removed again on 18 December 2026 at the user's request) Add DAWN PATH companions to the Stable: discover and feed four pets, send them on the endless Pet Trail, and keep every reward authoritative. Stable journeys and companion selection are connected; automatic build passed. No gameplay tests, as requested.

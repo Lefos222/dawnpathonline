@@ -21,6 +21,7 @@ type Tab='sound'|'display'|'account';
 export function GameSettings({preferences,onChange,onClose,onSignOut,onCharacters,hero}:{onCharacters:()=>void;preferences:GamePreferences;onChange:(next:GamePreferences)=>void;onClose:()=>void;onSignOut:()=>void;hero?:string|undefined}){
  const [fullscreen,setFullscreen]=useState(false);const [error,setError]=useState('');const [tab,setTab]=useState<Tab>('sound');
  useEffect(()=>{const sync=()=>setFullscreen(Boolean(document.fullscreenElement));sync();document.addEventListener('fullscreenchange',sync);return()=>document.removeEventListener('fullscreenchange',sync);},[]);
+ useEffect(()=>{const close=(event:KeyboardEvent)=>{if(event.key!=='Escape'||event.defaultPrevented)return;event.preventDefault();onClose();};document.addEventListener('keydown',close);return()=>document.removeEventListener('keydown',close);},[onClose]);
  return <div className="in-frame-result game-settings" role="dialog" aria-label="Settings">
   <Button variant="ghost" size="icon" className="result-close" aria-label="Close settings" onClick={onClose}><X/></Button><h2>Settings</h2>
   <div className="settings-tabs" role="tablist" aria-label="Settings sections">
@@ -29,12 +30,20 @@ export function GameSettings({preferences,onChange,onClose,onSignOut,onCharacter
    <Button variant="ghost" role="tab" aria-selected={tab==='account'} onClick={()=>setTab('account')}><UserRound/>Account</Button>
   </div>
   {tab==='sound'&&<div className="settings-group" role="tabpanel">
+   <div className="settings-quick-actions" aria-label="Quick sound controls">
+    <Button variant="outline" onClick={()=>onChange({...preferences,audio:!preferences.audio})}>{preferences.audio?'Mute all sound':'Unmute all sound'}</Button>
+    <Button variant="outline" onClick={()=>onChange({...preferences,audio:defaultPreferences.audio,voices:defaultPreferences.voices,music:defaultPreferences.music,effects:defaultPreferences.effects,fire:100,wind:100,cave:100,rain:70,track:defaultPreferences.track})}>Restore sound defaults</Button>
+   </div>
    <label className="setting-toggle"><span>All sound<small>Music, effects and voices</small></span><Switch checked={preferences.audio} onCheckedChange={audio=>onChange({...preferences,audio})}/></label>
    <label className="setting-toggle"><span>Character voice lines<small>Speech bubbles stay either way</small></span><Switch aria-label="Character voice lines" checked={preferences.voices} onCheckedChange={voices=>onChange({...preferences,voices})}/></label>
    <div className="settings-track"><label id="music-track-label"><Music/>Music track</label><Select value={preferences.track} onValueChange={track=>onChange({...preferences,track})}><SelectTrigger aria-labelledby="music-track-label"><SelectValue/></SelectTrigger><SelectContent>{ambientTracks.map(t=><SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}</SelectContent></Select></div>
    <label className="music-volume">Music volume <output>{preferences.music}%</output><input aria-label="Music volume" type="range" min="0" max="100" value={preferences.music} onChange={e=>onChange({...preferences,music:Number(e.target.value)})}/></label>
    <label className="music-volume">Sound effects <output>{preferences.effects}%</output><input aria-label="Sound effects volume" type="range" min="0" max="100" value={preferences.effects} onChange={e=>onChange({...preferences,effects:Number(e.target.value)})}/><small>Overall effects level, including environmental sounds.</small></label>
    <fieldset className="settings-environment"><legend>Environmental sounds</legend><small>Balance each effect against your music. Set an effect to 0 to mute it.</small>
+    <div className="settings-quick-actions">
+     <Button variant="outline" onClick={()=>onChange({...preferences,fire:0,wind:0,cave:0,rain:0})}>Mute environment</Button>
+     <Button variant="outline" onClick={()=>onChange({...preferences,fire:100,wind:100,cave:100,rain:70})}>Restore environment</Button>
+    </div>
     {([{key:'fire',label:'Fire',fallback:100},{key:'wind',label:'Wind',fallback:100},{key:'cave',label:'Cave drips',fallback:100},{key:'rain',label:'Rain',fallback:70}] as const).map(({key,label,fallback})=><label className="music-volume" key={key}>{label}<output>{preferences[key]??fallback}%</output><input aria-label={`${label} volume`} type="range" min="0" max="100" value={preferences[key]??fallback} onChange={e=>onChange({...preferences,[key]:Number(e.target.value)})}/></label>)}
    </fieldset>
   </div>}
@@ -42,6 +51,7 @@ export function GameSettings({preferences,onChange,onClose,onSignOut,onCharacter
    <label className="setting-toggle"><span>Larger text<small>Bigger words and icons everywhere</small></span><Switch aria-label="Larger text" checked={preferences.largeText} onCheckedChange={largeText=>onChange({...preferences,largeText})}/></label>
    <label className="setting-toggle"><span>Living rooms<small>Embers, mist, snow and other moving effects</small></span><Switch aria-label="Living rooms" checked={preferences.motion} onCheckedChange={motion=>onChange({...preferences,motion})}/></label>
    <Button variant="outline" onClick={async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();setError('');}catch{setError('Fullscreen is not available in this browser.');}}}>{fullscreen?<Minimize/>:<Maximize/>}{fullscreen?'Exit fullscreen':'Enter fullscreen'}</Button>
+   <Button variant="outline" onClick={()=>onChange({...preferences,largeText:false,motion:true})}>Restore display defaults</Button>
    {error&&<p role="alert">{error}</p>}
   </div>}
   {tab==='account'&&<div className="settings-group" role="tabpanel">
