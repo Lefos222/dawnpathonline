@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chapterOf, chapters, nightfallOf, oathText, storyFoe, talentPoints } from '@/lib/rpg-rules';
+import { chapterOf, chapters, nightfallOf, oathText, storyFoe, talentPoints, titanOf } from '@/lib/rpg-rules';
 import { gearCatalog } from '@/lib/game-rules';
 import { gearImages } from '@/lib/illustrated-assets';
 import { fightScene } from '@/lib/foe-look';
@@ -18,4 +18,5 @@ describe('the Dawn Path and its rewards', () => {
     expect(fightScene({ ...base, kind: 'foe', x: 6, y: 1 }).ground).toBeTruthy();
   });
   it('explains every oath', () => { for (const key of ['contracts', 'hunts', 'training', 'fate', 'path', 'depths', 'potion', 'market', 'salvage']) expect(oathText[key]?.task).toBeTruthy(); });
+  it('raises a new Titan every Monday, the same one the game names', () => { expect(titanOf('2026-12-21')).toBe(2); expect(titanOf('2026-12-28')).toBe(3); expect(titanOf('2027-01-04')).toBe(0); });
 });

@@ -950,6 +950,45 @@ export type Database = {
         }
         Relationships: []
       }
+      titan_wounds: {
+        Row: {
+          assaults: number
+          best: number
+          character_id: string
+          claimed: NonNullable<Json>
+          day: string | null
+          week: string
+          wounds: number
+        }
+        ComputedFields: never
+        Insert: {
+          assaults?: number
+          best?: number
+          character_id: string
+          claimed?: NonNullable<Json>
+          day?: string | null
+          week: string
+          wounds?: number
+        }
+        Update: {
+          assaults?: number
+          best?: number
+          character_id?: string
+          claimed?: NonNullable<Json>
+          day?: string | null
+          week?: string
+          wounds?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "titan_wounds_character_id_fkey"
+            columns: ["character_id"]
+            isOneToOne: false
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       transactions: {
         Row: {
           action: string
@@ -1295,6 +1334,7 @@ export type Database = {
         Args: { fx: number; fy: number; p_char: string }
         Returns: Json
       }
+      dawn_titan: { Args: { p_action: string; p_payload: Json }; Returns: Json }
       dawn_wheel: { Args: { p_action: string; p_payload: Json }; Returns: Json }
       has_role: {
         Args: {

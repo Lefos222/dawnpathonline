@@ -5,8 +5,8 @@ import { beastAttack, beastHealth } from './foe-rules';
 export type FightMove = 'strike' | 'power' | 'guard' | 'draught' | 'auto' | 'flee';
 export type Fighter = { hp: number; max: number; atk: number; level: number; cd?: number; poison?: number; draughts?: number; stagger?: boolean; ward?: boolean };
 export type FightTurn = { actor: string; ability: string; damage: number; heal?: number; playerHp: number; enemyHp: number; round: number };
-export type FightSpoils = { gold?: number; xp?: number; wood?: number; stone?: number; petals?: number; hearts?: number; iron?: number; loot?: GameItem | null; gem?: { kind: string; level: number } | null };
-export type FightState = { kind: 'foe' | 'story'; x?: number; y?: number; site?: number; rank?: number; step?: number; boss?: boolean; r: number; h: Fighter; f: Fighter; log: FightTurn[]; intent?: 'attack' | 'heavy' | 'guard'; done?: boolean; won?: boolean; fled?: boolean; spoils?: FightSpoils };
+export type FightSpoils = { gold?: number; xp?: number; wood?: number; stone?: number; petals?: number; hearts?: number; iron?: number; wounds?: number; loot?: GameItem | null; gem?: { kind: string; level: number } | null };
+export type FightState = { kind: 'foe' | 'story' | 'titan'; week?: string; last?: number; x?: number; y?: number; site?: number; rank?: number; step?: number; boss?: boolean; r: number; h: Fighter; f: Fighter; log: FightTurn[]; intent?: 'attack' | 'heavy' | 'guard'; done?: boolean; won?: boolean; fled?: boolean; spoils?: FightSpoils };
 /** The class power is ready every third round. */
 export const powerWait = (hero: Fighter) => Math.max(0, (hero.cd ?? 0) - 1);
 export const intentText = { attack: 'It circles, ready to strike.', heavy: 'It draws back for a Heavy Blow — guard now!', guard: 'It raises its guard; ordinary blows will glance off.' } as const;
@@ -45,7 +45,7 @@ export const talentPaths = [
   { name: 'Path of Fortune', talents: [{ key: 'greed', name: 'Greed', step: 2, max: 0, effect: 'Gold from fights' }, { key: 'lore', name: 'Forbidden Lore', step: 2, max: 0, effect: 'Experience from fights' }, { key: 'luck', name: 'Scavenger’s Eye', step: 1, max: 15, effect: 'chance of finding equipment' }] },
 ] as const;
 
-export type OathReward = { gold: number; xp: number; petals: number; hearts: number; iron: number };
+export type OathReward = { gold: number; xp: number; petals: number; hearts: number; iron: number; loot?: GameItem | null };
 export type Oath = { scope: 'day' | 'week'; key: string; goal: number; have: number; claimed: boolean };
 export type OathState = { list: Oath[]; day: boolean; week: boolean; total: number; dayEnds: string; weekEnds: string };
 export const oathText: Record<string, { name: string; task: string; go: string }> = {
@@ -63,3 +63,20 @@ export const oathGold = (scope: 'day' | 'week', level: number) => Math.floor(Mat
 export const oathXp = (scope: 'day' | 'week', level: number) => scope === 'day' ? level * 14 + 6 : level * 70 + 30;
 export const oathChest = { day: { petals: 3, hearts: 4, iron: 2 }, week: { petals: 12, hearts: 12, iron: 10 } } as const;
 export const oathCountdown = (until: string, now: number) => { const m = Math.max(0, Math.floor((Date.parse(until) - now) / 60000)); const d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); return d ? `${d}d ${h}h` : h ? `${h}h ${m % 60}m` : `${m}m`; };
+
+/** The weekly Blood Titan. Wounds are damage weighed against a creature of the hero's own level (100 = one such creature), so every hero counts alike. Mirrors `dawn_titan`. */
+export const titans = [
+  { name: 'Vorgath the Crimson Titan', tale: 'He was the first to wear the crown, and the last to let go of it.' },
+  { name: 'The Mother of Moths', tale: 'She followed the last light out of the sky and has been hungry since.' },
+  { name: 'The Drowned Leviathan', tale: 'Every ship the realm ever lost still creaks behind its teeth.' },
+  { name: 'The Ashen Clockwork King', tale: 'Built to rule for ever. Nobody thought to build a way to stop him.' },
+] as const;
+export const titanAssaults = 3;
+export const titanRounds = 10;
+export const titanChests = [
+  { wounds: 300, petals: 3, hearts: 0, iron: 3 }, { wounds: 1000, petals: 6, hearts: 4, iron: 6 }, { wounds: 2000, petals: 10, hearts: 8, iron: 10 }, { wounds: 3500, petals: 15, hearts: 12, iron: 15, epic: true },
+] as const;
+export const titanRealmChest = { petals: 10, hearts: 5, iron: 5 } as const;
+export type TitanState = { index: number; ends: string; left: number; wounds: number; best: number; claimed: number[]; realm: number; goal: number; board: { name: string; class: string; gender: string; level: number; wounds: number; mine: boolean }[] };
+/** Which Titan stands this week; weeks begin on Monday and are named by that date. */
+export const titanOf = (week: string) => (((Math.round((Date.parse(week) - Date.parse('2026-01-05')) / 604800000)) % 4) + 4) % 4;

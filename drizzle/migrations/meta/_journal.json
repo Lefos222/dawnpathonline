@@ -435,6 +435,13 @@
       "when": 1798164659625,
       "tag": "0061_real_battles_story_forge_talents_oaths_balance",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1798165212950,
+      "tag": "0062_weekly_blood_titan",
+      "breakpoints": true
     }
   ]
 }

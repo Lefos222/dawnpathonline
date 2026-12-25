@@ -1,3 +1,7 @@
+import dTitan0 from '@/assets/dawn-path/titan-0.webp.asset.json';
+import dTitan1 from '@/assets/dawn-path/titan-1.webp.asset.json';
+import dTitan2 from '@/assets/dawn-path/titan-2.webp.asset.json';
+import dTitan3 from '@/assets/dawn-path/titan-3.webp.asset.json';
 import dBoss0 from '@/assets/dawn-path/boss-0.webp.asset.json';
 import dBoss1 from '@/assets/dawn-path/boss-1.webp.asset.json';
 import dBoss2 from '@/assets/dawn-path/boss-2.webp.asset.json';
@@ -72,3 +76,5 @@ export const dawnIcons = { path: dIconPath.url, oaths: dIconOaths.url, talents: 
 export const talentArt: Record<string, string> = { fury: dTalentFury.url, edge: dTalentEdge.url, might: dTalentMight.url, blood: dTalentBlood.url, stone: dTalentStone.url, heart: dTalentHeart.url, greed: dTalentGreed.url, lore: dTalentLore.url, luck: dTalentLuck.url };
 /** Pictures for the relics in `equipment-dawn.ts`, keyed `relic-<chapter>-<piece>`. */
 export const dawnRelicArt: Record<string, string> = { 'relic-0-0': dRelic00.url, 'relic-0-1': dRelic01.url, 'relic-0-2': dRelic02.url, 'relic-1-0': dRelic10.url, 'relic-1-1': dRelic11.url, 'relic-1-2': dRelic12.url, 'relic-2-0': dRelic20.url, 'relic-2-1': dRelic21.url, 'relic-2-2': dRelic22.url, 'relic-3-0': dRelic30.url, 'relic-3-1': dRelic31.url, 'relic-3-2': dRelic32.url, 'relic-4-0': dRelic40.url, 'relic-4-1': dRelic41.url, 'relic-4-2': dRelic42.url, 'relic-5-0': dRelic50.url, 'relic-5-1': dRelic51.url, 'relic-5-2': dRelic52.url, 'relic-6-0': dRelic60.url, 'relic-6-1': dRelic61.url, 'relic-6-2': dRelic62.url, 'relic-7-0': dRelic70.url, 'relic-7-1': dRelic71.url, 'relic-7-2': dRelic72.url, 'relic-8-0': dRelic80.url, 'relic-8-1': dRelic81.url, 'relic-8-2': dRelic82.url, 'relic-9-0': dRelic90.url, 'relic-9-1': dRelic91.url, 'relic-9-2': dRelic92.url };
+/** The weekly Blood Titans, in the order they rise. */
+export const titanArt: readonly string[] = [dTitan0.url, dTitan1.url, dTitan2.url, dTitan3.url];

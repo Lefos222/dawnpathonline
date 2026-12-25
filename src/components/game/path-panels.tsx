@@ -2,20 +2,21 @@ import { useEffect, useState } from 'react';
 import { BookOpen, Check, ChevronLeft, ChevronRight, Lock, Plus, RotateCcw, Skull, Sparkles, Swords } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Currency } from './currency';
-import { equipmentImage, monsters } from '@/lib/game-assets';
+import { characterPortrait, equipmentImage, monsters } from '@/lib/game-assets';
 import { nightMonsters } from '@/lib/monsters-v3';
-import { chapterBoss, chapterScene, dawnIcons, talentArt } from '@/lib/dawn-path-assets';
+import { chapterBoss, chapterScene, dawnIcons, talentArt, titanArt } from '@/lib/dawn-path-assets';
 import { dawnGear } from '@/lib/equipment-dawn';
-import { chapterOf, chapters, nightfallOf, oathChest, oathCountdown, oathGold, oathText, oathXp, stepsPerChapter, storyFoe, talentPaths, talentPoints, talentResetPetals, type Oath, type OathState } from '@/lib/rpg-rules';
+import { chapterOf, chapters, nightfallOf, oathChest, oathCountdown, oathGold, oathText, oathXp, stepsPerChapter, storyFoe, talentPaths, talentPoints, talentResetPetals, titanAssaults, titanChests, titanRealmChest, titanRounds, titans, type Oath, type OathState, type TitanState } from '@/lib/rpg-rules';
 import type { Character, GameResponse } from '@/lib/game-rules';
 
-type Run = (action: 'fightstart' | 'talent' | 'talentreset' | 'oathstate' | 'oathclaim', payload?: Record<string, string | number>) => Promise<GameResponse | undefined>;
+type Run = (action: 'fightstart' | 'talent' | 'talentreset' | 'oathstate' | 'oathclaim' | 'titanstate' | 'titanclaim', payload?: Record<string, string | number>) => Promise<GameResponse | undefined>;
 type Props = { character: Character; busy: boolean; run: Run };
 const looks = [...monsters, ...nightMonsters];
 const roman = (n: number) => ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][n - 1] ?? String(n);
 
 /** The Dawn Path: ten chapters of six battles each, then the same road again under a deeper night. */
-export function StoryPanel({ character, busy, run }: Props) {
+export function StoryPanel({ character, busy, run, now: clock }: Props & { now: number }) {
+  const [titan, setTitan] = useState(false);
   const step = character.story_step ?? 0, now = Math.floor(step / stepsPerChapter);
   const [page, setPage] = useState(now);
   useEffect(() => setPage(now), [now]);
@@ -23,6 +24,8 @@ export function StoryPanel({ character, busy, run }: Props) {
   const foe = storyFoe(step), c = chapterOf(step);
   const relics = dawnGear().slice((page % 10) * 3, (page % 10) * 3 + 3);
   return <section className="castle-inspector arcane-panel gem-room dawn-panel" aria-label="The Dawn Path">
+    <div className="arcane-tabs" role="tablist" aria-label="Battles"><Button variant="ghost" role="tab" aria-selected={!titan} onClick={() => setTitan(false)}>The Path</Button><Button variant="ghost" role="tab" aria-selected={titan} onClick={() => setTitan(true)}>Blood Titan</Button></div>
+    {titan ? <TitanView character={character} busy={busy} run={run} now={clock} /> : <>
     <figure className="dawn-scene"><img src={chapterScene[page % 10]} alt="" /><figcaption><small>{nightfallOf(first) > 1 ? `Nightfall ${roman(nightfallOf(first))} · ` : ''}Chapter {roman(page % 10 + 1)}</small><h2>{chapter.name}</h2></figcaption>
       <Button variant="ghost" size="icon" aria-label="Previous chapter" disabled={page < 1} onClick={() => setPage(page - 1)}><ChevronLeft /></Button><Button variant="ghost" size="icon" aria-label="Next chapter" disabled={page >= now} onClick={() => setPage(page + 1)}><ChevronRight /></Button></figure>
     <p className="dawn-tale">{chapter.tale}</p>
@@ -34,7 +37,7 @@ export function StoryPanel({ character, busy, run }: Props) {
       <small className="arcane-note">Fights on the Path cost no Blood. If you fall, train and try again. {character.level + 3 < foe.level ? `This enemy is ${foe.level - character.level} levels above you.` : ''}</small>
     </> : <p className="dawn-tale dawn-ending"><BookOpen />{chapter.ending}</p>}
     <h3>The boss may drop one of these</h3>
-    <div className="dawn-relics">{relics.map(item => <figure key={item.name}><img src={equipmentImage(item)} alt="" /><figcaption>{item.name}</figcaption></figure>)}</div>
+    <div className="dawn-relics">{relics.map(item => <figure key={item.name}><img src={equipmentImage(item)} alt="" /><figcaption>{item.name}</figcaption></figure>)}</div></>}
   </section>;
 }
 
@@ -72,4 +75,27 @@ export function OathsPanel({ character, busy, run, now, onGo }: Props & { now: n
     {oaths && <div className={`oath-chest ${ready && !opened ? 'is-ready' : ''}`}><div><h3>{scope === 'day' ? 'Keep all four' : 'Keep all three'}</h3><div className="castle-cost"><span><Currency kind="petals" amount={chest.petals} /></span><span><Currency kind="hearts" amount={chest.hearts} /></span><span><img src={dawnIcons.iron} alt="Blood Iron" />{chest.iron}</span></div></div><Button className="gothic-button" disabled={busy || !ready || !!opened} onClick={() => void claim('chest')}>{opened ? 'Opened' : 'Open the chest'}</Button></div>}
     {!oaths && !busy && <Button variant="outline" onClick={() => void load()}>Read the scroll again</Button>}
   </section>;
+}
+
+/** The weekly Blood Titan: three ten-round assaults a day, chests for wounds, and one chest the whole realm earns together. */
+function TitanView({ character, busy, run, now }: Props & { now: number }) {
+  const [state, setState] = useState<TitanState>();
+  const fighting = !!character.fight;
+  useEffect(() => { if (!fighting) void run('titanstate').then(answer => { if (answer?.titan) setState(answer.titan); }); }, [character.id, fighting]);
+  const claim = async (tier: number) => { const answer = await run('titanclaim', { tier }); if (answer?.titan) setState(answer.titan); };
+  if (!state) return <div className="castle-timer">The ground is shaking…{!busy && <Button variant="outline" onClick={() => void run('titanstate').then(answer => { if (answer?.titan) setState(answer.titan); })}>Look again</Button>}</div>;
+  const it = titans[state.index] ?? titans[0], realmReady = state.realm >= state.goal && state.wounds >= 300;
+  const chest = (tier: number, label: string, ready: boolean, pay: { petals: number; hearts: number; iron: number; epic?: boolean }) => { const got = state.claimed.includes(tier); return <div className={`arcane-row oath-row ${got ? 'is-kept' : ready ? 'is-ready' : ''}`} key={tier}>
+    <i className="oath-seal" aria-hidden="true">{got ? <Check /> : <Skull />}</i>
+    <span>{label}<small className="oath-pay"><Currency kind="petals" amount={pay.petals} />{pay.hearts > 0 && <Currency kind="hearts" amount={pay.hearts} />}<img src={dawnIcons.iron} alt="Blood Iron" />{pay.iron}{pay.epic && ' · Epic gear'}</small></span>
+    {got ? <b>Taken</b> : <Button variant={ready ? 'default' : 'outline'} className={ready ? 'gothic-button' : ''} disabled={busy || !ready} aria-label={`Open the chest: ${label}`} onClick={() => void claim(tier)}>Open</Button>}</div>; };
+  return <>
+    <figure className="dawn-scene titan-scene"><img src={titanArt[state.index]} alt="" /><figcaption><small>Leaves in {oathCountdown(state.ends, now)}</small><h2>{it.name}</h2></figcaption></figure>
+    <p className="dawn-tale">{it.tale} No one hero can fell it. Wound it for {titanRounds} rounds, {titanAssaults} times a day, and the whole realm’s blows add up.</p>
+    <Button className="gothic-button" disabled={busy || state.left < 1} onClick={() => void run('fightstart', { kind: 'titan' })}><Swords />{state.left < 1 ? 'Rest until midnight' : `Assault the Titan · ${state.left} left today`}</Button>
+    <small className="arcane-note">Your wounds this week: {state.wounds.toLocaleString()} · best assault {state.best.toLocaleString()}</small>
+    <div className="arcane-list">{titanChests.map((each, tier) => chest(tier, `${each.wounds.toLocaleString()} wounds`, state.wounds >= each.wounds, each))}{chest(4, `The realm: ${state.realm.toLocaleString()} of ${state.goal.toLocaleString()}`, realmReady, titanRealmChest)}</div>
+    <small className="arcane-note">The realm’s chest also needs 300 wounds of your own.</small>
+    {state.board.length > 0 && <><h3>Deepest wounds</h3><ol className="titan-board">{state.board.map((each, i) => <li key={`${each.name}-${i}`} className={each.mine ? 'is-mine' : ''}><b>{i + 1}</b><img src={characterPortrait(each.class, each.gender)} alt="" /><span>{each.name}<small>Level {each.level}</small></span><strong>{each.wounds.toLocaleString()}</strong></li>)}</ol></>}
+  </>;
 }

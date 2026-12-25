@@ -59,7 +59,7 @@ export function LiveBattle({ fight, character, busy, error, onMove, onClose }: {
         <img className="duel4-frame" src={duelArt.arch} alt="" draggable={false} />
         {float && live && <strong className={`duel4-damage ${live.damage ? '' : 'is-heal'} ${live.ability.includes('Critical') ? 'is-critical' : ''}`}>{damageText(live)}</strong>}
       </div>
-      <div className="duel4-plate"><h3>{mine ? character.name : scene.name}</h3><span>Level {mine ? character.level : fight.f.level}{!mine && fight.boss ? ' · Boss' : ''}{(mine ? fight.h.poison : fight.f.poison) ? ' · Poisoned' : ''}{!mine && fight.f.stagger ? ' · Staggered' : ''}</span></div>
+      <div className="duel4-plate"><h3>{mine ? character.name : scene.name}</h3><span>Level {mine ? character.level : fight.f.level}{!mine && fight.boss ? ' · Boss' : ''}{!playing && (mine ? fight.h.poison : fight.f.poison) ? ' · Poisoned' : ''}{!playing && !mine && fight.f.stagger ? ' · Staggered' : ''}</span></div>
       <div className="duel4-bar" role="progressbar" aria-label={mine ? 'Your health' : 'Enemy health'} aria-valuemin={0} aria-valuemax={it.max} aria-valuenow={it.hp}><i style={{ width: `${it.hp / it.max * 72}%`, transition: 'width .5s ease' }} /><img src={duelArt.bar} alt="" draggable={false} /><span>{it.hp.toLocaleString()} / {it.max.toLocaleString()}</span></div>
     </article>;
   };
@@ -67,13 +67,14 @@ export function LiveBattle({ fight, character, busy, error, onMove, onClose }: {
   const story = fight.kind === 'story' ? { chapter: chapters[chapterOf(fight.step ?? 0)], boss: storyFoe(fight.step ?? 0).boss } : null;
   return <div className="duel4 live-battle" role="dialog" aria-label={`Battle against ${scene.name}`}>
     <img className="duel4-ground" src={scene.ground} alt="" draggable={false} /><div className="duel4-shade" aria-hidden="true" />
-    <header className="duel4-head"><div><h2>{ended ? fight.won ? 'Victory' : fight.fled ? 'You slipped away' : 'Defeat' : scene.name}</h2><span>{ended ? scene.place : fight.r ? `${scene.place} · Round ${live?.round ?? fight.r}` : scene.place}</span></div></header>
+    <header className="duel4-head"><div><h2>{ended ? fight.kind === 'titan' ? 'The assault is over' : fight.won ? 'Victory' : fight.fled ? 'You slipped away' : 'Defeat' : scene.name}</h2><span>{ended ? scene.place : fight.r ? `${scene.place} · Round ${live?.round ?? fight.r}${fight.last ? ` of ${fight.last}` : ''}` : scene.place}</span></div></header>
     <div className="duel4-field">{side(true)}
       <div className="duel4-lane"><img className="duel4-emblem" src={duelArt.emblem} alt="" draggable={false} />
         {live && live.damage > 0 && <img key={step} className={`duel4-shot ${live.actor === 'player' ? 'shot-right' : 'shot-left'}`} src={projectileArt[live.actor === 'player' ? character.class : 'Bloodwarrior']} alt="" />}
         <span className="duel4-ability">{live?.ability ?? ''}</span></div>
       {side(false)}</div>
     {ended ? <footer className="live-spoils">
+      {fight.kind === 'titan' && <p>You carved <b>{(spoils?.wounds ?? 0).toLocaleString()} wounds</b> into the Titan.</p>}
       {story && !fight.won && !fight.fled && <p>{story.boss ? `“${story.chapter?.taunt}”` : 'The Path does not close. Train, better your gear, and return.'}</p>}
       {story?.boss && fight.won && <p className="live-ending">{story.chapter?.ending}</p>}
       {fight.won && spoils && <div className="result-rewards">

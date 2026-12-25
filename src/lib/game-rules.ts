@@ -10,7 +10,7 @@ import { eclipseGear } from './equipment-eclipse';
 import { runeGear } from './equipment-rune';
 import { legionGear } from './equipment-legion';
 import { dawnGear } from './equipment-dawn';
-import type { FightState, OathState, OathReward } from './rpg-rules';
+import type { FightState, OathState, OathReward, TitanState } from './rpg-rules';
 import type { CastleState, CastleGain } from './castle-rules';
 import type { RaidState, RaidOutcome } from './raid-rules';
 import type { FoeState, FoeOutcome } from './foe-rules';
@@ -177,4 +177,4 @@ export type Character = {
   story_step?:number; talents?:Record<string,number>; iron?:number; oath_total?:number; fight?:FightState|null;
 };
 export type ArenaOpponent={id:string;name:string;race:string;class:string;gender:string;level:number;honor:number;rating:number;challengeable:boolean};
-export type GameResponse = { character: Character | null; serverTime: string; castle?: CastleState; wheel?: { spins: number }; raids?: RaidState; foes?: FoeState; fight?: FightState | null; oaths?: OathState; result?: { oath?: OathReward; forge?: { did: string; iron?: number; name?: string }; arcane?: { did: string; kind?: string; level?: number }; raid?: RaidOutcome; foe?: FoeOutcome; board?: BoardGift; gain?: CastleGain; gains?: { wood: number; stone: number; gold: number; xp: number }; spin?: WheelSpin; title?: string; victory?: boolean; fee?:number; gold?: number; xp?: number; log?: BattleTurn[]; maxHp?: number; enemyMaxHp?: number; loot?:GameItem; monster?:number;stage?:number;caravanXp?:number;honor?:number;opponent?:{name:string;class:string;gender:string;race:string};gift?:{gold:number;petals:number;hearts:number} } };
+export type GameResponse = { character: Character | null; serverTime: string; castle?: CastleState; wheel?: { spins: number }; raids?: RaidState; foes?: FoeState; fight?: FightState | null; oaths?: OathState; titan?: TitanState; result?: { oath?: OathReward; forge?: { did: string; iron?: number; name?: string }; arcane?: { did: string; kind?: string; level?: number }; raid?: RaidOutcome; foe?: FoeOutcome; board?: BoardGift; gain?: CastleGain; gains?: { wood: number; stone: number; gold: number; xp: number }; spin?: WheelSpin; title?: string; victory?: boolean; fee?:number; gold?: number; xp?: number; log?: BattleTurn[]; maxHp?: number; enemyMaxHp?: number; loot?:GameItem; monster?:number;stage?:number;caravanXp?:number;honor?:number;opponent?:{name:string;class:string;gender:string;race:string};gift?:{gold:number;petals:number;hearts:number} } };
