@@ -4662,3 +4662,5 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
 .anvil-cost { display: inline-flex; align-items: center; gap: 4px; } .anvil-cost img { width: 17px; height: 17px; }
 .gem-room .arcane-tabs { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-columns: minmax(0, 1fr); }
 @media (max-width: 900px) { .gem-room .arcane-tabs { grid-template-columns: none; } .arcane-tabs > button { font-size: calc(12px * var(--ui-text-scale)); } }
+.gem-room.castle-inspector > * { flex: none; }
+.live-battle .duel4-ability:empty { display: none; }

@@ -71,7 +71,7 @@ export function LiveBattle({ fight, character, busy, error, onMove, onClose }: {
     <div className="duel4-field">{side(true)}
       <div className="duel4-lane"><img className="duel4-emblem" src={duelArt.emblem} alt="" draggable={false} />
         {live && live.damage > 0 && <img key={step} className={`duel4-shot ${live.actor === 'player' ? 'shot-right' : 'shot-left'}`} src={projectileArt[live.actor === 'player' ? character.class : 'Bloodwarrior']} alt="" />}
-        <span className="duel4-ability">{live?.ability ?? (ended ? fight.won ? 'Victory' : 'Defeat' : 'Your move')}</span></div>
+        <span className="duel4-ability">{live?.ability ?? ''}</span></div>
       {side(false)}</div>
     {ended ? <footer className="live-spoils">
       {story && !fight.won && !fight.fled && <p>{story.boss ? `“${story.chapter?.taunt}”` : 'The Path does not close. Train, better your gear, and return.'}</p>}

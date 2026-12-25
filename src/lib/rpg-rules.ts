@@ -17,7 +17,7 @@ export const chapterOf = (step: number) => Math.floor(step / stepsPerChapter) % 
 export const nightfallOf = (step: number) => Math.floor(step / (stepsPerChapter * 10)) + 1;
 export const storyFoe = (step: number) => {
   const boss = step % stepsPerChapter === stepsPerChapter - 1, level = 1 + Math.floor(step * 1.6);
-  return { boss, level, monster: (chapterOf(step) * 5 + step % stepsPerChapter) % 36, health: Math.floor(beastHealth(level) * (boss ? 1.5 : 0.95)), attack: Math.floor(beastAttack(level) * (boss ? 1.12 : 0.95)), gold: Math.floor((50 + 70 * level ** 0.7) * (boss ? 2.5 : 1)), xp: Math.floor(18 * level ** 1.4 * (boss ? 1.8 : 1)), petals: boss ? 8 : 0 };
+  return { boss, level, monster: (chapterOf(step) * 5 + step % stepsPerChapter) % 36, health: Math.floor(beastHealth(level) * (boss ? 1.5 : 0.95) * ((boss ? Math.floor(step / stepsPerChapter) : step) % 5 === 0 ? 1.15 : 1)), attack: Math.floor(beastAttack(level) * (boss ? 1.12 : 0.95)), gold: Math.floor((50 + 70 * level ** 0.7) * (boss ? 2.5 : 1)), xp: Math.floor(18 * level ** 1.4 * (boss ? 1.8 : 1)), petals: boss ? 8 : 0 };
 };
 export type Chapter = { name: string; boss: string; tale: string; taunt: string; ending: string };
 export const chapters: readonly Chapter[] = [
