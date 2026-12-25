@@ -23,7 +23,7 @@ export function StoryPanel({ character, busy, run, now: clock }: Props & { now: 
   const chapter = chapters[page % 10] ?? chapters[0]!, current = page === now, first = page * stepsPerChapter;
   const foe = storyFoe(step), c = chapterOf(step);
   const relics = dawnGear().slice((page % 10) * 3, (page % 10) * 3 + 3);
-  return <section className="castle-inspector arcane-panel gem-room dawn-panel" aria-label="The Dawn Path">
+  return <section className="castle-inspector arcane-panel gem-room dawn-panel story-panel" aria-label="The Dawn Path">
     <div className="arcane-tabs" role="tablist" aria-label="Battles"><Button variant="ghost" role="tab" aria-selected={!titan} onClick={() => setTitan(false)}>The Path</Button><Button variant="ghost" role="tab" aria-selected={titan} onClick={() => setTitan(true)}>Blood Titan</Button></div>
     {titan ? <TitanView character={character} busy={busy} run={run} now={clock} /> : <>
     <figure className="dawn-scene"><img src={chapterScene[page % 10]} alt="" /><figcaption><small>{nightfallOf(first) > 1 ? `Nightfall ${roman(nightfallOf(first))} · ` : ''}Chapter {roman(page % 10 + 1)}</small><h2>{chapter.name}</h2></figcaption>

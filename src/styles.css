@@ -4669,7 +4669,7 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
 .titan-board li { display: grid; grid-template-columns: 24px 36px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 3px 8px; font-family: var(--font-heading); font-size: calc(14px * var(--ui-text-scale)); border-bottom: 1px solid color-mix(in oklab, var(--blood-bright) 30%, transparent); }
 .titan-board img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; object-position: center 18%; }
 .titan-board small { display: block; font-family: var(--font-story); color: var(--muted-foreground); } .titan-board b, .titan-board strong { color: var(--gold); } .titan-board .is-mine { background: color-mix(in oklab, var(--primary) 30%, transparent); }
-.dawn-app:has(.live-battle) .yule-wreath { display: none; }
+:root:has(.live-battle) .yule-wreath { display: none !important; }
 /* Room panels stand on the painting itself at every size, never inside the narrow content box. */
 .dawn-app .reference-content:has(.gem-room) { display: contents; }
 @media (min-width: 901px) {
@@ -4677,6 +4677,11 @@ button.raid-site:hover, button.raid-site:focus-visible, .raid-site.is-selected {
   .dawn-app .reference-world:has(.dawn-panel) .weekend-herald { right: auto; left: 2%; }
   /* Sixteen destinations share whatever height is left under the player card, so none hides below the fold. */
   .dawn-app .reference-stage:not(.reference-creating) .reference-nav { gap: 0 !important; }
-  .dawn-app .reference-nav-button.clean-nav-item { height: clamp(24px, calc((100dvh - 352px) / 16), 42px) !important; min-height: 0 !important; }
+  .dawn-app .reference-nav-button.clean-nav-item { height: clamp(22px, calc((100dvh - 378px) / 16), 42px) !important; min-height: 0 !important; }
 }
 @media (min-width: 901px) and (max-height: 800px) { .dawn-app .nav-heading { display: none !important; } .dawn-app .reference-nav-button img.nav-art { width: 20px; height: 20px; } }
+/* On phones the chapter's own painting opens the panel, so the room strip above it makes way and the fight button stays in reach. */
+@media (max-width: 900px) {
+  .dawn-app .story-panel.gem-room.castle-inspector { top: calc(66px + env(safe-area-inset-top)); }
+  .dawn-app .reference-world:has(.story-panel) .scene-stage > .reference-world-art { visibility: hidden; }
+}
