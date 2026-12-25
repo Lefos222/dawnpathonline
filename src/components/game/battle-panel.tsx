@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { SkipForward, Pause, Play, ChevronRight, Trophy, X, Sparkles } from 'lucide-react';
+import { SkipForward, ChevronRight, Trophy, X, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { characterPortrait, monsters, equipmentImage } from '@/lib/game-assets';
 import { projectileArt } from '@/lib/adventure-assets';
@@ -39,12 +39,10 @@ function useRunningNumber(target: number, milliseconds = 550) {
 export function BattlePanel({ result, character, onClose, onRepeat }: { result: Result; character: Character; onClose: () => void; onRepeat?: (() => void) | undefined }) {
   const log = result.log ?? [];
   const [step, setStep] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [speed, setSpeed] = useState(1);
   const done = step >= log.length;
   const turn = log[Math.max(0, step - 1)];
   const playerTurn = turn?.actor === 'player';
-  useEffect(() => { if (done || paused) return; const timer = setTimeout(() => setStep(s => s + 1), 1100 / speed); return () => clearTimeout(timer); }, [step, done, paused, speed]);
+  useEffect(() => { if (done) return; const timer = setTimeout(() => setStep(s => s + 1), 1000); return () => clearTimeout(timer); }, [step, done]);
   // Sound follows the playback only; rewards were already settled by the server.
   useEffect(() => { if (done) playGameSound(result.victory === false ? 'defeat' : 'victory'); }, [done, result.victory]);
   const enemy = monsters[result.monster ?? 0];
@@ -62,7 +60,7 @@ export function BattlePanel({ result, character, onClose, onRepeat }: { result: 
   const enemyMaxHp = Math.max(1, result.enemyMaxHp ?? 100);
   const ph = Math.max(0, Math.min(maxHp, turn?.playerHp ?? maxHp));
   const eh = Math.max(0, Math.min(enemyMaxHp, turn?.enemyHp ?? enemyMaxHp));
-  const liveHp = { player: useRunningNumber(ph, 550 / speed), enemy: useRunningNumber(eh, 550 / speed) };
+  const liveHp = { player: useRunningNumber(ph, 550), enemy: useRunningNumber(eh, 550) };
   const scene = foe ? 'arena' : result.stage !== undefined ? 'crypt' : 'wilds';
   const recent = log.slice(Math.max(0, step - 3), step);
   const fighter = (side: 'player' | 'enemy') => {
@@ -104,8 +102,6 @@ export function BattlePanel({ result, character, onClose, onRepeat }: { result: 
       {onRepeat && result.victory !== false && <Button variant="outline" onClick={onRepeat}>Hunt again</Button>}
       <Button className="gothic-button" onClick={onClose}>Continue<ChevronRight /></Button>
     </footer> : <footer className="duel4-foot">
-      <Button variant="outline" aria-label={paused ? 'Resume battle' : 'Pause battle'} onClick={() => setPaused(!paused)}>{paused ? <Play /> : <Pause />}</Button>
-      <Button variant="outline" aria-label="Change battle speed" onClick={() => setSpeed(speed === 1 ? 2 : 1)}>{speed}×</Button>
       <Button variant="outline" onClick={() => setStep(log.length)}><SkipForward />Skip battle</Button>
       <span>{step} / {log.length} attacks</span>
     </footer>}

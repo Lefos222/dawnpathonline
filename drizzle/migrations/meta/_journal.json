@@ -442,6 +442,13 @@
       "when": 1798165212950,
       "tag": "0062_weekly_blood_titan",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1798165584906,
+      "tag": "0063_battles_fight_themselves",
+      "breakpoints": true
     }
   ]
 }

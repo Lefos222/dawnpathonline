@@ -16,7 +16,7 @@ import { foesPerDay, foesIn, foeDropChance, foeRankNames, chestGold, chestDropCh
 import { mapEmblem, mapLandmarks, type MapLandmark } from '@/lib/map-exploration';
 
 const CACHE_LIMIT = 4000;
-const foeOddsText = { sure: 'You should win this one', even: 'A real fight — guard its heavy blows', hopeless: 'Too strong — train or find better gear' } as const;
+const foeOddsText = { sure: 'You should win this one', even: 'It could go either way', hopeless: 'Too strong — train or find better gear' } as const;
 const oddsText = { sure: 'Their walls will fall', even: 'An even fight', hopeless: 'Their walls are too strong' } as const;
 const place = (cell: RaidCell): CSSProperties => { const site = raidSite(cell); return { left: site.x, top: site.y }; };
 function chronicle(entry: RaidEntry) {
@@ -226,9 +226,9 @@ export function RaidMap({ character, castle, busy, now, run, onClose }: { charac
   }
   async function fight() {
     if (!foe) return;
-    // Everything but a chest is a battle fought move by move; the game keeps it until it ends.
-    if (foe.kind !== 'chest') { await run('fightstart', { kind: 'foe', x: foe.x, y: foe.y }); return; }
     if (foePending.current?.id !== foe.id) foePending.current = { id: foe.id, request: crypto.randomUUID() };
+    // Everything but a chest is a battle that plays out blow by blow.
+    if (foe.kind !== 'chest') { if (await run('fightstart', { kind: 'foe', x: foe.x, y: foe.y, request: foePending.current.request })) foePending.current = null; return; }
     const answer = await run('foefight', { x: foe.x, y: foe.y, request: foePending.current.request });
     if (!answer) return;
     foePending.current = null;

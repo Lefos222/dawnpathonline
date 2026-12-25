@@ -1,7 +1,8 @@
 # DAWN PATH
 
 ## Complete the game (25 December 2026)
-- [x] World map enemies, camps, mines and lairs are fought move by move; a battle survives a reload.
+- [ ] Every battle fights itself, with no move buttons (user, 25 December); only Skip stays.
+- [x] World map enemies, camps, mines and lairs are real fights blow by blow; a battle survives a reload.
 - [x] The Dawn Path story, Talents, Blood Oaths, weekly Blood Titan, the Anvil, 30 boss relics.
 - [x] Gems and enchanting made worth their price; any three odd gems can be melded.
 - [x] New screens played on a phone and a computer screen with a temporary test player.

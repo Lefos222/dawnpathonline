@@ -1,23 +1,18 @@
-/** The Dawn Path, talents, Blood Oaths and turn-by-turn battles. The database functions `dawn_fight`, `dawn_smith` and `dawn_oath` decide every outcome; the numbers here only describe them. */
+/** The Dawn Path, talents, Blood Oaths and blow-by-blow battles. The database functions `dawn_fight`, `dawn_smith` and `dawn_oath` decide every outcome; the numbers here only describe them. */
 import type { GameItem } from './game-rules';
 import { beastAttack, beastHealth } from './foe-rules';
 
-export type FightMove = 'strike' | 'power' | 'guard' | 'draught' | 'auto' | 'flee';
 export type Fighter = { hp: number; max: number; atk: number; level: number; cd?: number; poison?: number; draughts?: number; stagger?: boolean; ward?: boolean };
 export type FightTurn = { actor: string; ability: string; damage: number; heal?: number; playerHp: number; enemyHp: number; round: number };
 export type FightSpoils = { gold?: number; xp?: number; wood?: number; stone?: number; petals?: number; hearts?: number; iron?: number; wounds?: number; loot?: GameItem | null; gem?: { kind: string; level: number } | null };
-export type FightState = { kind: 'foe' | 'story' | 'titan'; week?: string; last?: number; x?: number; y?: number; site?: number; rank?: number; step?: number; boss?: boolean; r: number; h: Fighter; f: Fighter; log: FightTurn[]; intent?: 'attack' | 'heavy' | 'guard'; done?: boolean; won?: boolean; fled?: boolean; spoils?: FightSpoils };
-/** The class power is ready every third round. */
-export const powerWait = (hero: Fighter) => Math.max(0, (hero.cd ?? 0) - 1);
-export const intentText = { attack: 'It circles, ready to strike.', heavy: 'It draws back for a Heavy Blow — guard now!', guard: 'It raises its guard; ordinary blows will glance off.' } as const;
-
+export type FightState = { kind: 'foe' | 'story' | 'titan'; week?: string; last?: number; x?: number; y?: number; site?: number; rank?: number; step?: number; boss?: boolean; r: number; h: Fighter; f: Fighter; log: FightTurn[]; request?: string; done?: boolean; won?: boolean; spoils?: FightSpoils };
 export const stepsPerChapter = 6;
 export const chapterOf = (step: number) => Math.floor(step / stepsPerChapter) % 10;
 /** Every ten chapters the night falls again, deeper; the Path has no last page. */
 export const nightfallOf = (step: number) => Math.floor(step / (stepsPerChapter * 10)) + 1;
 export const storyFoe = (step: number) => {
   const boss = step % stepsPerChapter === stepsPerChapter - 1, level = 1 + Math.floor(step * 1.6);
-  return { boss, level, monster: (chapterOf(step) * 5 + step % stepsPerChapter) % 36, health: Math.floor(beastHealth(level) * (boss ? 1.5 : 0.95) * ((boss ? Math.floor(step / stepsPerChapter) : step) % 5 === 0 ? 1.15 : 1)), attack: Math.floor(beastAttack(level) * (boss ? 1.12 : 0.95)), gold: Math.floor((50 + 70 * level ** 0.7) * (boss ? 2.5 : 1)), xp: Math.floor(18 * level ** 1.4 * (boss ? 1.8 : 1)), petals: boss ? 8 : 0 };
+  return { boss, level, monster: (chapterOf(step) * 5 + step % stepsPerChapter) % 36, health: Math.floor(beastHealth(level) * (boss ? 1.5 : 0.95) * ((boss ? Math.floor(step / stepsPerChapter) : step) % 5 === 0 ? 1.15 : 1)), attack: Math.floor(beastAttack(level) * (boss ? 1.25 : 0.95)), gold: Math.floor((50 + 70 * level ** 0.7) * (boss ? 2.5 : 1)), xp: Math.floor(18 * level ** 1.4 * (boss ? 1.8 : 1)), petals: boss ? 8 : 0 };
 };
 export type Chapter = { name: string; boss: string; tale: string; taunt: string; ending: string };
 export const chapters: readonly Chapter[] = [

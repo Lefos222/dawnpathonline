@@ -3,7 +3,7 @@ import { raidCell, type RaidBounds } from './raid-rules';
 import type { GameItem } from './game-rules';
 export const foesPerDay = 20;
 export const foeRankNames = ['Prowler', 'Brute', 'Elite', 'Champion', 'Dread Lord'] as const;
-const toughness = [0.8, 1, 1.2, 1.4, 1.7] as const, fierceness = [0.85, 1.05, 1.3, 1.5, 1.5] as const, bounty = [1, 1.6, 2.5, 4, 7] as const, drops = [0.08, 0.14, 0.22, 0.35, 0.5] as const;
+const toughness = [0.8, 1, 1.2, 1.4, 1.7] as const, fierceness = [0.85, 1.05, 1.35, 1.65, 1.85] as const, bounty = [1, 1.6, 2.5, 4, 7] as const, drops = [0.08, 0.14, 0.22, 0.35, 0.5] as const;
 export type FoeKind = 'foe' | 'chest' | 'mine' | 'camp' | 'lair';
 export type FoeState = { left: number; /** The hero's attack and health, as the battle counts them. */ power: number; health?: number; slain: string[] };
 export type FoeOutcome = { won: boolean; attack: number; defence: number; gold: number; wood: number; stone: number; rank: number; x: number; y: number; loot: GameItem | null; kind?: number; petals?: number };
@@ -31,7 +31,7 @@ export const beastAttack = (level: number) => 11 + 7 * level + 2.2 * level * lev
 /** What a site's guardian brings to the battle. */
 export const siteGuard = (foe: Pick<MapFoe, 'x' | 'y' | 'kind' | 'rank'>, level: number) => {
   const rank = foe.kind === 'mine' || foe.kind === 'camp' ? 2 : foe.kind === 'lair' ? 4 : foe.rank;
-  const hp = foe.kind === 'lair' ? 2 : toughness[rank] ?? 1, atk = foe.kind === 'lair' ? 1.42 : fierceness[rank] ?? 1;
+  const hp = foe.kind === 'lair' ? 2 : toughness[rank] ?? 1, atk = foe.kind === 'lair' ? 1.85 : fierceness[rank] ?? 1;
   return { health: Math.floor(beastHealth(level) * hp * (Math.abs(foe.x * 3 + foe.y * 5) % 5 === 0 ? 1.15 : 1)), attack: Math.floor(beastAttack(level) * atk) };
 };
 /** How the battle looks from here: how many rounds the hero can stand against how many the enemy can. */
