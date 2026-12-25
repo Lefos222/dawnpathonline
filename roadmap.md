@@ -1,5 +1,13 @@
 # DAWN PATH
 
+## Complete the game (25 December 2026)
+- [x] World map enemies, camps, mines and lairs are fought move by move; a battle survives a reload.
+- [x] The Dawn Path story, Talents, Blood Oaths, weekly Blood Titan, the Anvil, 30 boss relics.
+- [x] Gems and enchanting made worth their price; any three odd gems can be melded.
+- [x] New screens played on a phone and a computer screen with a temporary test player.
+- [ ] VIP packs, Hearts, Petals and Gold packs stay price lists until payments are set up (waits on the user).
+- [ ] Real Instagram follow checks wait on an Instagram developer app (user).
+
 - [x] Polish Settings with a gothic header, clearer section introductions, framed controls, a scrollable content area and a persistent Done button. No tests or browser checks, as requested.
 
 - [x] Small settings conveniences: one-tap mute, environmental mute/restore, sound and display resets, and Escape to close Settings. No tests or browser checks requested.
@@ -10,14 +18,14 @@
 
 - [x] Remake the Inn with new wide and phone paintings, clearer in-room activities and crimson gothic panels; rewards unchanged. Automatic build passed; no game opening or gameplay tests, as requested.
 
-- [x] Character creation rebuilt (bloodline · hero · class with full kit and painted class emblems), a new hero's opening with the Hooded One in the dark forest, one new talent per class in contract and Catacomb fights, and weekends paying double Gold and Experience with reminders. Not opened in the game, as asked. Arena duels and world-map fights do not use the new talents yet.
+- [x] Character creation rebuilt (bloodline · hero · class with full kit and painted class emblems), a new hero's opening with the Hooded One in the dark forest, one new talent per class in contract and Catacomb fights, and weekends paying double Gold and Experience with reminders. Not opened in the game, as asked. 
 
 - [ ] Deliver the approved downloadable 16:9, six-second Castle teaser (480p, four seconds of generated motion then a two-second logo/website hold). Generation was refused for insufficient credits (about 1.65 credits required); no video was rendered. Awaiting available generation credits and permission to retry.
 
 - [x] Castle recreated as a yard painted from above (EmberFall style): eleven buildings as named places on the painting, dragged like a map, smaller on phones. Looked at on a test page at computer and phone size; not opened as a signed-in player.
 
 - [x] 32 more pieces of gear (292 in all, every one sold and droppable), raids fought with chosen soldiers (at least one), health draining live in battle, tighter phone layouts for the Castle and raid cards. Not opened in the game.
-- [ ] Gameplay balance review: no numbers were retuned yet; needs the user's word on what feels too easy or too hard.
+- [x] Gameplay balance review: enemies, classes, attribute training, gear rarity, potions, enchanting and gems retuned against simulated fights from level 1 to 400.
 
 - [x] Winter update: Christmas theme (13 Dec 2026–17 Jan 2027, then 23 Dec–23 Jan yearly), five attributes, Gold/Experience-leaning contracts, weekend bonus now paid by the game, race strengths and weaknesses, Blood Farm, Trader, Walls, Barracks with vampire and werewolf soldiers, raid chance in percent, longer build times, map chests, gold mines and Dread Lords, Catacombs to stage 100, 32 new pieces of gear, blood battle bars, gathering sounds, "Choose your destiny" picture removed. Not opened in the game, as asked; new Castle building positions are placed by estimate.
 
