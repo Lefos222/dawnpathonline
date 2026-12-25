@@ -16,7 +16,7 @@ export const socialState=createServerFn({method:'POST'}).middleware([requireSupa
 
 export const gameAction = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ action: z.enum(['state','create','mission','instant','complete','attribute','watch','cancel','battle','refill','point','mount','daily','buy','refresh','equip','sell','settings','magicbuy','hunt','gearbuy','shopship','arena','potionbuy','potionuse','guildcreate','guildjoin','guildleave','guildupgrade','guilddonate','guildkick','guildwar','friendrequest','friendaccept','frienddecline','friendremove','mailsend','mailread','maildelete','gamble','castle','castlecollectall','castlecollect','castlebuild','castlefinish','castletribute','castlerecruit','castletrade','raidmap','raidattack','foestate','foefight','wheel','wheelstate','boardclaim','redeem','gemdig','gembuy','gemfuse','gemsocket','gemunsocket','enchant']), payload: z.record(z.union([z.string().max(1000), z.number().finite(), z.boolean()])).default({}) }))
+  .inputValidator(z.object({ action: z.enum(['state','create','mission','instant','complete','attribute','watch','cancel','battle','refill','point','mount','daily','buy','refresh','equip','sell','settings','magicbuy','hunt','gearbuy','shopship','arena','potionbuy','potionuse','guildcreate','guildjoin','guildleave','guildupgrade','guilddonate','guildkick','guildwar','friendrequest','friendaccept','frienddecline','friendremove','mailsend','mailread','maildelete','gamble','castle','castlecollectall','castlecollect','castlebuild','castlefinish','castletribute','castlerecruit','castletrade','raidmap','raidattack','foestate','foefight','wheel','wheelstate','boardclaim','redeem','gemdig','gembuy','gemfuse','gemsocket','gemunsocket','gemmeld','enchant','fightstart','fightturn','fightclose','smithsalvage','smithreforge','smithtemper','talent','talentreset','oathstate','oathclaim']), payload: z.record(z.union([z.string().max(1000), z.number().finite(), z.boolean()])).default({}) }))
   .handler(async ({ data, context }): Promise<GameResponse> => {
     const { data: response, error } = data.action === 'arena'
       ? await context.supabase.rpc('dawn_arena',{p_opponent:z.string().uuid().parse(data.payload['opponent']),p_request:z.string().uuid().parse(data.payload['request']),p_bypass:data.payload['bypass']===true})
@@ -24,6 +24,12 @@ export const gameAction = createServerFn({ method: 'POST' })
       ? await context.supabase.rpc('dawn_castle', { p_action: data.action, p_payload: data.payload })
       : data.action.startsWith('raid')
       ? await context.supabase.rpc('dawn_raid', { p_action: data.action, p_payload: data.payload })
+      : data.action.startsWith('fight')
+      ? await context.supabase.rpc('dawn_fight', { p_action: data.action, p_payload: data.payload })
+      : data.action.startsWith('smith') || data.action.startsWith('talent')
+      ? await context.supabase.rpc('dawn_smith', { p_action: data.action, p_payload: data.payload })
+      : data.action.startsWith('oath')
+      ? await context.supabase.rpc('dawn_oath', { p_action: data.action, p_payload: data.payload })
       : data.action.startsWith('foe')
       ? await context.supabase.rpc('dawn_foe', { p_action: data.action, p_payload: data.payload })
       : data.action.startsWith('wheel')

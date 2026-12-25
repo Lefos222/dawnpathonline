@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { foesPerDay, foeRank, foeStrength, foeGold, foesIn, foeDropChance } from '@/lib/foe-rules';
+import { foesPerDay, foeRank, siteGuard, battleOdds, foeGold, foesIn, foeDropChance } from '@/lib/foe-rules';
 import { raidBiomes, raidRegion } from '@/lib/raid-rules';
 
 describe('world map enemies', () => {
@@ -12,8 +12,9 @@ describe('world map enemies', () => {
     expect(foeRank(-3, 0)).toBe(4);
   });
   it('grows enemies with level, not with the hero’s gear', () => {
-    expect(foeStrength(1, 0)).toBe(132);
-    expect(foeStrength(10, 3)).toBe(565);
+    expect(siteGuard({ x: 1, y: 0, kind: 'foe', rank: 1 }, 10)).toEqual({ health: 910, attack: 316 });
+    expect(battleOdds({ attack: 1000, health: 9000 }, { attack: 316, health: 910 })).toBe('sure');
+    expect(battleOdds({ attack: 50, health: 300 }, { attack: 316, health: 910 })).toBe('hopeless');
     expect(foeGold(1, 0)).toBe(18);
     expect(foeDropChance(3)).toBe(0.35);
   });

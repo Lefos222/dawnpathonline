@@ -50,7 +50,7 @@ export function itemArt(stat = 'str') {
 
 export const referenceArt = { hub:hubFrame.url, inn:innScene, innMobile:innMobile.url, innTitle:innTitle.url, legacyInn:innFrame.url, sidebar:sidebarFrame.url, creationSidebar:creationSidebar.url, player:playerFrame.url, title:titleFrame.url, name:nameFrame.url, save:saveFrame.url, blood:innBlood.url, legacyBlood:bloodFrame.url, portrait:portraitFrame.url };
 export const referenceNavigation = [
-  {name:'The Inn',image:navInn.url}, {name:'Blood Arena',image:navArena.url}, {name:'The Armory',image:navArmory.url},
+  {name:'The Inn',image:navInn.url}, {name:'The Dawn Path',image:navInn.url}, {name:'Blood Oaths',image:navInn.url}, {name:'Talents',image:navInn.url}, {name:'Blood Arena',image:navArena.url}, {name:'The Armory',image:navArmory.url},
   {name:'The Alchemist',image:navAlchemist.url}, {name:'The Stable',image:navStable.url}, {name:'Abyssal Catacombs',image:navDungeons.url},
   {name:'The Castle',image:navCoven.url}, {name:'Wheel of Fate',image:navCoven.url}, {name:'The Hooded One',image:navCoven.url}, {name:'The Gemwright',image:navCoven.url}, {name:'The Coven',image:navCoven.url}, {name:'Mail',image:navMail.url}, {name:'Hall of Fame',image:navRanking.url},
 ];
@@ -74,8 +74,8 @@ const classPath = (name: string) => {
 };
 export const classes = [
   { name: 'Bloodwarrior', image: warrior.url, ability: 'Blood Cleave', description: 'Forged in blood. Unbroken in battle.', passive: '+8% physical damage · +5% maximum HP', ...classPath('Bloodwarrior') },
-  { name: 'Necromancer', image: necromancer.url, ability: 'Soul Drain', description: 'Command the dead. Consume the living.', passive: '+8% magic damage', ...classPath('Necromancer') },
-  { name: 'Plague Bringer', image: plague.url, ability: 'Pestilence', description: 'Masters of toxins and virulent plagues.', passive: '+8% damage against afflicted enemies', ...classPath('Plague Bringer') },
+  { name: 'Necromancer', image: necromancer.url, ability: 'Soul Drain', description: 'Command the dead. Consume the living.', passive: '+20% magic damage', ...classPath('Necromancer') },
+  { name: 'Plague Bringer', image: plague.url, ability: 'Pestilence', description: 'Masters of toxins and virulent plagues.', passive: '+4% damage · +8% against poisoned enemies', ...classPath('Plague Bringer') },
   { name: 'Shadow Assassin', image: assassin.url, ability: 'Shadow Execution', description: 'A whisper in the dark. A blade at your throat.', passive: '+5% critical chance · +5% dodge chance', ...classPath('Shadow Assassin') },
-  { name: 'MageKnight', image: mageknightCard.url, ability: 'Runic Strike', description: 'Steel in one hand, sorcery in the other.', passive: '+5% damage · strikes with Strength and Intelligence', ...classPath('MageKnight') },
+  { name: 'MageKnight', image: mageknightCard.url, ability: 'Runic Strike', description: 'Steel in one hand, sorcery in the other.', passive: '+24% damage · strikes with Strength and Intelligence', ...classPath('MageKnight') },
 ] as const;

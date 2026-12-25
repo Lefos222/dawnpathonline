@@ -1,4 +1,5 @@
 import { gemArt } from './arcane-assets';
+import { dawnIcons } from './dawn-path-assets';
 import iconInn from '@/assets/menu-icons/icon-inn.webp.asset.json';
 import iconArena from '@/assets/menu-icons/icon-arena.webp.asset.json';
 import iconArmory from '@/assets/menu-icons/icon-armory.webp.asset.json';
@@ -18,6 +19,9 @@ import iconCathedral from '@/assets/menu-icons/icon-cathedral.webp.asset.json';
 /** Painted menu icons, one per destination. */
 export const menuIcons: Record<string, string> = {
   'The Inn': iconInn.url,
+  'The Dawn Path': dawnIcons.path,
+  'Blood Oaths': dawnIcons.oaths,
+  'Talents': dawnIcons.talents,
   'Blood Arena': iconArena.url,
   'The Armory': iconArmory.url,
   'The Alchemist': iconAlchemist.url,

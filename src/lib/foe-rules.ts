@@ -3,9 +3,9 @@ import { raidCell, type RaidBounds } from './raid-rules';
 import type { GameItem } from './game-rules';
 export const foesPerDay = 20;
 export const foeRankNames = ['Prowler', 'Brute', 'Elite', 'Champion', 'Dread Lord'] as const;
-const strength = [0.85, 1, 1.2, 1.45, 1.9] as const, bounty = [1, 1.6, 2.5, 4, 7] as const, drops = [0.08, 0.14, 0.22, 0.35, 0.5] as const;
+const toughness = [0.8, 1, 1.2, 1.4, 1.7] as const, fierceness = [0.85, 1.05, 1.3, 1.5, 1.5] as const, bounty = [1, 1.6, 2.5, 4, 7] as const, drops = [0.08, 0.14, 0.22, 0.35, 0.5] as const;
 export type FoeKind = 'foe' | 'chest' | 'mine' | 'camp' | 'lair';
-export type FoeState = { left: number; power: number; slain: string[] };
+export type FoeState = { left: number; /** The hero's attack and health, as the battle counts them. */ power: number; health?: number; slain: string[] };
 export type FoeOutcome = { won: boolean; attack: number; defence: number; gold: number; wood: number; stone: number; rank: number; x: number; y: number; loot: GameItem | null; kind?: number; petals?: number };
 export type MapFoe = { id: string; x: number; y: number; rank: number; look: number; px: number; py: number; kind: FoeKind };
 /** An enemy's rank comes from where it stands, so the game and the map always agree on it. */
@@ -16,23 +16,32 @@ export const foeKind = (x: number, y: number): FoeKind => { const k = ((x * 11 +
 export const chestGold = (level: number) => Math.floor(40 * Math.max(1, level) ** 0.6);
 export const chestPetalChance = 0.1;
 export const chestDropChance = 0.5;
-export const mineStrength = (level: number) => Math.floor((level * 26 + 130) * 1.3);
 export const mineGold = (level: number) => Math.floor(108 * Math.max(1, level) ** 0.6);
 export const mineStone = 20;
 /** A bandit camp is held like a mine and pays four bounties and Wood; a beast lair holds a monster far above a Dread Lord and pays twelve bounties, Wood, Stone and a Petal. */
-export const campStrength = mineStrength;
 export const campGold = (level: number) => Math.floor(72 * Math.max(1, level) ** 0.6);
 export const campWood = 20;
 export const campDropChance = 0.15;
-export const lairStrength = (level: number) => Math.floor((level * 26 + 130) * 2.4);
 export const lairGold = (level: number) => Math.floor(216 * Math.max(1, level) ** 0.6);
 export const lairResources = 20;
 export const lairDropChance = 0.8;
-/** What a site demands and pays, by kind; roaming enemies go by rank. */
-export const siteStrength = (kind: FoeKind, level: number, rank: number) => kind === 'chest' ? 0 : kind === 'mine' ? mineStrength(level) : kind === 'camp' ? campStrength(level) : kind === 'lair' ? lairStrength(level) : foeStrength(level, rank);
+/** A creature's health and attack before its kind's multiplier; both grow with the level the way a hero does. Mirrors `dawn_beast`. */
+export const beastHealth = (level: number) => 70 + 38 * level + 4.6 * level * level;
+export const beastAttack = (level: number) => 11 + 7 * level + 2.2 * level * level;
+/** What a site's guardian brings to the battle. */
+export const siteGuard = (foe: Pick<MapFoe, 'x' | 'y' | 'kind' | 'rank'>, level: number) => {
+  const rank = foe.kind === 'mine' || foe.kind === 'camp' ? 2 : foe.kind === 'lair' ? 4 : foe.rank;
+  const hp = foe.kind === 'lair' ? 2 : toughness[rank] ?? 1, atk = foe.kind === 'lair' ? 1.42 : fierceness[rank] ?? 1;
+  return { health: Math.floor(beastHealth(level) * hp * (Math.abs(foe.x * 3 + foe.y * 5) % 5 === 0 ? 1.15 : 1)), attack: Math.floor(beastAttack(level) * atk) };
+};
+/** How the battle looks from here: how many rounds the hero can stand against how many the enemy can. */
+export const battleOdds = (hero: { attack: number; health: number }, foe: { attack: number; health: number }): 'sure' | 'even' | 'hopeless' => {
+  const edge = (hero.health / Math.max(1, foe.attack * 0.9)) / (foe.health / Math.max(1, hero.attack * 1.05));
+  return edge > 1.7 ? 'sure' : edge > 0.85 ? 'even' : 'hopeless';
+};
+/** Experience for a won fight, by kind and rank. */
+export const siteXp = (kind: FoeKind, level: number, rank: number) => level * (kind === 'chest' ? 0 : kind === 'mine' || kind === 'camp' ? 12 : kind === 'lair' ? 40 : [4, 6, 10, 16, 26][rank] ?? 4);
 export const siteSpoils = (kind: FoeKind, level: number, rank: number) => kind === 'chest' ? { gold: chestGold(level), wood: 0, stone: 0, petals: 0 } : kind === 'mine' ? { gold: mineGold(level), wood: 0, stone: mineStone, petals: 0 } : kind === 'camp' ? { gold: campGold(level), wood: campWood, stone: 0, petals: 0 } : kind === 'lair' ? { gold: lairGold(level), wood: lairResources, stone: lairResources, petals: 1 } : { gold: foeGold(level, rank), wood: foeResources(rank), stone: foeResources(rank), petals: 0 };
-/** Enemies grow with the hero's level only, so better gear and trained attributes are what tip the fight. */
-export const foeStrength = (level: number, rank: number) => Math.floor((level * 26 + 130) * (strength[rank] ?? 1));
 export const foeGold = (level: number, rank: number) => Math.floor(18 * Math.max(1, level) ** 0.6 * (bounty[rank] ?? 1));
 export const foeResources = (rank: number) => 4 + rank * 4;
 export const foeDropChance = (rank: number) => drops[rank] ?? 0;

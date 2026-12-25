@@ -9,6 +9,8 @@ import { duskGear } from './equipment-dusk';
 import { eclipseGear } from './equipment-eclipse';
 import { runeGear } from './equipment-rune';
 import { legionGear } from './equipment-legion';
+import { dawnGear } from './equipment-dawn';
+import type { FightState, OathState, OathReward } from './rpg-rules';
 import type { CastleState, CastleGain } from './castle-rules';
 import type { RaidState, RaidOutcome } from './raid-rules';
 import type { FoeState, FoeOutcome } from './foe-rules';
@@ -30,7 +32,7 @@ export const missionXp = (tierXp: number, level: number, lean: MissionLean = 'ev
 export const xpRequired = (level: number) => Math.floor(40 * level ** 1.4);
 /** Share of the level already earned, for the player card's bar. */
 export const xpShare = (xp: number, level: number) => Math.max(0, Math.min(1, xp / Math.max(1, xpRequired(level))));
-export const attributeCost = (purchased: number) => Math.min(100000000, Math.floor(5 * 1.12 ** Math.min(purchased,130)) + purchased * 2);
+export const attributeCost = (purchased: number) => Math.min(100000000, Math.floor(10 + 2 * purchased + 0.06 * purchased ** 2.3));
 export const statDefinitions = [
   {key:'str',name:'Strength',effect:'Physical attack'}, {key:'agi',name:'Agility',effect:'Finesse attack & evasion'},
   {key:'mag',name:'Magic',effect:'Spell attack & warding'}, {key:'vit',name:'Vitality',effect:'Maximum health'},
@@ -51,8 +53,8 @@ export type AttributeGroup = (typeof attributeGroups)[number];
 export const attributeGroupOf = (stat: string) => attributeGroups.find(group => (group.stats as readonly string[]).includes(stat));
 /** What the hero sees for an attribute: the average of the stats inside it, gear included. */
 export const groupValue = (attributes: Record<string, number>, group: AttributeGroup) => Math.round(group.stats.reduce((sum, stat) => sum + (attributes[stat] ?? 10), 0) / group.stats.length);
-/** Gold for the next training of an attribute: twice the old single-stat price, because it raises several stats at once. */
-export const groupCost = (bought: Record<string, number>, group: AttributeGroup) => { const p = bought[group.stats[0]] ?? 0; return Math.min(100000000, (Math.floor(5 * 1.12 ** Math.min(p, 130)) + p * 2) * 2); };
+/** Gold for the next training of an attribute. It climbs steadily instead of doubling, so training stays worth buying at every level. Mirrors `dawn_core`. */
+export const groupCost = (bought: Record<string, number>, group: AttributeGroup) => attributeCost(bought[group.stats[0]] ?? 0);
 // One trained attribute per class, each class its own: Strength, Dexterity, Intelligence, Constitution.
 export const classPrimaryGroup: Record<string, string> = { 'Bloodwarrior': 'strength', 'Shadow Assassin': 'dexterity', 'Necromancer': 'intelligence', 'Plague Bringer': 'constitution', 'MageKnight': 'strength' };
 const groupedLabel = (stats: { stat: string; bonus: number }[]) => { const totals = new Map<string, number>(); for (const each of stats) { const name = attributeGroupOf(each.stat)?.name ?? each.stat.toUpperCase(); totals.set(name, (totals.get(name) ?? 0) + each.bonus); } return [...totals].map(([name, bonus]) => `+${bonus} ${name}`).join(' · '); };
@@ -94,7 +96,7 @@ export const dailyBloodRefills=10;
 export const bloodRefillAmount=25;
 export const petalRefillCost=1;
 export const potionDefinitions=[{stat:'str',name:'Bloodfire Elixir'},{stat:'mag',name:'Soulglass Draught'},{stat:'agi',name:'Nightwind Tonic'},{stat:'vit',name:'Golden Revenant'}] as const;
-export const potionPrice=(level:number)=>Math.max(1,level)*40;
+export const potionPrice=(level:number)=>Math.floor(goldScale(level)*70);
 export const potionBonus=(level:number)=>Math.max(3,level*2);
 export const refillRemaining=(count:number)=>Math.max(0,dailyBloodRefills-count);
 export const legacyGearCatalog=[
@@ -134,14 +136,16 @@ const earlierGear:CatalogItem[]=Array.from({length:160},(_,index)=>{
  const primary=['str','mag','wis','agi'][classIndex]??'str';
  return {name:`${['Initiate','Adept','Elder','Sovereign'][tier]} ${setNames[classIndex]} ${pieces[piece]}`,art:`class-${classIndex}-${piece}`,slot:setSlots[piece]??'Main Hand',stat:[primary,'arm','vit','pre','spd',primary,'lee','lck','res','res'][piece]??primary,class:classNames[classIndex]??'Bloodwarrior',requiredLevel:tierLevels[tier]??1,shop:piece>=5||piece===0&&(classIndex===1||classIndex===2)?'The Alchemist':'The Armory',tier};
 }).concat(additionalGear,tavernGear,forgeGear,relicGear,novaGear,grimGear,duskGear,eclipseGear,runeGear);
-export const gearCatalog:CatalogItem[]=earlierGear.concat(legionGear()).map((item,index)=>{if(item.extra)return item;const secondary=catalogSecondary(index,item.stat,item.slot);return secondary?{...item,secondary}:item;});
+export const gearCatalog:CatalogItem[]=earlierGear.concat(legionGear(),dawnGear()).map((item,index)=>{if(item.extra)return item;const secondary=catalogSecondary(index,item.stat,item.slot);return secondary?{...item,secondary}:item;});
 /** Shops always sell at the buyer's own level: price and power follow the level, the tier only adds rarity. */
 export const gearPrice=(level:number,index:number)=>Math.floor(goldScale(level)*(90+(index%10)*15)*(1+(gearCatalog[index]?.tier??0)*0.75));
 export const gearRarity=(index:number)=>['Common','Uncommon','Rare','Epic'][gearCatalog[index]?.tier??0]??'Common';
 /** Rare and Epic pieces (tier 2+) reach the shops only from this level; mirrors the purchase gate in `dawn_loadout`. */
 export const fineGearLevel=30;
 export const shopSells=(level:number,index:number)=>(gearCatalog[index]?.tier??0)<2||level>=fineGearLevel;
-export const gearBonus=(level:number,index:number)=>Math.max(1,level)+1+(gearCatalog[index]?.tier??0)*2;
+/** The main attribute of a piece: a little over its level, and an eighth more for every step of rarity. Mirrors `dawn_gear_bonus`. */
+export const tierBonus=(level:number,tier:number)=>Math.max(Math.max(1,level)+1+tier*2,Math.floor((Math.max(1,level)+2)*(100+12*tier)/100));
+export const gearBonus=(level:number,index:number)=>tierBonus(level,gearCatalog[index]?.tier??0);
 export const huntRules=(level:number,index:number)=>({requiredLevel:1+Math.floor(index/3)*3,seconds:300+index*45,energy:5+Math.floor(index/3),gold:Math.floor(level*(20+index*4)),xp:level*(6+Math.floor(index/2))});
 export const instantCost = (remainingSeconds: number) => Math.max(0, Math.ceil(remainingSeconds / 300));
 export const regenerateEnergy = (energy: number, elapsedSeconds: number) => Math.min(100, energy + Math.max(0, Math.floor(elapsedSeconds / 300)));
@@ -152,7 +156,7 @@ export const missionDefinitions = [
   { id: 3, name: 'Raid the Alchemist’s Carriage', description: 'Stolen blood is being carried through the blackwood. Intercept the carriage before sunrise.', tier: 'Difficult', minutes: 15, energy: 15, xp: 32, gold: 85, image: 'vampire' },
 ] as const;
 export type BattleTurn = { actor: string; ability: string; damage: number; playerHp: number; enemyHp: number; round: number };
-export type GameItem = { id:string; name:string; rarity:string; slot:string; stat?:string; art?:string; level:number; bonus:number; equipped:boolean; sell:number; stats?:Record<string,number>; enchant?:number };
+export type GameItem = { id:string; name:string; rarity:string; slot:string; stat?:string; art?:string; level:number; bonus:number; equipped:boolean; sell:number; stats?:Record<string,number>; enchant?:number; tier?:number; secondary?:string; extra?:string[] };
 /** Every stat a piece of gear grants. Older pieces carry one; newer ones can carry two. */
 export const itemStats=(item:Pick<GameItem,'stat'|'bonus'|'stats'>):{stat:string;bonus:number}[]=>{
  const stats=item.stats&&Object.keys(item.stats).length?item.stats:(item.stat?{[item.stat]:item.bonus}:{});
@@ -169,6 +173,8 @@ export type Character = {
   potion_inventory:Record<string,number>;potion_buffs:Record<string,{bonus:number;remaining:number}>;
   /** Gem pouch (`kind:level` → count), the ten slot sockets, today's digs and the Dark Altar record; written only by `dawn_arcane`. */
   gems?:Record<string,number>; gem_sockets?:Record<string,{kind:string;level:number}>; gem_day?:string|null; gem_digs?:number;
+  /** The Dawn Path step, talents, Blood Iron, lifetime oaths and the battle under way; written only by the game. */
+  story_step?:number; talents?:Record<string,number>; iron?:number; oath_total?:number; fight?:FightState|null;
 };
 export type ArenaOpponent={id:string;name:string;race:string;class:string;gender:string;level:number;honor:number;rating:number;challengeable:boolean};
-export type GameResponse = { character: Character | null; serverTime: string; castle?: CastleState; wheel?: { spins: number }; raids?: RaidState; foes?: FoeState; result?: { arcane?: { did: string; kind?: string; level?: number }; raid?: RaidOutcome; foe?: FoeOutcome; board?: BoardGift; gain?: CastleGain; gains?: { wood: number; stone: number; gold: number; xp: number }; spin?: WheelSpin; title?: string; victory?: boolean; fee?:number; gold?: number; xp?: number; log?: BattleTurn[]; maxHp?: number; enemyMaxHp?: number; loot?:GameItem; monster?:number;stage?:number;caravanXp?:number;honor?:number;opponent?:{name:string;class:string;gender:string;race:string};gift?:{gold:number;petals:number;hearts:number} } };
+export type GameResponse = { character: Character | null; serverTime: string; castle?: CastleState; wheel?: { spins: number }; raids?: RaidState; foes?: FoeState; fight?: FightState | null; oaths?: OathState; result?: { oath?: OathReward; forge?: { did: string; iron?: number; name?: string }; arcane?: { did: string; kind?: string; level?: number }; raid?: RaidOutcome; foe?: FoeOutcome; board?: BoardGift; gain?: CastleGain; gains?: { wood: number; stone: number; gold: number; xp: number }; spin?: WheelSpin; title?: string; victory?: boolean; fee?:number; gold?: number; xp?: number; log?: BattleTurn[]; maxHp?: number; enemyMaxHp?: number; loot?:GameItem; monster?:number;stage?:number;caravanXp?:number;honor?:number;opponent?:{name:string;class:string;gender:string;race:string};gift?:{gold:number;petals:number;hearts:number} } };

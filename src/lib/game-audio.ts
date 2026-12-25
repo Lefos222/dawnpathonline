@@ -40,6 +40,7 @@ const roomPlayers = new Map<EnvironmentSound, HTMLAudioElement>();
 let currentRoom: string | undefined;
 const environmentUrls: Record<EnvironmentSound, string> = { fire: innRoom.url, wind: castleRoom.url, cave: cryptRoom.url, rain: rainRoom.url };
 const roomSounds: Record<string, Partial<Record<EnvironmentSound, number>>> = {
+  'The Dawn Path': { fire: 0.6, wind: 0.5 }, 'Blood Oaths': { fire: 0.7, rain: 0.4 }, 'Talents': { cave: 0.6, fire: 0.6 },
   'The Inn': { fire: 1 }, 'The Stable': { wind: 1 },
   'The Castle': { wind: 1, rain: 0.5 }, 'Blood Arena': { wind: 1 },
   'Hall of Fame': { wind: 1 }, 'Mail': { wind: 0.6, rain: 0.5 },

@@ -428,6 +428,13 @@
       "when": 1797557490024,
       "tag": "0060_wheel_pays_gold_instead_of_blood",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1798164659625,
+      "tag": "0061_real_battles_story_forge_talents_oaths_balance",
+      "breakpoints": true
     }
   ]
 }

@@ -12,7 +12,7 @@ import { mapEmblem } from '@/lib/map-exploration';
 import batFlight from '@/assets/castle/life/bat-flight.webp.asset.json';
 import { castleBuildings, castleDefinitions, castleLevel, castleCost, castleBuildSeconds, castleStorageCap, castleFinishPetals, castlePending, castleBlocker, castleEffect, castleMaxLevel, castleRate, caravanGold, caravanLoad, caravanLoadsReady, caravanXp, isProducer, producerYield, armyOf, armyTotal, armyCapacity, armyAttackPercent, armyPlunderPercent, soldierKinds, soldierDefinitions, soldierGold, soldierResourceCost, traderLoad, traderRate, traderGoldPrice, type CastleBuilding, type CastleState, type CastleGain } from '@/lib/castle-rules';
 
-export type CastleAction = 'raidmap' | 'raidattack' | 'foestate' | 'foefight' | 'castle' | 'castlecollectall' | 'castlecollect' | 'castlebuild' | 'castlefinish' | 'castletribute' | 'castlerecruit' | 'castletrade';
+export type CastleAction = 'fightstart' | 'raidmap' | 'raidattack' | 'foestate' | 'foefight' | 'castle' | 'castlecollectall' | 'castlecollect' | 'castlebuild' | 'castlefinish' | 'castletribute' | 'castlerecruit' | 'castletrade';
 export type CastleRun = (action: CastleAction, payload?: Record<string, string | number>) => Promise<GameResponse | undefined>;
 const BRICKS = 14;
 /** Where each building stands on the yard painted from above: centre and size in percent of the picture. Change picture and places together. */

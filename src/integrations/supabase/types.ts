@@ -233,6 +233,7 @@ export type Database = {
           energy_date: string | null
           energy_updated_at: string
           equipment: NonNullable<Json>
+          fight: Json | null
           gem_day: string | null
           gem_digs: number
           gem_sockets: NonNullable<Json>
@@ -243,9 +244,12 @@ export type Database = {
           honor: number
           id: string
           inventory: NonNullable<Json>
+          iron: number
           level: number
           mount: Json | null
           name: string
+          oath_total: number
+          oaths: NonNullable<Json>
           owner_id: string | null
           pet_stage: number
           potion_buffs: NonNullable<Json>
@@ -260,6 +264,8 @@ export type Database = {
           shop_epoch: number
           shop_reroll: number
           shop_sold: NonNullable<Json>
+          story_step: number
+          talents: NonNullable<Json>
           user_id: string | null
           xp: number
         }
@@ -285,6 +291,7 @@ export type Database = {
           energy_date?: string | null
           energy_updated_at?: string
           equipment?: NonNullable<Json>
+          fight?: Json | null
           gem_day?: string | null
           gem_digs?: number
           gem_sockets?: NonNullable<Json>
@@ -295,9 +302,12 @@ export type Database = {
           honor?: number
           id?: string
           inventory?: NonNullable<Json>
+          iron?: number
           level?: number
           mount?: Json | null
           name: string
+          oath_total?: number
+          oaths?: NonNullable<Json>
           owner_id?: string | null
           pet_stage?: number
           potion_buffs?: NonNullable<Json>
@@ -312,6 +322,8 @@ export type Database = {
           shop_epoch?: number
           shop_reroll?: number
           shop_sold?: NonNullable<Json>
+          story_step?: number
+          talents?: NonNullable<Json>
           user_id?: string | null
           xp?: number
         }
@@ -336,6 +348,7 @@ export type Database = {
           energy_date?: string | null
           energy_updated_at?: string
           equipment?: NonNullable<Json>
+          fight?: Json | null
           gem_day?: string | null
           gem_digs?: number
           gem_sockets?: NonNullable<Json>
@@ -346,9 +359,12 @@ export type Database = {
           honor?: number
           id?: string
           inventory?: NonNullable<Json>
+          iron?: number
           level?: number
           mount?: Json | null
           name?: string
+          oath_total?: number
+          oaths?: NonNullable<Json>
           owner_id?: string | null
           pet_stage?: number
           potion_buffs?: NonNullable<Json>
@@ -363,6 +379,8 @@ export type Database = {
           shop_epoch?: number
           shop_reroll?: number
           shop_sold?: NonNullable<Json>
+          story_step?: number
+          talents?: NonNullable<Json>
           user_id?: string | null
           xp?: number
         }
@@ -1082,6 +1100,11 @@ export type Database = {
       dawn_arena_opponents: { Args: { p_search?: string }; Returns: Json }
       dawn_attribute_group: { Args: { p: string }; Returns: string[] }
       dawn_battle: { Args: Record<PropertyKey, never>; Returns: Json }
+      dawn_beast: {
+        Args: { p_atk: number; p_hp: number; p_level: number; p_trait: number }
+        Returns: Json
+      }
+      dawn_blow: { Args: { me: string; mv: string; s: Json }; Returns: Json }
       dawn_board: {
         Args: { p_action: string; p_payload?: Json }
         Returns: Json
@@ -1094,6 +1117,7 @@ export type Database = {
       dawn_chat: { Args: { p_body: string }; Returns: Json }
       dawn_combat: { Args: Record<PropertyKey, never>; Returns: Json }
       dawn_core: { Args: { p_action: string; p_payload?: Json }; Returns: Json }
+      dawn_duel: { Args: { f: Json; h: Json }; Returns: Json }
       dawn_effective_attributes: {
         Args: { p_attributes: Json; p_buffs: Json }
         Returns: Json
@@ -1102,9 +1126,99 @@ export type Database = {
         Args: { p_action: string; p_payload?: Json }
         Returns: Json
       }
+      dawn_fight: { Args: { p_action: string; p_payload: Json }; Returns: Json }
+      dawn_fighter: {
+        Args: {
+          c: Omit<
+            Database["public"]["Tables"]["characters"]["Row"],
+            Database["public"]["Tables"]["characters"]["ComputedFields"]
+          >
+          p_against: number
+        }
+        Returns: Json
+      }
       dawn_foe: { Args: { p_action: string; p_payload: Json }; Returns: Json }
       dawn_forge_item: { Args: { p_item: Json }; Returns: Json }
+      dawn_gain: {
+        Args: {
+          c: Omit<
+            Database["public"]["Tables"]["characters"]["Row"],
+            Database["public"]["Tables"]["characters"]["ComputedFields"]
+          >
+          p_gold: number
+          p_xp: number
+        }
+        Returns: {
+          active_pet: string | null
+          activity: Json | null
+          arena_ready_at: string | null
+          attribute_points: number
+          attributes: NonNullable<Json>
+          blood_energy: number
+          bloodstones: number
+          board_claims: number
+          board_date: string | null
+          board_month: string | null
+          bought: NonNullable<Json>
+          catacomb_stage: number
+          class: string
+          completed_missions: number
+          created_at: string
+          daily_date: string | null
+          daily_streak: number
+          energy_date: string | null
+          energy_updated_at: string
+          equipment: NonNullable<Json>
+          fight: Json | null
+          gem_day: string | null
+          gem_digs: number
+          gem_sockets: NonNullable<Json>
+          gems: NonNullable<Json>
+          gender: string
+          gold: number
+          hearts: number
+          honor: number
+          id: string
+          inventory: NonNullable<Json>
+          iron: number
+          level: number
+          mount: Json | null
+          name: string
+          oath_total: number
+          oaths: NonNullable<Json>
+          owner_id: string | null
+          pet_stage: number
+          potion_buffs: NonNullable<Json>
+          potion_inventory: NonNullable<Json>
+          race: string
+          refill_count: number
+          refill_date: string | null
+          rite_date: string | null
+          rite_streak: number
+          rite_total: number
+          shop_date: string | null
+          shop_epoch: number
+          shop_reroll: number
+          shop_sold: NonNullable<Json>
+          story_step: number
+          talents: NonNullable<Json>
+          user_id: string | null
+          xp: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "characters"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       dawn_game: { Args: { p_action: string; p_payload?: Json }; Returns: Json }
+      dawn_gear_bonus: {
+        Args: { p_level: number; p_tier: number }
+        Returns: number
+      }
+      dawn_gem_base: { Args: { p_level: number }; Returns: number }
+      dawn_gem_bonus: { Args: { p_level: number }; Returns: number }
       dawn_gem_stats: { Args: { p_kind: string }; Returns: string[] }
       dawn_gold_scale: { Args: { p_level: number }; Returns: number }
       dawn_guess: { Args: { p_payload: Json }; Returns: Json }
@@ -1112,22 +1226,41 @@ export type Database = {
         Args: { p_action: string; p_payload?: Json }
         Returns: Json
       }
+      dawn_instinct: { Args: { s: Json }; Returns: string }
+      dawn_item_make: {
+        Args: { p_item: Json; p_level: number; p_tier: number }
+        Returns: Json
+      }
       dawn_item_stats: { Args: { p_item: Json }; Returns: Json }
+      dawn_item_tier: { Args: { i: Json }; Returns: number }
       dawn_loadout: {
         Args: { p_action: string; p_payload: Json }
         Returns: Json
       }
+      dawn_loot: { Args: { p_floor: number; p_level: number }; Returns: Json }
       dawn_map_site: { Args: { axis: number; n: number }; Returns: number }
+      dawn_oath: { Args: { p_action: string; p_payload: Json }; Returns: Json }
+      dawn_oath_list: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          act: string
+          goal: number
+          okey: string
+          scope: string
+        }[]
+      }
       dawn_potion: {
         Args: { p_action: string; p_payload: Json }
         Returns: Json
       }
       dawn_raid: { Args: { p_action: string; p_payload: Json }; Returns: Json }
+      dawn_ratio: { Args: { lvl: number; x: number }; Returns: number }
       dawn_redeem: { Args: { p_payload: Json }; Returns: Json }
       dawn_roster: {
         Args: { p_action: string; p_payload?: Json }
         Returns: Json
       }
+      dawn_round: { Args: { mv: string; s: Json }; Returns: Json }
       dawn_season_number: { Args: { p_at?: string }; Returns: number }
       dawn_season_settle: {
         Args: Record<PropertyKey, never>
@@ -1142,6 +1275,8 @@ export type Database = {
         Args: { p_catalog: number; p_seed: number; p_tier: number }
         Returns: number
       }
+      dawn_site: { Args: { fx: number; fy: number }; Returns: Json }
+      dawn_smith: { Args: { p_action: string; p_payload: Json }; Returns: Json }
       dawn_social: {
         Args: { p_action: string; p_payload?: Json }
         Returns: Json
@@ -1155,6 +1290,10 @@ export type Database = {
           res: string
           unit: string
         }[]
+      }
+      dawn_spoils: {
+        Args: { fx: number; fy: number; p_char: string }
+        Returns: Json
       }
       dawn_wheel: { Args: { p_action: string; p_payload: Json }; Returns: Json }
       has_role: {

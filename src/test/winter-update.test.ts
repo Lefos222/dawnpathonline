@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { attributeGroups, groupCost, groupValue, missionGold, missionXp, gearCatalog } from '@/lib/game-rules';
 import { yuleActive } from '@/lib/yule-rules';
 import { raidChance, raidWarband, raidCanMarch } from '@/lib/raid-rules';
-import { foeKind, foeStrength, chestGold, mineGold } from '@/lib/foe-rules';
+import { foeKind, chestGold, mineGold } from '@/lib/foe-rules';
 import { castleBuildSeconds, castleBuildings, traderRate, armyLosses, armyAttackPercent, armyPlunderPercent, armyCapacity, type CastleState } from '@/lib/castle-rules';
 import { catacombStages, catacombMilestonePetals } from '@/lib/catacomb-rules';
 
@@ -61,7 +61,6 @@ describe('winter update rules', () => {
     expect(foeKind(0, 5)).toBe('mine');
     expect(foeKind(0, 3)).toBe('lair');
     expect(foeKind(1, 3)).toBe('camp');
-    expect(foeStrength(10, 4)).toBe(741);
     expect(chestGold(1)).toBe(40);
     expect(mineGold(1)).toBe(108);
   });
@@ -85,7 +84,7 @@ describe('winter update rules', () => {
     expect(gearCatalog[291]?.name).toBe('Frostbitten Fur Cape');
   });
   it('holds thirty-two more pieces of equipment', () => {
-    expect(gearCatalog).toHaveLength(2206);
+    expect(gearCatalog).toHaveLength(2236);
     expect(gearCatalog[228]?.name).toBe('Butcher’s Greataxe');
     expect(gearCatalog[259]?.name).toBe('Yule Wolf Mantle');
   });

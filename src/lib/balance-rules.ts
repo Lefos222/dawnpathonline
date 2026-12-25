@@ -155,23 +155,23 @@ export const classKit = {
   'Necromancer': {
     role: 'Dark caster',
     ability: 'Soul Drain',
-    abilityText: 'Every third round: a 120% spell that returns 8% of its damage as health.',
+    abilityText: 'Every third round: a 140% spell that returns 15% of its damage as health.',
     talent: 'Bone Ward',
     talentText: `The enemy’s first blow of a fight is cut by ${Math.round((1 - classTalent.boneWard) * 100)}%.`,
-    passive: '+8% damage',
+    passive: '+20% damage',
   },
   'Plague Bringer': {
     role: 'Enduring poisoner',
     ability: 'Pestilence',
-    abilityText: 'Every third round: poisons the enemy, eating up to 10% of its health.',
+    abilityText: 'Every third round: a 110% blow that poisons the enemy for three rounds, up to a quarter of its health in all.',
     talent: 'Miasma',
     talentText: `Poisoned enemies strike ${Math.round((1 - classTalent.miasma) * 100)}% weaker.`,
-    passive: '+8% damage against poisoned enemies',
+    passive: '+4% damage · +8% more against poisoned enemies',
   },
   'Shadow Assassin': {
     role: 'Swift executioner',
     ability: 'Shadow Execution',
-    abilityText: 'Every third round: a 175% strike with +20% critical chance.',
+    abilityText: 'Every third round: a 160% strike with +20% critical chance.',
     talent: 'Ambush',
     talentText: 'The opening strike of every fight is always critical.',
     passive: '+5% critical chance · +5% dodge',
@@ -184,7 +184,7 @@ classKit['MageKnight'] = {
   abilityText: `Every third round: a 135% blow, and the enemy’s next strike is cut by ${Math.round((1 - classTalent.spellGuard) * 100)}%.`,
   talent: 'Runeblade',
   talentText: `Every second round the charged blade lands ${Math.round((classTalent.runeblade - 1) * 100)}% harder.`,
-  passive: '+5% damage · strikes with Strength and Intelligence together',
+  passive: '+24% damage · strikes with Strength and Intelligence together',
 };
 
 export const classKitOf = (className: string): ClassKit | undefined => classKit[className as ClassName];

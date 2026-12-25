@@ -14,10 +14,10 @@ describe('class equipment variety',()=>{
   });
  }
  it('preserves old IDs and rotates all twenty-eight new options',()=>{
-  expect(gearCatalog).toHaveLength(2206);
+  expect(gearCatalog).toHaveLength(2236);
   expect(gearCatalog[159]?.name).toBe('Sovereign Nightfang Mantle');
   for(let index=160;index<188;index++) expect([shopAvailable(index,0),shopAvailable(index,1)].filter(Boolean)).toHaveLength(1);
-   expect(shopAvailable(2206,0)).toBe(false);
+   expect(shopAvailable(2236,0)).toBe(false);
  });
   it('appends forty dusk pieces for every class, each with its own picture', () => {
     expect(gearCatalog[292]?.name).toBe('Seraph-Slayer Greatsword');

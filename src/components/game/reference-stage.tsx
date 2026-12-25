@@ -86,7 +86,7 @@ export function ReferenceStage({ location, character, characterArt, creation, si
         {creation ? creationChildren : <>
           {(locationArt[location] || stagedRooms[location] || repaintedRooms[location]) && <div key={location} className="location-title"><h2>{location === 'The Alchemist' ? 'Magic Shop' : location === 'The Armory' ? 'Weapon Shop' : location}</h2></div>}
           {character && location === 'The Inn' && <BloodMeter value={character.blood_energy ?? 100} />}
-          {location !== 'Inventory' && location !== 'The Inn' && location !== 'Wheel of Fate' && <NpcDialogue location={location} />}
+          {location !== 'Inventory' && location !== 'The Inn' && location !== 'Wheel of Fate' && !['The Dawn Path', 'Blood Oaths', 'Talents'].includes(location) && <NpcDialogue location={location} />}
           {!signedIn && location === 'Cathedral' && <Button className="reference-login gothic-button" onClick={onSignIn}>Continue with Google</Button>}
         </>}
         <Button variant="ghost" className="reference-close" aria-label={creation ? 'Close character creation' : 'Return to Inn'} onClick={creation ? onCloseCreation : () => go('The Inn')} />
