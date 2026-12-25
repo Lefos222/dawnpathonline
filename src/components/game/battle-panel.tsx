@@ -75,7 +75,7 @@ export function BattlePanel({ result, character, onClose, onRepeat }: { result: 
         {struck && <strong className="duel4-damage">{turn.damage ? `−${turn.damage}` : 'DODGE'}</strong>}
       </div>
       <div className="duel4-plate"><h3>{mine ? character.name : foeName}</h3><span>{mine ? `LV. ${character.level} · ${character.class}` : foe?.class ?? 'Creature of the Abyss'}</span></div>
-      <div className="duel4-bar" role="progressbar" aria-label={mine ? 'Your health' : 'Enemy health'} aria-valuemin={0} aria-valuemax={max} aria-valuenow={hp}><i style={{ width: `${hp / max * 100}%` }} /><img src={duelArt.bar} alt="" draggable={false} /><span>{hp.toLocaleString()} / {max.toLocaleString()}</span></div>
+      <div className="duel4-bar" role="progressbar" aria-label={mine ? 'Your health' : 'Enemy health'} aria-valuemin={0} aria-valuemax={max} aria-valuenow={hp}><i style={{ width: `${hp / max * 72}%` }} /><img src={duelArt.bar} alt="" draggable={false} /><span>{hp.toLocaleString()} / {max.toLocaleString()}</span></div>
     </article>;
   };
   return <div className={`duel4 duel4-${scene}`} role="dialog" aria-label="Battle">

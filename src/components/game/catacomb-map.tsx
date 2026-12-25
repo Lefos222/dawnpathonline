@@ -78,7 +78,7 @@ export function CatacombMap({ character, busy, rest, onFight }: { character: Cha
         {state !== 'locked' && <dl className="catacomb-stats">
           <div><dt><Heart />Enemy health</dt><dd>{info.health.toLocaleString()}</dd></div>
           <div><dt><Swords />Enemy strike</dt><dd>~{info.attack.toLocaleString()}</dd></div>
-          <div><dt><Shield />Your health</dt><dd>{heroHealth(character.attributes['vit'] ?? 10, character.level, character.class, character.race).toLocaleString()}</dd></div>
+          <div><dt><Shield />Your health</dt><dd>{Math.floor(heroHealth(character.attributes['vit'] ?? 10, character.level, character.class, character.race) * (1 + 0.02 * (character.talents?.['blood'] ?? 0))).toLocaleString()}</dd></div>
         </dl>}
         {state === 'next' && <>
           <div className="catacomb-spoils"><Currency amount={spoils.gold} /><span><Sparkles />{spoils.xp.toLocaleString()} XP</span><span><Gift />Gear</span><span><Flame />{catacombBlood} Blood</span><span><Clock />{catacombCountdown(info.seconds)}</span></div>

@@ -4,6 +4,7 @@
  * Only the next enemy on the path can be fought, and its strength is fixed by its place
  * on the path — it does not follow the hero's level.
  */
+import { beastAttack, beastHealth } from './foe-rules';
 import { raceGoldMod, raceHealthMod } from './balance-rules';
 export const catacombBlood = 10;
 export const catacombPageSize = 6;
@@ -17,8 +18,8 @@ export const catacombStage = (stage: number, race = '') => {
     enemyLevel,
     monster: stage % catacombMonsterCount,
     depth: Math.floor(stage / catacombMonsterCount) + 1,
-    health: Math.floor(8.19 * (12 + 4 * stage) * (2.6 + 0.8 * stage)),
-    attack: Math.floor(0.625 * (13 + 6 * stage) * (2 + 2 * stage)),
+    health: Math.floor(beastHealth(enemyLevel) * 1.15 * (stage % 5 === 0 ? 1.15 : 1)),
+    attack: Math.floor(beastAttack(enemyLevel) * 1.3),
     seconds: Math.min(300, 60 + stage * 10),
     xp: Math.floor(20 * enemyLevel ** 1.4),
     gold: Math.floor((40 + 60 * enemyLevel ** 0.7) * raceGoldMod(race)),

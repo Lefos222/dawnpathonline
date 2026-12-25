@@ -13,14 +13,15 @@ describe('the Catacombs path', () => {
     expect(catacombNodeState(2, 1)).toBe('locked');
   });
   it('makes every enemy stronger than the one before it', () => {
+    // Every fifth enemy is a thick-skinned one, so health is compared between enemies of the same kind.
     for (let stage = 0; stage < 80; stage++) {
-      expect(catacombStage(stage + 1).health).toBeGreaterThan(catacombStage(stage).health);
+      expect(catacombStage(stage + 5).health).toBeGreaterThan(catacombStage(stage).health);
       expect(catacombStage(stage + 1).attack).toBeGreaterThan(catacombStage(stage).attack);
     }
   });
   it('matches the numbers the game applies', () => {
-    expect(catacombStage(0)).toEqual({ enemyLevel: 1, monster: 0, depth: 1, health: 255, attack: 16, seconds: 60, xp: 20, gold: 100 });
-    expect(catacombStage(3)).toMatchObject({ enemyLevel: 7, health: 982, attack: 155, seconds: 90, gold: Math.floor(40 + 60 * 7 ** 0.7) });
+    expect(catacombStage(0)).toEqual({ enemyLevel: 1, monster: 0, depth: 1, health: 148, attack: 26, seconds: 60, xp: 20, gold: 100 });
+    expect(catacombStage(3)).toMatchObject({ enemyLevel: 7, health: 645, attack: 218, seconds: 90, gold: Math.floor(40 + 60 * 7 ** 0.7) });
     expect(catacombStage(3, 'Human').gold).toBe(Math.floor((40 + 60 * 7 ** 0.7) * 1.08));
     expect(catacombStage(40)).toMatchObject({ monster: 4, depth: 2, seconds: 300 });
   });
